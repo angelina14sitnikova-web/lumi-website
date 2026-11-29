@@ -120,7 +120,8 @@ function updateCatalog() {
         const complete = isComplete(course, module, lesson);
         const ready = practiceIsReady(lesson);
         const status = complete ? 'Пройден'
-          : !canOpen(lesson) || lesson.reviewPending ? 'Скоро'
+          : !canOpen(lesson) ? 'Скоро'
+            : ready && lesson.reviewPending ? 'Пробный урок'
             : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'writing34', 'literacy34', 'literacy45', 'logic34', 'speech34', 'speech45'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
         row.append(element('span', 'course-status', status));
         const arrow = element('span', 'course-open-arrow', '→');
@@ -175,6 +176,9 @@ if (course) {
   const count = document.querySelector('#course-count');
   count.textContent = 'Модулей: ' + counts.modules + ' · Уроков: ' + counts.lessons;
   count.hidden = false;
+  if (course.id === 'literacy-4-5' && course.modules.some(module => module.lessons.some(lesson => lesson.reviewPending))) {
+    count.after(element('p', 'course-kicker', 'Пробная версия. Слуховая проверка отдельных записей ещё продолжается. Задания можно проходить вместе со взрослым.'));
+  }
   const main = document.querySelector('#academy-main');
   main.classList.replace('academy-tone-3-4', course.ageTone);
   main.dataset.courseTheme = course.theme;
