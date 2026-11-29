@@ -1,14 +1,14 @@
 import {createLessonAudio} from '../literacy/audio.js';
 import {el,button} from '../writing/ui.js';
 
-const labels=['До','Ре','Ми','Фа','Соль','Ля'];
+import {organFile,organNotes} from './organ-audio.js';
 const themes=[
  ['Лесное эхо',[0,2,1,0]],
  ['Хрустальная дорожка',[2,3,4,2]],
  ['Праздник звуков',[0,2,4,5,4,2]],
 ];
-const source=new URL('./media/organ.mp3',import.meta.url).href;
-const tone=index=>({sound:'organ',offset:index*.7+.03,duration:.60});
+const source=new URL(organFile,import.meta.url).href;
+const tone=index=>{ const {offset,duration}=organNotes[index];return {sound:'organ',offset,duration}; };
 const hues=['#a9c5cd','#d4a359','#7e9bd2','#73aeaa','#aa83c0','#d3a95c'];
 export function mountCrystalOrgan(root,{unlocked=6}={}){
  const box=el('section','crystal-organ');
@@ -32,7 +32,7 @@ export function mountCrystalOrgan(root,{unlocked=6}={}){
   }catch{message.textContent='Включи звук или попробуй ещё раз.';}
   finally{playing=false;}
  }
- for(const [index,label] of labels.entries()){
+ for(const [index,{text:label}] of organNotes.entries()){
   const pipe=el('span','crystal-pipe');
   pipe.style.setProperty('--tone',hues[index]);pipe.style.setProperty('--pipe-height',String(58+index*7)+'%');
   stage.append(pipe);pipes.push(pipe);

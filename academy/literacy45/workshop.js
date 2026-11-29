@@ -1,3 +1,4 @@
+import {step,repeat,word} from '../data/literacy45/builders.js';
 import {findCourse,programUrl} from '../course-model.js';
 import {mountForestLesson} from '../literacy/forest-lesson.js';
 import {el,button} from '../writing/ui.js';
@@ -54,6 +55,9 @@ async function practice(index,cursor){
   if(draw!==version)return;
   const lesson=course.modules[world-1].lessons[lessonIndex];
   const tasks=selected.map(i=>lesson.practice[i]);
+  if(index===2)tasks.push(step('Придумай свою рифму',
+   'Послушай слово. Придумай своё слово с похожим окончанием.',
+   repeat(word('кот')),repeat(word('дом'))));
   nav.append(button('Другое упражнение',()=>void practice(index,(cursor+1)%tasks.length)));
   active=mountForestLesson(pane,{...lesson,practice:[tasks[cursor]]},{
    saved:{mode:'practice',answers:[]},materials,
