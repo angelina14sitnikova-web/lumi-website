@@ -14,7 +14,7 @@ export function roundAnswer(kind, round, selected) {
   if (kind === 'repeat' || kind === 'theatre') return (round.accepts ?? [round.answer]).includes(selected);
   if (kind === 'rhythm') return Array.isArray(selected) && round.answer.length === selected.length && round.answer.every((id,i)=>selected[i]===id);
   if (kind === 'compose') return Array.isArray(selected) && selected.length===round.answer.length && selected.every(id=>round.options.includes(id));
-  if (singleKinds.has(kind)) return round.answer === selected;
+  if (singleKinds.has(kind)) return (round.accepts ?? [round.answer]).includes(selected);
   if (!Array.isArray(round.answer) || !Array.isArray(selected) || selected.length !== round.answer.length) return false;
   if (orderedKinds.has(kind)) return round.answer.every((item, index) => selected[index] === item);
   if (kind === 'multi' || kind === 'explore') {

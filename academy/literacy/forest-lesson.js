@@ -46,14 +46,14 @@ function sprite(path, className = '') {
 
 function soundId(clip) { return typeof clip === 'string' ? clip : clip.sound; }
 
-function makeStage({ objects = [], pose = 'lumi-listen', world = 'forest' } = {}) {
+function makeStage({ objects = [], pose = 'lumi-listen', world = 'forest', materials } = {}) {
   const stage = element('div', 'literacy-stage');
-  stage.style.backgroundImage = 'url("' + (world==='forest'?imageFor('forest'):new URL('./media/'+world+'/cover.webp',import.meta.url).href) + '")';
-  const lumi = sprite(new URL('../../images/lumi-transparent.png', import.meta.url).href, 'literacy-lumi');
+  stage.style.backgroundImage = 'url("' + (materials?.cover ?? (world==='forest'?imageFor('forest'):new URL('./media/'+world+'/cover.webp',import.meta.url).href)) + '")';
+  const lumi = sprite(materials?.lumi ?? new URL('../../images/lumi-transparent.png', import.meta.url).href, 'literacy-lumi');
   lumi.dataset.pose = pose;
   const contents = element('div', 'literacy-objects');
   const icons = objects.map(id => {
-    const image = illustrated.has(id)?sprite(imageFor(id),'literacy-object'):literacyArt(id);
+    const image = illustrated.has(id)?sprite(imageFor(id),'literacy-object'):materials?.art(id)??literacyArt(id);
     image.classList.add('literacy-object');
     image.dataset.object = id;
     return image;
@@ -71,18 +71,21 @@ function move(image, motion) {
 }
 const hop = [{ transform: 'translateY(0)' }, { transform: 'translateY(-10%)' }, { transform: 'translateY(0)' }];
 const listen = [{ transform: 'rotate(0)' }, { transform: 'rotate(-7deg)' }, { transform: 'rotate(0)' }];
+const train=[{transform:'translateX(-16%)'},{transform:'translateX(16%)'}];
 const shake = [{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(0)' }];
 
 export function mountForestLesson(root, lesson, {
-  saved = null, save = () => {}, finish = () => {}, createAudio = createLessonAudio,
+  saved = null, save = () => {}, finish = () => {}, createAudio = createLessonAudio, materials = null,
 } = {}) {
   const world=lesson.world??'forest';
   const audioManifest={...manifest};
   for(const [id,link] of Object.entries(recordings))audioManifest[id]=new URL(link,import.meta.url).href;
   if(speech[world])audioManifest.speech=new URL('./media/'+world+'/speech.mp3',import.meta.url).href;
+  Object.assign(audioManifest,materials?.manifest);
   const audio = createAudio(audioManifest);
   function clipsFor(clips){
     return clips.map(clip=>{
+      if(typeof clip==='string'&&materials?.clips[clip])return materials.clips[clip];
       if(!clip?.voice)return clip;
       const values=speech[world]?.[(clip.variant??'clear')+'|'+clip.voice];
       return values?{sound:'speech',offset:values[0],duration:values[1],gain:clip.gain}:{sound:'missing-voice'};
@@ -97,6 +100,7 @@ export function mountForestLesson(root, lesson, {
   const shell = element('section', 'lesson-step literacy-lesson');
   const settings = element('details', 'literacy-settings');
   settings.append(element('summary', '', 'Громкость и помощь взрослого'));
+  let adultMode=false;
   const volume = element('input', '');
   volume.type = 'range';
   volume.min = '0';
@@ -111,6 +115,21 @@ export function mountForestLesson(root, lesson, {
     volumeStatus.textContent = Number(volume.value) ? '' : adultWarning;
   });
   settings.append(volume, volumeStatus, element('p', '', 'Прочитайте короткую инструкцию вслух. Во время образца дайте ребёнку спокойно послушать, а затем предложите ответить.'));
+  const mute=control('Выключить звук',()=>{
+    if(audio.getVolume()){mute.dataset.previous=String(audio.getVolume());volume.value='0';}
+    else volume.value=mute.dataset.previous??'0.65';
+    volume.dispatchEvent(new Event('input'));
+  });
+  if(materials){
+    volume.addEventListener('input',()=>{mute.textContent=audio.getVolume()?'Выключить звук':'Включить звук';});
+    const adult=element('input','');adult.type='checkbox';
+    adult.addEventListener('change',()=>{
+      adultMode=adult.checked;audio.stop();shell.classList.toggle('literacy-adult-mode',adultMode);
+    });
+    const label=element('label','',' Режим сопровождения взрослым');
+    label.prepend(adult);settings.append(mute,label);
+    shell.classList.add('literacy45');
+  }
   const view = element('div', 'literacy-view');
   shell.append(view, settings);
   root.replaceChildren(shell);
@@ -127,19 +146,30 @@ export function mountForestLesson(root, lesson, {
     }
   }
 
+  function adultPanel(sounds,confirmed,narration){
+    const panel=element('details','literacy-adult-panel ym-hide-content');
+    panel.append(element('summary','','Речевые образцы для взрослого'));
+    if(narration)panel.append(element('p','',narration));
+    panel.append(element('p','','Покажите или произнесите образцы по порядку. Дайте ребёнку послушать с закрытой подсказкой.'));
+    const list=element('ol','');
+    for(const clip of sounds)list.append(element('li','',materials.describe(clip)));
+    panel.append(list,control('Выполнили вместе',()=>{if(adultMode){panel.open=false;confirmed();}}));
+    return panel;
+  }
+
   function showScene() {
     viewId++;
     audio.stop();
     const scene = lesson.scenes[sceneIndex];
     save({ mode: 'scene', scene: sceneIndex, task: taskIndex, answers: taskAnswers });
-    const { stage, lumi, icons } = makeStage({ objects: scene.objects,world });
+    const { stage, lumi, icons } = makeStage({ objects: scene.objects,world,materials });
     const heading = element('h2', 'lesson-part', 'Объяснение Луми');
     const count = element('p', 'course-kicker lesson-count', 'Сцена ' + (sceneIndex + 1) + ' из 3');
     const caption = element('p', 'literacy-caption', scene.text);
     const status = element('p', 'literacy-message');
     status.setAttribute('role', 'status');
     const controls = element('div', 'lesson-actions literacy-actions');
-    const hidden = scene.action === 'reveal' || scene.action === 'reveal-last';
+    const hidden = scene.action === 'reveal' || scene.action === 'reveal-last' || scene.action === 'train';
     const reset = () => { for (const icon of icons) icon.classList.toggle('literacy-veiled', hidden); };
     reset();
     const next = control(sceneIndex < 2 ? 'Следующая сцена' : 'Перейти к играм', () => {
@@ -150,15 +180,17 @@ export function mountForestLesson(root, lesson, {
     const replay = control('Послушать сцену', async () => {
       reset();
       status.textContent = '';
-      const done = await play(scene.sounds, status, {
+      const sceneAudio=scene.narration?[scene.narration,...scene.sounds]:scene.sounds;
+      const done = await play(sceneAudio, status, {
         onClip(index, sound) {
           if (scene.action === 'listen' || (scene.action === 'listen-after' && sound === 'silence')) move(lumi, listen);
-          const mayReveal = scene.action !== 'reveal-last' || index === scene.sounds.length - 1;
-          const icon = (sound==='speech'?icons[Math.min(index,icons.length-1)]:null)??icons.find(piece => piece.dataset.object === sound);
+          const mayReveal = scene.action !== 'reveal-last' || index === sceneAudio.length - 1;
+          const visibleIndex=index-(scene.narration?1:0);
+          const icon = materials?icons[visibleIndex]:(sound==='speech'?icons[Math.min(index,icons.length-1)]:null)??icons.find(piece => piece.dataset.object === sound);
           if(scene.action==='actions'&&icon)icon.classList.add('literacy-performing');
           if (mayReveal && icon) {
             icon.classList.remove('literacy-veiled');
-            move(icon, scene.action === 'play' || scene.action === 'switch' ? shake : hop);
+            move(icon, scene.action === 'train' ? train : scene.action === 'play' || scene.action === 'switch' ? shake : hop);
           }
         },
       });
@@ -167,7 +199,11 @@ export function mountForestLesson(root, lesson, {
     if (sceneIndex) controls.append(control('Предыдущая сцена', () => { sceneIndex--; showScene(); }));
     controls.append(replay, next);
     view.replaceChildren(heading, count, stage, caption, controls, status);
-    void audio.preload(clipsFor(scene.sounds).map(soundId));
+    if(materials)view.append(adultPanel(scene.sounds,()=>{
+      for(const icon of icons){icon.classList.remove('literacy-veiled');move(icon,hop);}
+      next.disabled=false;
+    },scene.text));
+    void audio.preload(clipsFor(scene.narration?[scene.narration,...scene.sounds]:scene.sounds).map(soundId));
   }
 
   function showPractice() {
@@ -182,7 +218,8 @@ export function mountForestLesson(root, lesson, {
     const perItem = itemAudioKinds.has(kind);
     const heading = element('h2', 'lesson-part', task.name);
     const counter = element('p', 'course-kicker lesson-count', 'Игра ' + (taskIndex + 1) + ' из 5');
-    const instruction = element('p', 'literacy-caption', task.instruction);
+    const prompt=round.instruction??task.instruction;
+    const instruction = element('p', 'literacy-caption', prompt);
     const status = element('p', 'literacy-message');
     status.setAttribute('role', 'status');
     const buttons = element('div', 'literacy-cards');
@@ -190,7 +227,7 @@ export function mountForestLesson(root, lesson, {
     const controls = element('div', 'lesson-actions literacy-actions');
     const isSleeping = task.name === 'Луми спит';
     const stage = ['move-stop', 'discovery'].includes(kind) || isSleeping
-      ? makeStage({ pose: isSleeping ? 'lumi-sleep' : 'lumi-listen',world }) : null;
+      ? makeStage({ pose: isSleeping ? 'lumi-sleep' : 'lumi-listen',world,materials }) : null;
     const heard = new Set();
     const choices = new Map();
     let playingChoice=false;
@@ -238,8 +275,9 @@ export function mountForestLesson(root, lesson, {
         }
         if (perItem) status.textContent = 'Теперь послушай следующую карточку.';
       } else if (result.status === 'try-again') {
-        status.textContent = result.hint ? 'Послушай ещё раз. Подсказка уже на экране.' : 'Попробуй ещё раз.';
-        for (const id of [].concat(result.hint ?? [])) choices.get(id)?.classList.add('literacy-hint');
+        status.textContent = result.hint ? (materials?'Послушай ещё раз, можно по одному звуку.':'Послушай ещё раз. Подсказка уже на экране.') : 'Попробуй ещё раз.';
+        if(!materials)for (const id of [].concat(result.hint ?? [])) choices.get(id)?.classList.add('literacy-hint');
+        if(materials)void play([materials.retry],element('span',''));
       } else if (result.status === 'correct') {
         audioRequest++;
         answered = true;
@@ -250,6 +288,12 @@ export function mountForestLesson(root, lesson, {
         for (const sample of samples.querySelectorAll('button')) sample.disabled = true;
         status.textContent = 'Получилось!';
         next.hidden = false;
+        if(materials&&round.reveal){
+          progress.removeAttribute('aria-hidden');
+          progress.replaceChildren(...[].concat(round.reveal).map(id=>materials.art(id)));
+          for(const item of progress.children)move(item,hop);
+        }
+        if(materials){void play([materials.success],element('span',''));return;}
         if (stage && kind === 'discovery') move(stage.lumi, hop);
         if (!['rhythm', 'sequence', 'compose'].includes(kind) || !round.choices) {
           void play(['success'], element('span', ''));
@@ -288,15 +332,22 @@ export function mountForestLesson(root, lesson, {
       return play([].concat(clip),status).then(done=>{if(done)auditions.add(id);return done;});
     }
     for (const id of state.options) {
-      const art = illustrated.has(id)||(!round.listenChoices&&canIllustrate(id));
-      const choice = control(labels[id] ?? (round.listenChoices?'Выбрать карточку '+(choices.size+1):artLabel(id)), async () => {
+      const isAudioCard=round.listenChoices&&!round.pictureChoices;
+      const art = materials ? !isAudioCard&&(illustrated.has(id)||materials.canIllustrate(id)) : illustrated.has(id)||(!round.listenChoices&&canIllustrate(id));
+      const label=materials ? (isAudioCard?'Выбрать карточку '+(choices.size+1):materials.labels[id]??labels[id]??materials.label(id))
+        : labels[id]??(round.listenChoices?'Выбрать карточку '+(choices.size+1):artLabel(id));
+      const choice = control(label, async () => {
         if (answered) return;
         if (perItem && !heard.has(state.selection().length)) {
           status.textContent = 'Послушай следующую карточку.';
           return;
         }
         if(playingChoice)return;
-        const waitForPreview = (round.listenChoices && !auditions.has(id)) || kind === 'theatre';
+        if(materials&&!adultMode&&round.listenChoices&&auditions.size!==state.options.length){
+          status.textContent='Послушай каждую карточку перед выбором.';
+          return;
+        }
+        const waitForPreview = (round.listenChoices && !auditions.has(id)&&!adultMode) || kind === 'theatre';
         if (waitForPreview) {
           playingChoice=true;
           choices.forEach(node=>node.disabled=true);
@@ -324,8 +375,8 @@ export function mountForestLesson(root, lesson, {
       });
       choice.dataset.choice = id;
       choice.classList.add('literacy-card');
-      if (art) choice.prepend(illustrated.has(id)?sprite(imageFor(id)):literacyArt(id));
-      if ((kind === 'compare' || kind === 'multi') && indexed.includes(id)) {
+      if (art) choice.prepend(illustrated.has(id)?sprite(imageFor(id)):materials?.art(id)??literacyArt(id));
+      if ((kind === 'compare' || kind === 'multi' || materials) && indexed.includes(id)) {
         const token = element('span', 'literacy-token', '●'.repeat(indexed.indexOf(id) + 1));
         token.setAttribute('aria-hidden', 'true');
         choice.prepend(token);
@@ -342,7 +393,9 @@ export function mountForestLesson(root, lesson, {
     const sampleButton = control('Послушать', () => openSound(0, true), true);
     sampleButton.classList.add('literacy-sample-ready');
     if (kind !== 'theatre') controls.append(sampleButton);
-    if(speech[world]?.['clear|'+task.instruction])controls.append(control('Послушать инструкцию',()=>{void play([{voice:task.instruction}],status);}));
+    if(materials)controls.append(control('Послушать инструкцию',()=>{void play(['voice:'+prompt],status);}));
+    else if(speech[world]?.['clear|'+task.instruction])controls.append(control('Послушать инструкцию',()=>{void play([{voice:task.instruction}],status);}));
+    if(materials&&kind==='repeat')sampleButton.textContent='Повторить образец';
     if(['explore','compose','theatre'].includes(kind)){state.finishListening();sampleButton.dataset.ready='yes';}
     if (kind === 'multi'||kind==='rhythm') controls.append(control('Проверить', () => showOutcome(state.submit())));
     if(kind==='compose')controls.append(control('Проиграть оркестр',async()=>{
@@ -357,7 +410,14 @@ export function mountForestLesson(root, lesson, {
     }));
     controls.append(next);
     view.replaceChildren(heading, counter, instruction, ...(stage ? [stage.stage] : []), samples, buttons, progress, controls, status);
-    void audio.preload([...clipsFor([...state.sample,...Object.values(round.choices??{}).flat()]).map(soundId), 'success']);
+    if(materials)view.append(adultPanel([...state.sample,...state.options.flatMap(id=>[].concat(round.choices?.[id]??[]))],()=>{
+      state.sample.forEach((_,i)=>heard.add(i));
+      state.finishListening();sampleButton.dataset.ready='yes';
+      if(kind==='repeat')showOutcome(state.select('together'));
+      else status.textContent='Теперь можно ответить.';
+    },prompt));
+    void audio.preload(clipsFor([...state.sample,...Object.values(round.choices??{}).flat(),
+      ...(materials?['voice:'+prompt,materials.success,materials.retry]:['success'])]).map(soundId));
   }
 
   if (saved?.mode === 'practice') showPractice();

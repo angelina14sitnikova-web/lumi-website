@@ -1,5 +1,7 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
-export default [
+import {worlds} from './literacy45/worlds.js';
+
+const program=[
   [{ id: 'literacy-45-module-1', title: 'Мир звуков и слов' },
     ['literacy-45-lesson-1-1', 'Вспоминаем слово и звук'],
     ['literacy-45-lesson-1-2', 'Звуки вокруг нас и звуки речи'],
@@ -49,3 +51,8 @@ export default [
     ['literacy-45-lesson-6-6', 'Итоговая игра «Мастер звуков»'],
   ],
 ];
+
+export default program.map(([entry,...lessons],i)=>{
+  const [place,reward,crystal]=worlds[i];
+  return [{...entry,place,reward,crystal},...lessons];
+});

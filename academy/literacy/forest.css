@@ -145,3 +145,13 @@
 
 .literacy-theatre { display: flex; align-items: center; justify-content: center; gap: .7rem; letter-spacing: normal; }
 .literacy-theatre svg { width: min(28%, 7rem); height: auto; }
+
+.literacy45 .literacy-adult-panel{display:none;text-align:left;margin:1rem auto;max-width:38rem;padding:1rem;background:#f7f0e1;border:1px solid #ded3bd;border-radius:.9rem}
+.literacy45.literacy-adult-mode .literacy-adult-panel{display:block}
+.literacy45 .literacy-settings label{display:block;margin:.75rem 0}
+.literacy45 .literacy-settings input[type=checkbox]{margin-right:.45rem}
+.literacy45 .literacy-progress>svg,.literacy45 .literacy-progress>img{width:clamp(40px,14vw,100px);height:auto;margin:.3rem}
+.literacy45 .literacy-stage{background-position:center 58%}
+.literacy45 .literacy-objects{flex-wrap:wrap}
+.literacy-reward .literacy45-rewards{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
+.literacy-reward .literacy45-rewards img{width:min(36%,130px);height:auto}

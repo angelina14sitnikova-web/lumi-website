@@ -120,8 +120,8 @@ function updateCatalog() {
         const complete = isComplete(course, module, lesson);
         const ready = practiceIsReady(lesson);
         const status = complete ? 'Пройден'
-          : !canOpen(lesson) ? 'Скоро'
-            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'writing34', 'literacy34', 'logic34', 'speech34', 'speech45'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
+          : !canOpen(lesson) || lesson.reviewPending ? 'Скоро'
+            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'writing34', 'literacy34', 'literacy45', 'logic34', 'speech34', 'speech45'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
         row.append(element('span', 'course-status', status));
         const arrow = element('span', 'course-open-arrow', '→');
         arrow.setAttribute('aria-hidden', 'true');
@@ -165,7 +165,7 @@ function openModuleFromHash() {
 }
 
 if (course) {
-  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'writing-3-4', 'literacy-3-4', 'logic-3-4', 'speech-3-4', 'speech-4-5'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
+  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'writing-3-4', 'literacy-3-4', 'literacy-4-5', 'logic-3-4', 'speech-3-4', 'speech-4-5'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
     element('span', 'course-age-label', '· ' + course.age));
   const counts = courseCounts(course);
   const count = document.querySelector('#course-count');

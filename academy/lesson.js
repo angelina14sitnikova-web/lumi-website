@@ -209,6 +209,9 @@ if (lesson?.format === 'speech45' && practiceIsReady(lesson)) {
 } else if (lesson?.format === 'logic34' && practiceIsReady(lesson)) {
   const { startLogic } = await import('./logic/course.js');
   startLogic({root:content,course,module,lesson});
+} else if (lesson?.format === 'literacy45' && practiceIsReady(lesson)) {
+  const { startCrystalLesson } = await import('./literacy45/lesson.js');
+  await startCrystalLesson({root:content,course,module,lesson});
 } else if (lesson?.format === 'literacy34' && practiceIsReady(lesson)) {
   const { startListeningLesson } = await import('./literacy/lesson.js');
   startListeningLesson({root:content,course,module,lesson});
@@ -227,7 +230,7 @@ if (lesson?.format === 'speech45' && practiceIsReady(lesson)) {
 } else if (lesson?.format === 'comparison' && practiceIsReady(lesson)) {
   const { mountComparison } = await import('./activities/comparison.js');
   mountComparison(content, course, module, lesson);
-} else if (canOpen(lesson) && !['comparison', 'sensory', 'memory34', 'writing34', 'literacy34', 'logic34', 'speech34', 'speech45'].includes(lesson.format)) {
+} else if (canOpen(lesson) && !['comparison', 'sensory', 'memory34', 'writing34', 'literacy34', 'literacy45', 'logic34', 'speech34', 'speech45'].includes(lesson.format)) {
   showExplanation(false);
 } else {
   const pending = element('div', 'lesson-coming');
