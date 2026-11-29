@@ -217,7 +217,7 @@ export function mountForestLesson(root, lesson, {
     const individual = itemAudioKinds.has(kind) || kind === 'multi' || kind === 'compare';
     const perItem = itemAudioKinds.has(kind);
     const heading = element('h2', 'lesson-part', task.name);
-    const counter = element('p', 'course-kicker lesson-count', 'Игра ' + (taskIndex + 1) + ' из 5');
+    const counter = element('p', 'course-kicker lesson-count', 'Игра ' + (taskIndex + 1) + ' из ' + lesson.practice.length);
     const prompt=round.instruction??task.instruction;
     const instruction = element('p', 'literacy-caption', prompt);
     const status = element('p', 'literacy-message');

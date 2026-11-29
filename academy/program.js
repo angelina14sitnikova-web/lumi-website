@@ -149,8 +149,12 @@ function updateCatalog() {
     workshop.href = course.id === 'speech-4-5' ? 'speech45-workshop.html' : 'speech-workshop.html';
     catalog.prepend(workshop);
   }
+  if (course.id==='literacy-4-5'){
+    const workshop=element('a','academy-button','Свободная звуковая мастерская');
+    workshop.href='crystal-workshop.html';catalog.prepend(workshop);
+  }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', course.id === 'writing-3-4' ? 'Открыть выставку' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', course.id === 'writing-3-4' ? 'Открыть выставку' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }
