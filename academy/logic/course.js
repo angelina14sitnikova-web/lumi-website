@@ -1,12 +1,14 @@
+import { mountMultiBuild } from '../logic45/construction.js';
 import { mountExperiment } from '../logic45/experiment.js';
-import {check} from './model.js';
+import {check,answer} from './model.js';
 import {mountBoard} from './board.js';
 import {styles,link,graphic,hero} from './ui.js';
 import {lessonUrl,programUrl,saveCompletion,moduleStars} from '../course-model.js';
 import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
 import {el,button} from '../writing/ui.js';
 
-const mountRound=(host,round,options)=>(round.kind==='experiment'?mountExperiment:mountBoard)(host,round,options);
+const boards={experiment:mountExperiment,multiBuild:mountMultiBuild};
+export const mountRound=(host,round,options)=>(boards[round.kind]??mountBoard)(host,round,options);
 
 export function startLogic({root,course,module,lesson}){
  styles();
@@ -22,7 +24,7 @@ export function startLogic({root,course,module,lesson}){
  if(answers.length===lesson.practice.length){answers.length=0;saved=null;}
  let i=answers.length,scene=Math.max(0,Math.min(2,saved?.scene||0));
  let round=Math.max(0,Math.min(lesson.practice[i].rounds.length-1,saved?.round||0));
- let prior=Array.isArray(saved?.prior)&&saved.prior.length===round?saved.prior:[],board;
+ let prior=Array.isArray(saved?.prior)&&saved.prior.length===round&&saved.prior.every((value,j)=>answer(lesson.practice[i].rounds[j],value))?saved.prior:[],board;
  if(prior.length!==round)round=0;
  function persist(phase){try{localStorage.setItem(key,JSON.stringify({phase,scene,round,answers,prior}));}catch{}}
  function panel(title,caption,withHero=false){
@@ -41,7 +43,13 @@ export function startLogic({root,course,module,lesson}){
   const current=lesson.scenes[scene],n=panel('Объяснение Луми','Сцена '+(scene+1)+' из 3',true);
   const area=el('div'),nav=el('div','lesson-actions');
   n.append(el('p','logic-caption',current.text),area,nav);
-  if(emerald&&current.audioSrc){const audio=el('audio');audio.src=current.audioSrc;audio.controls=true;nav.prepend(audio);}
+  if(emerald){
+   if(current.audioSrc){const audio=el('audio');audio.src=current.audioSrc;audio.controls=true;nav.prepend(audio);}
+   const guide=el('details','logic45-adult');
+   guide.append(el('summary','','Вместе со взрослым'),el('p','',lesson.goal),
+    el('p','','Прочитайте объяснение вслух и предложите ребёнку показать действие на экране. К сцене можно вернуться.'));
+   n.append(guide);
+  }
   board=mountRound(area,current.example,{demo:true});
   if(scene)nav.append(button('Предыдущая сцена',()=>{scene--;explain();}));
   nav.append(button('Посмотреть ещё раз',()=>board.play()),
@@ -55,8 +63,10 @@ export function startLogic({root,course,module,lesson}){
   if(task.rounds.length>1)n.append(el('p','logic-step','Этап '+(round+1)+' из '+task.rounds.length));
   const area=el('div'),nav=el('div','lesson-actions');
   nav.append(button('Сделать паузу',()=>pause(play)));
+  const current=task.rounds[round];
+  if(emerald&&current.audioSrc){const audio=el('audio');audio.src=current.audioSrc;audio.controls=true;n.append(audio);}
   n.append(area,nav);
-  board=mountRound(area,task.rounds[round],{next:value=>{
+  board=mountRound(area,current,{next:value=>{
    prior.push(value);
    if(round+1<task.rounds.length){round++;play();return;}
    answers[i]=prior;
@@ -75,7 +85,7 @@ export function startLogic({root,course,module,lesson}){
   }else n.append(el('p','logic-caption',ok?'Ты получил звезду!':'Браузеру не удалось сохранить звезду.'));
   const nav=el('div','lesson-actions'),next=module.lessons[module.lessons.indexOf(lesson)+1];
   if(next?.scenes.length)nav.append(link('Следующий урок',lessonUrl(course,module,next)));
-  if(courseCompleted(course))nav.append(link('Праздник открытий',celebrationUrl(course)));
+  if(courseCompleted(course))nav.append(link(emerald?'Древо мудрости':'Праздник открытий',celebrationUrl(course)));
   nav.append(link('К урокам',programUrl(course,module)),button('Повторить урок',()=>{
    scene=0;round=0;i=0;prior=[];answers.length=0;explain();
   }));

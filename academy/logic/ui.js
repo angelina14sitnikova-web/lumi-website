@@ -14,14 +14,20 @@ export function link(text,href){
 export function graphic(src,alt=''){
  const img=el('img');img.src=src;img.alt=alt;return img;
 }
-export function hero(world,module){
+export function hero(world,module,pose=world){
  const n=el('div','logic-hero');
- n.append(graphic(module?.cover??new URL('./media/world-'+world+'.webp',import.meta.url)),
-  graphic(new URL('../../images/lumi-transparent.png',import.meta.url),'Луми'));
+ const original=new URL('../../images/lumi-transparent.png',import.meta.url);
+ const lumi=graphic(module?new URL('../logic45/media/lumi-'+pose+'.webp',import.meta.url):original,'Луми');
+ if(module)lumi.addEventListener('error',()=>{lumi.src=original;},{once:true});
+ n.append(graphic(module?.cover??new URL('./media/world-'+world+'.webp',import.meta.url)),lumi);
+ if(module){
+  const guide=graphic(new URL('../logic45/media/guide-'+world+'.webp',import.meta.url));
+  guide.className='logic45-guide';
+  n.append(guide);
+ }
  const prop=el('span','logic-hero-prop');
  const tools=['image','block','butterfly','shape','part','train','bridge','verify'];
- prop.append(icon(tools[world-1]));
- n.append(prop);
+ if(!module){prop.append(icon(tools[world-1]));n.append(prop);}
  const location=module?.location??worlds[world-1];
  if(location)n.append(el('p','',location));
  return n;

@@ -12,13 +12,13 @@ function chest(open=false){
  svg.innerHTML='<svg viewBox="0 0 256 176" aria-hidden="true"><path d="M27 80h202l-11 73H38z" fill="#a77249" stroke="#6c514a" stroke-width="6"/><path d="'+lid+'" fill="#ce9e64" stroke="#6c514a" stroke-width="6"/><path d="M38 115h180m-169 26h158M68 83v67m120-67v67" stroke="#e7bd72" stroke-width="8" stroke-linecap="round"/><rect x="108" y="87" width="40" height="31" rx="8" fill="#edd28d"/><circle cx="128" cy="101" r="5" fill="#765349"/></svg>';
  return svg;
 }
-function diploma(course,stars){
+export function diploma(course,stars,{title=diplomaTitle,tokens='ключей',filename='lumi-young-explorer.png'}={}){
  const unit=el('section','academy-diploma logic-diploma ym-hide-content');
  const who=el('input','ym-disable-keys');
  who.maxLength=50;who.autocomplete='off';who.spellcheck=false;
  const label=el('label','','Имя на грамоте по желанию');
  label.append(who);
- const canvas=el('canvas');canvas.width=1440;canvas.height=1018;canvas.setAttribute('aria-label',diplomaTitle);
+ const canvas=el('canvas');canvas.width=1440;canvas.height=1018;canvas.setAttribute('aria-label',title);
  const ctx=canvas.getContext('2d'),m=graphic(new URL('../../images/lumi-transparent.png',import.meta.url));
  const gilded=graphic(course.modules.at(-1).logicMedal);
  const status=el('p');status.setAttribute('role','status');
@@ -32,7 +32,7 @@ function diploma(course,stars){
   ctx.textAlign='center';ctx.fillStyle='#2d4c59';
   const text=(line,x,y,font,width)=>{ctx.font=font;ctx.fillText(line,x,y,width);};
   text('Игровая грамота',720,160,'bold 46px Georgia',1250);
-  text(diplomaTitle,720,267,'bold 66px Georgia',1260);
+  text(title,720,267,'bold 66px Georgia',1260);
   text(course.nameForCourse,720,366,'36px Georgia',1120);
   if(m.naturalWidth){
    const scale=Math.min(395/m.naturalWidth,382/m.naturalHeight),w=m.naturalWidth*scale,h=m.naturalHeight*scale;
@@ -40,8 +40,8 @@ function diploma(course,stars){
   }
   if(gilded.naturalWidth)ctx.drawImage(gilded,887,678,118,118);
   text(who.value.trim().replace(/\s+/g,' ')||'Юный исследователь',940,522,'bold 47px Georgia',710);
-  text(stars+' звезды · '+course.modules.length+' медалей и ключей',940,606,'33px sans-serif',720);
-  text('Памятная игровая награда · 3–4 года',720,915,'30px sans-serif',1140);
+  text(stars+' звезды · '+course.modules.length+' медалей и '+tokens,940,606,'33px sans-serif',720);
+  text('Памятная игровая награда · '+course.age,720,915,'30px sans-serif',1140);
  }
  who.addEventListener('input',paint);m.addEventListener('load',paint);gilded.addEventListener('load',paint);
  async function save(print){
@@ -49,7 +49,7 @@ function diploma(course,stars){
    if(!m.naturalWidth||!gilded.naturalWidth){status.textContent='Дождись загрузки иллюстраций.';return;}
    paint();
    const png=await toBlob(canvas);
-   if(print)await printDrawing(png);else downloadImage(png,'lumi-young-explorer.png');
+   if(print)await printDrawing(png);else downloadImage(png,filename);
   }catch{status.textContent='Не удалось подготовить грамоту. Можно попробовать ещё раз.';}
  }
  const controls=el('div','lesson-actions');

@@ -122,6 +122,7 @@ export function arrangement(r,partial=[]){
  return fill(0,new Set());
 }
 export function expected(r){
+ if(r.kind==='multiBuild')return r.builds.map(({round},variant)=>({variant,assembly:expected(round)}));
  if(r.kind==='experiment')return experimentExample(r);
  if(placements.has(r.kind))return arrangement(r);
  if(r.kind==='pieceChoice')return r.options.findIndex(option=>option.subject===r.subject&&option.piece===r.piece);
@@ -153,6 +154,10 @@ export function groupMembers(r,rule){
  return option?r.items.flatMap((id,i)=>trait(id,option[0])===option[1]?[i]:[]):[];
 }
 export function answer(r,a){
+ if(r.kind==='multiBuild')return Array.isArray(a)&&a.length===r.builds.length&&unique(a.map(path=>path?.variant))&&a.every(path=>{
+  const round=r.builds[path?.variant]?.round;
+  return Number.isInteger(path?.variant)&&Boolean(round)&&answer(round,path.assembly);
+ });
  if(r.kind==='experiment')return experimentAnswer(r,a);
  if(r.kind==='pieceChoice')return Number.isInteger(a)&&r.options[a]?.subject===r.subject&&r.options[a]?.piece===r.piece;
  if(r.kind==='orderError')return Array.isArray(a)&&same([...a].sort((x,y)=>x-y),r.correct);
@@ -180,6 +185,7 @@ export function answer(r,a){
 }
 export function validRound(r){
  if(!r?.prompt)return false;
+ if(r.kind==='multiBuild')return r.builds.length>=2&&r.builds.every(build=>build.title&&object(build.icon)&&validRound(build.round));
  if(r.kind==='experiment')return validExperiment(r);
  if(['select','collect','feature','compare','odd','match','construct','pattern','story','pair'].includes(r.kind)&&!r.items.every(object))return false;
  if(r.kind==='group'){

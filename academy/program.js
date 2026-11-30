@@ -140,9 +140,10 @@ function updateCatalog() {
     studio.href = 'writing-studio.html';
     catalog.prepend(studio);
   }
-  if (course.id === 'logic-3-4') {
-    const workshop = element('a','academy-button','Мастерская головоломок');
-    workshop.href = 'logic-workshop.html';
+  if (['logic-3-4','logic-4-5'].includes(course.id)) {
+    const emerald=course.id==='logic-4-5';
+    const workshop = element('a','academy-button',emerald?'Мастерская исследователя':'Мастерская головоломок');
+    workshop.href = emerald?'emerald-workshop.html':'logic-workshop.html';
     catalog.prepend(workshop);
   }
   if (['speech-3-4','speech-4-5'].includes(course.id)) {
@@ -155,7 +156,7 @@ function updateCatalog() {
     workshop.href='crystal-workshop.html';catalog.prepend(workshop);
   }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', course.id === 'writing-3-4' ? 'Открыть выставку' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', course.id === 'writing-3-4' ? 'Открыть выставку' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }
@@ -188,7 +189,8 @@ if (course) {
   }
   if (['logic-3-4','logic-4-5'].includes(course.id)) {
     main.dataset.logicCourse = '';
-    document.querySelector('#course-room .academy-age-lumi').src = '../images/lumi-transparent.png';
+    document.querySelector('#course-room .academy-age-lumi').src =
+      course.id==='logic-4-5'?'logic45/media/lumi-1.webp':'../images/lumi-transparent.png';
   }
   const art = document.querySelector('#course-room-art');
   art.alt = course.room.alt;

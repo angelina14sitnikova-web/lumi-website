@@ -16,7 +16,7 @@ const forms=['circle','square','triangle','oval','rectangle'];
 const labels={color:'цвету',shape:'форме',size:'размеру',purpose:'назначению'};
 const makePick=(sample,rule,items)=>pick(sample,rule,items,'Найди предмет, который подходит по '+[].concat(rule).map(field=>labels[field]).join(' и ')+'.');
 const chooseTraits=(sample,rule,items)=>({...makePick(sample,rule,items),hideSample:true,showTraits:true});
-const sameColor=compare([red,square],'color','Какого цвета эти фигуры? Цвет у них один и тот же?');
+const sameColor=compare(['apple','balloon:red'],'color','Один ли цвет у яблока и шарика?');
 const diffShape=compare([red,square],'shape','Луми сравнивает форму. Эти фигуры одной формы?');
 const sameStart=compare([blue,smallBlue],two,'У кругов одинаковые цвет и форма?');
 const diffSize=compare([blue,smallBlue],'size','Размер у этих кругов одинаковый?');

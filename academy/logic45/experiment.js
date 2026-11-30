@@ -1,6 +1,7 @@
+import { drag } from '../logic/board.js';
 import { card,drawing,image } from '../logic/art.js';
 import { el,button,reduced } from '../writing/ui.js';
-import { choices,prediction,initialInputs,observe,experimentExample,meets,experimentAnswer } from './experiment-model.js';
+import { choices,prediction,initialInputs,observe,experimentExample,meets,experimentAnswer,differentOutcome,experimentHint } from './experiment-model.js';
 
 const panel=(x,y,w,h,color,rx=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'" rx="'+rx+'"/>';
 const orb=(x,y,r,color)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>';
@@ -42,7 +43,7 @@ function worldArt(r,input,outcome){
   art+=sprite('lamp:'+(input.lamp==='on'?'gold':'gray'),150,3,.5);
   art+='<g opacity="'+(outcome&&out.left?1:.19)+'">'+sprite('ball',35,105,.6)+'</g>';
   art+='<g opacity="'+(outcome&&out.right?1:.19)+'">'+sprite('bear',244,96,.62)+'</g>';
-  if(input.beam!=='none')art+=sprite('torch',155,90,.45);
+  art+=sprite(input.beam==='none'?'torch:gray':'torch',155,90,.45);
  }else if(r.world==='motion'){
   art+=panel(10,167,170,18,'#a89375',8)+panel(200,167,180,18,'#a89375',8);
   if(input.support!=='none')art+=sprite(input.support==='base'?'platform':'block',45,76,.6);
@@ -112,18 +113,45 @@ export function mountExperiment(host,r,{next=()=>{},demo=false}={}){
  function check(){
   if(r.guess&&guess==null){feedback.textContent='Сначала выбери, что может произойти.';return;}
   const trial={inputs:{...input},guess};
-  outcome=observe(r,input);verified=meets(r,trial,goal());
+  outcome=observe(r,input);
+  const unique=differentOutcome(r,trial,trials);
+  verified=unique&&meets(r,trial,goal());
   const result=summary(r,outcome);
   const compared=r.guess?(guess===(outcome[r.guess]?'yes':'no')?' Догадка подтвердилась.':' Теперь мы увидели, что получилось в этих условиях.'):'';
-  feedback.textContent=result+compared+(verified?'':' Попробуем другой способ.');
+  feedback.textContent=result+compared+(verified?'':unique?' Попробуем другой способ.':' Этот способ уже найден. Проверь другой вариант.');
   if(verified){trials.push(trial);history.push(result);}
   render();
+ }
+ function worldPlacement(frame){
+  const rain=r.world==='rain';
+  const key=rain?'position':'beam';
+  const values=rain?['open','under']:['left','right'];
+  const regions=el('div','logic45-world-regions');
+  for(const [i] of values.entries()){
+   const area=el('span','logic45-world-drop');
+   area.dataset.slot=i;area.setAttribute('aria-hidden','true');
+   regions.append(area);
+  }
+  const move=i=>{
+   if(!values[i])return;
+   input={...input,[key]:values[i]};hint=false;render();
+  };
+  const handle=button('',()=>move(input[key]===values[0]?1:0));
+  handle.className='logic45-world-handle logic-movable';
+  handle.style.left=rain?(input.position==='under'?'80%':'41%'):'50%';
+  handle.style.top=rain?'68%':'59%';
+  handle.setAttribute('aria-label',rain?'Передвинуть игрушку':'Направить фонарик');
+  const suppress=drag(handle,frame,0,(_,j)=>move(j));
+  handle.addEventListener('click',event=>{if(suppress())event.stopImmediatePropagation();},true);
+  frame.append(regions,handle);
  }
  function render(){
   stage.replaceChildren();
   nav.replaceChildren();
   const frame=el('div','logic45-lab-world');
-  frame.append(worldArt(r,input,outcome));stage.append(frame);
+  frame.append(worldArt(r,input,outcome));
+  if(!demo&&!outcome&&['rain','light'].includes(r.world))worldPlacement(frame);
+  stage.append(frame);
   if(!outcome)stage.append(el('p','logic-step',goal().label));
   if(r.compare&&history.length){
    const historyRow=field('logic45-history');
@@ -160,7 +188,7 @@ export function mountExperiment(host,r,{next=()=>{},demo=false}={}){
    }));
   }
   if(hint){
-   const example=experimentExample(r)[trials.length];
+   const example=experimentHint(r,trials.length,trials,input);
    for(const [key,value] of Object.entries(example.inputs)){
     if(input[key]!==value)stage.querySelector('[data-lab-option="'+key+':'+value+'"]')?.classList.add('logic-hint');
    }
@@ -174,6 +202,15 @@ export function mountExperiment(host,r,{next=()=>{},demo=false}={}){
    const id=++generation;
    const delay=()=>new Promise(resolve=>setTimeout(resolve,reduced()?80:470));
    reset();trials=[];history=[];final=false;render();
+   if(r.showInitialAttempt){
+    await delay();
+    if(id!==generation||!board.isConnected)return;
+    outcome=observe(r,input);render();
+    feedback.textContent=summary(r,outcome);
+    await delay();
+    if(id!==generation||!board.isConnected)return;
+    reset();render();
+   }
    const examples=experimentExample(r);
    for(const [i,example] of examples.entries()){
     if(i){reset();render();}

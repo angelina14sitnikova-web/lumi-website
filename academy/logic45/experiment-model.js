@@ -78,9 +78,18 @@ export function meets(r,trial,goal){
  return sameConditions(trial.inputs,goal.inputs)&&sameConditions(observe(r,trial.inputs),goal.outcome);
 }
 
+export function differentOutcome(r,trial,previous){
+ if(!r.distinct)return true;
+ const demonstrate=observe(r,trial.inputs);
+ return previous.every(prior=>{
+  const other=observe(r,prior.inputs);
+  return r.distinct.some(key=>demonstrate[key]!==other[key]);
+ });
+}
+
 export function experimentAnswer(r,trials){
  if(!Array.isArray(trials)||trials.length!==r.goals.length)return false;
- return r.goals.every((goal,i)=>meets(r,trials[i],goal));
+ return r.goals.every((goal,i)=>meets(r,trials[i],goal)&&differentOutcome(r,trials[i],trials.slice(0,i)));
 }
 
 export function experimentExample(r){
@@ -88,6 +97,18 @@ export function experimentExample(r){
   const inputs={...initialInputs(r),...goal.example};
   return {inputs,guess:r.guess?(observe(r,inputs)[r.guess]?'yes':'no'):null};
  });
+}
+
+export function experimentHint(r,index,previous,input){
+ const goal=r.goals[index];
+ const authored=experimentExample(r)[index];
+ if(differentOutcome(r,authored,previous))return authored;
+ const dimensions=Object.entries(choices[r.world]);
+ const variants=dimensions.reduce((cases,[key,values])=>cases.flatMap(fields=>values.map(([value])=>({...fields,[key]:value}))),[{}]);
+ const usable=variants.map(inputs=>({inputs,guess:r.guess?'yes':null}))
+  .filter(trial=>meets(r,trial,goal)&&differentOutcome(r,trial,previous));
+ const distance=trial=>dimensions.filter(([key])=>trial.inputs[key]!==input[key]).length;
+ return usable.sort((a,b)=>distance(a)-distance(b))[0]??authored;
 }
 
 export function validExperiment(r){

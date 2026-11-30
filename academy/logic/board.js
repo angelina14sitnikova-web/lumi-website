@@ -28,7 +28,7 @@ function fragment(r,piece,placeholder=false){
   (placeholder?'<rect width="180" height="180" fill="#cbd4de"/><g opacity=".27">':'<rect width="180" height="180" fill="#fff1d7"/><g>')+
   landscape(r.picture)+'</g></g>',[x,y,w,h].join(' '));
 }
-function drag(node,surface,index,onDrop,tolerance=0){
+export function drag(node,surface,index,onDrop,tolerance=0){
  let state, suppress=false;
  function stop(){state?.ghost?.remove();state=null;}
  node.addEventListener('pointerdown',e=>{
@@ -38,6 +38,9 @@ function drag(node,surface,index,onDrop,tolerance=0){
   if(state?.id!==e.pointerId)return;
   if(!state.ghost&&Math.hypot(e.clientX-state.x,e.clientY-state.y)>8){
    state.ghost=node.cloneNode(true);state.ghost.classList.add('logic-ghost');
+   state.ghost.inert=true;
+   state.ghost.setAttribute('aria-hidden','true');
+   state.ghost.removeAttribute('data-option');state.ghost.removeAttribute('data-slot');
    state.ghost.style.width=node.offsetWidth+'px';surface.append(state.ghost);
   }
   if(state.ghost){state.ghost.style.left=e.clientX+'px';state.ghost.style.top=e.clientY+'px';}

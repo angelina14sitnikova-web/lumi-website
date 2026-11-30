@@ -3,7 +3,7 @@ import { findCourse, moduleStars, completionDate67, memoryCompletionDate, writin
 
 export const celebrationUrl = course => course.id === 'math-3-4' ? 'celebration.html' : 'celebration.html?course=' + course.id;
 export function courseCompleted(course) {
-  const expected = { 'math-3-4':12, 'math-4-5':10, 'math-5-6':10, 'math-6-7':10, 'memory-3-4':6, 'writing-3-4':6, 'literacy-3-4':5, 'literacy-4-5':6, 'logic-3-4':7, 'speech-3-4':10, 'speech-4-5':10 };
+  const expected = { 'math-3-4':12, 'math-4-5':10, 'math-5-6':10, 'math-6-7':10, 'memory-3-4':6, 'writing-3-4':6, 'literacy-3-4':5, 'literacy-4-5':6, 'logic-3-4':7, 'logic-4-5':7, 'speech-3-4':10, 'speech-4-5':10 };
   return course?.modules.length === expected[course?.id] && Boolean(expected[course?.id]) &&
     course.modules.every(module => moduleStars(course,module) === module.lessons.length);
 }
@@ -11,7 +11,7 @@ export function courseCompleted(course) {
 const panel = globalThis.document?.querySelector('#course-celebration');
 if (panel) {
   const requested = new URLSearchParams(location.search).get('course');
-  const course = findCourse(['math-4-5','math-5-6','math-6-7','memory-3-4','writing-3-4','literacy-3-4','literacy-4-5','logic-3-4','speech-3-4','speech-4-5'].includes(requested) ? requested : 'math-3-4');
+  const course = findCourse(['math-4-5','math-5-6','math-6-7','memory-3-4','writing-3-4','literacy-3-4','literacy-4-5','logic-3-4','logic-4-5','speech-3-4','speech-4-5'].includes(requested) ? requested : 'math-3-4');
   if(course.id==='writing-3-4') {
     const {mountWritingFinale}=await import('../writing/finale.js');
     const stars=course.modules.reduce((sum,module)=>sum+moduleStars(course,module),0);
@@ -24,6 +24,10 @@ if (panel) {
     const { mountSpeechFinale } = await import('../speech/finale.js');
     const stars = course.modules.reduce((sum,module) => sum + moduleStars(course,module),0);
     mountSpeechFinale(panel,course,courseCompleted(course),stars);
+  } else if (course.id === 'logic-4-5') {
+    const { mountEmeraldFinale } = await import('../logic45/finale.js');
+    const stars = course.modules.reduce((sum,module) => sum + moduleStars(course,module),0);
+    mountEmeraldFinale(panel,course,courseCompleted(course),stars);
   } else if (course.id === 'logic-3-4') {
     const { mountLogicFinale } = await import('../logic/finale.js');
     const stars = course.modules.reduce((sum,module) => sum + moduleStars(course,module),0);

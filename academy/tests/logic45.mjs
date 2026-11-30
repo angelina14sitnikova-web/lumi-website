@@ -6,17 +6,19 @@ import { validRound, expected, answer, matches } from '../logic/model.js';
 
 const course = findCourse('logic-4-5');
 
-test('the catalogue retains all stable routes and playable modules have checked scenes and games',async()=>{
+test('all seven modules retain their stable routes and contain 126 checked scenes and 210 checked games',async()=>{
  assert.equal(course.modules.length,7);
+ let scenes=0,games=0;
  for(const [index,module] of course.modules.entries()){
   assert.equal(module.id,'logic-45-module-'+(index+1));
   assert.equal(module.lessons.length,6);
-  if(module.cover)await Promise.all([module.cover,module.logicMedal,module.logicKeyArt].map(path=>access(new URL('../'+path,import.meta.url))));
+  await Promise.all([module.cover,module.logicMedal,module.logicKeyArt,'logic45/media/lumi-'+(index+1)+'.webp','logic45/media/guide-'+(index+1)+'.webp'].map(path=>access(new URL('../'+path,import.meta.url))));
   for(const [lessonIndex,lesson] of module.lessons.entries()){
    assert.equal(lesson.id,'logic-45-lesson-'+(index+1)+'-'+(lessonIndex+1));
-   if(!lesson.format)continue;
+   assert.equal(lesson.format,'logic45');
    assert.equal(lesson.scenes.length,3);
    assert.equal(lesson.practice.length,5);
+   scenes+=lesson.scenes.length;games+=lesson.practice.length;
    assert.ok(practiceIsReady(lesson),lesson.id);
    for(const scene of lesson.scenes){
     assert.ok(scene.narrationText);
@@ -29,6 +31,7 @@ test('the catalogue retains all stable routes and playable modules have checked 
    }
   }
  }
+ assert.equal(scenes,126);assert.equal(games,210);
 });
 
 test('two-property comparison ignores size and rejects an incorrect required trait',()=>{
@@ -84,4 +87,26 @@ test('an inaccurate prediction can advance after checking the requested conditio
  assert.ok(experimentAnswer(round,[{...trial,guess:'no'}]));
  assert.ok(!experimentAnswer(round,[{...trial,guess:null}]));
  assert.ok(!experimentAnswer(round,[{...trial,inputs:{...trial.inputs,weather:'dry'}}]));
+});
+
+test('alternative experiments require distinct solutions and accept either order', async()=>{
+ const {twoBridges,twiceDry,twoPanels}=await import('../data/logic45/palace.js');
+ const bridge=expected(twoBridges);
+ const rain=expected(twiceDry);
+ assert.ok(answer(twoBridges,[...bridge].reverse()));
+ assert.ok(!answer(twoBridges,[bridge[0],bridge[0]]));
+ assert.ok(answer(twiceDry,[...rain].reverse()));
+ assert.ok(!answer(twiceDry,[rain[0],rain[0]]));
+ const builds=expected(twoPanels);
+ assert.ok(answer(twoPanels,[...builds].reverse()));
+ assert.ok(!answer(twoPanels,[builds[0],builds[0]]));
+});
+
+test('creative patterns accept different blocks and reject a broken repetition', async()=>{
+ const {patterns}=await import('../data/logic45/patterns.js');
+ const weave=patterns['logic-45-lesson-3-5'].practice[0].rounds[0];
+ assert.ok(answer(weave,[2,3,2,3]));
+ assert.ok(answer(weave,[3,0,3,0]));
+ assert.ok(!answer(weave,[2,3,3,2]));
+ assert.ok(!answer(weave,[2,2,2,2]));
 });
