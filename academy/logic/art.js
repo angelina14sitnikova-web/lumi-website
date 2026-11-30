@@ -27,6 +27,14 @@ const bloom=(f,d)=>p('M90 90v72m0-23 31-19m-31 26-32-15','none','#5c9b69',7)+
 const container=(f,d)=>p('M37 74h106l-9 71H46z',f,'#926e55')+
  (d==='open'?p('M32 72l17-42h84l19 42z','#ddaf75','#a47a58'):box(31,63,117,22,'#d9ae7b',4))+box(82,84,15,12,'#ecd276',3);
 const art={
+ rectangle:f=>box(26,53,128,74,f,9)+lit(64,62),
+ fork:f=>box(83,72,14,85,f,7)+p('M63 31v36q0 24 27 24t27-24V31m-18 0v34m-18-34v34','none',f,8),
+ button:f=>c(90,90,54,f)+c(90,90,43,'#ffffff50')+c(78,90,6,'#465d72')+c(102,90,6,'#465d72'),
+ carrot:()=>p('M78 52q38-11 53 23L49 150q-17 8-12-12z','#de843d')+p('M112 63l14-38m-12 30 34-19m-39 17-1-30','none','#589d6d',7),
+ beet:f=>c(90,103,48,f)+p('M72 140q19 7 8 25m14-109L74 21m20 35 26-38','none',f,7),
+ sock:f=>p('M73 31h51v78q-2 30-34 36H53q-19-3-15-18 1-12 35-32z',f)+box(71,31,55,19,'#f1c9db'),
+ shoe:f=>p('M45 100q44 27 70-24l21 6 16 48H36q-16-5-10-20 5-9 19-10z',f)+box(27,129,126,11,'#815e58'),
+
  circle:f=>c(90,90,54,f)+lit(70,54),square:f=>box(36,36,108,108,f,13)+lit(62,54),
  triangle:f=>p('M90 31l62 112H28z',f)+lit(91,58),oval:f=>e(90,90,49,60,f)+lit(75,50),
  ball:(f,d)=>c(90,90,55,f)+p(d==='stripe'?'M43 68q64-5 92 56m-97-42q52 1 85 52':'M52 53q44 45 34 92m40-88q-30 36-79 56','none','#ffffff9b',7)+lit(68,51),
@@ -42,7 +50,7 @@ const art={
  cup:(f,d)=>(d==='no-handle'?'':p('M124 74q45-11 41 21t-40 22','none',f,14))+p('M39 60h94l-7 66q-35 31-78 0z',f)+e(86,62,47,12,'#f2dfc7')+e(86,62,36,7,'#aa6b7c'),
  kettle:(f,d)=>p('M43 71q-35-5-16 42l25 8','none',f,12)+p('M105 81q32-42 58-14-7 24-42 31z',f)+e(86,102,49,39,f)+(d==='no-lid'?'':box(50,57,70,12,'#dcae54')+c(83,53,9,'#e5b866'))+lit(73,88),
  bowl:f=>p('M29 68h123q-11 79-62 78-54-3-61-78z',f)+e(90,69,61,15,'#936c61')+e(90,67,51,9,'#ffe8ba'),
- plate:f=>e(90,90,61,48,f)+e(90,90,45,34,'#ffffff6b')+e(90,91,33,24,'#fff3de'),
+ plate:f=>e(90,90,54,54,f)+e(90,90,42,42,'#ffffff6b')+e(90,91,29,29,'#fff3de'),
  spoon:f=>box(83,68,14,90,f,7)+e(90,58,24,35,f)+e(90,56,16,26,'#ffffff57'),
  lid:f=>e(90,105,61,27,f)+box(76,66,28,29,f,8)+lit(65,102),
  block:f=>p('M32 58l65-27 48 40v70l-62 19-51-38z',f)+p('M32 58l51 40 62-27M83 98v62','none','#ffffff8f'),
@@ -125,9 +133,15 @@ export function icon(k){
  return image(icons[k]??drawing(k));
 }
 export function marker(rule,value){
+ if(Array.isArray(rule)){
+  const markers=rule.map((key,i)=>marker(key,value.split('|')[i]));
+  const artwork=image(markers.map(([icon],i)=>'<g transform="translate('+i*180+' 0)">'+icon.innerHTML+'</g>').join(''),'0 0 '+180*markers.length+' 180');
+  return [artwork,markers.map(([,label])=>label).join(' · ')];
+ }
+ if(rule==='purpose'&&value==='eat')return [card('spoon'),'Для еды'];
  if(rule==='size')return [card('circle:gray:'+value),{big:'Большие',small:'Маленькие',medium:'Средние'}[value]];
  if(rule==='shape'){
-  const item={round:'circle',rectangle:'book',wings:'butterfly'}[value]??value;
+  const item={round:'circle',rectangle:'rectangle',wings:'butterfly'}[value]??value;
   return [card(item+':gray'),object(item)?.label??'Форма'];
  }
  if(rule==='color')return [image(c(90,90,54,colors[value])),name('circle:'+value)];

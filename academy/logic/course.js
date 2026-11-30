@@ -7,6 +7,7 @@ import {el,button} from '../writing/ui.js';
 
 export function startLogic({root,course,module,lesson}){
  styles();
+ const emerald=lesson.format==='logic45';
  const key='lumi.academy.logic.lesson.'+lesson.id;
  let saved;
  try{saved=JSON.parse(localStorage.getItem(key));}catch{}
@@ -24,8 +25,10 @@ export function startLogic({root,course,module,lesson}){
  function panel(title,caption,withHero=false){
   board?.dispose();
   const n=el('section','lesson-step logic-lesson');
-  if(withHero)n.append(hero(lesson.world));
-  n.append(el('h2','lesson-part',title),el('p','lesson-count',caption));root.replaceChildren(n);return n;
+  if(withHero)n.append(hero(lesson.world,emerald?module:null));
+  n.append(el('h2','lesson-part',title),el('p','lesson-count',caption));
+  if(emerald)n.append(link('К урокам',programUrl(course,module)));
+  root.replaceChildren(n);return n;
  }
  function pause(restore){
   const n=panel('Перерыв','');n.append(button('Продолжить',restore,true),link('К урокам',programUrl(course,module)));
@@ -35,6 +38,7 @@ export function startLogic({root,course,module,lesson}){
   const current=lesson.scenes[scene],n=panel('Объяснение Луми','Сцена '+(scene+1)+' из 3',true);
   const area=el('div'),nav=el('div','lesson-actions');
   n.append(el('p','logic-caption',current.text),area,nav);
+  if(emerald&&current.audioSrc){const audio=el('audio');audio.src=current.audioSrc;audio.controls=true;nav.prepend(audio);}
   board=mountBoard(area,current.example,{demo:true});
   if(scene)nav.append(button('Предыдущая сцена',()=>{scene--;explain();}));
   nav.append(button('Посмотреть ещё раз',()=>board.play()),

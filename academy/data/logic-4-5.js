@@ -1,6 +1,9 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'logic-45-module-1', title: 'Сравниваем и замечаем' },
+  [{ id: 'logic-45-module-1', title: 'Сравниваем и замечаем',
+    location: 'Обсерватория удивительных открытий', cover: 'logic45/media/observatory.webp',
+    reward: 'Медаль мастера наблюдений', logicMedal: 'logic45/media/medal-1.png',
+    logicKey: 'Лист внимательности', logicKeyArt: 'logic45/media/leaf-1.png' },
     ['logic-45-lesson-1-1', 'Сравниваем по двум признакам'],
     ['logic-45-lesson-1-2', 'Сравниваем по трём признакам'],
     ['logic-45-lesson-1-3', 'Находим сходство'],

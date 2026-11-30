@@ -1,4 +1,8 @@
 const catalog={
+ fork:['вилка','dish','rectangle','gray','','eat'],button:['пуговица','part','circle','blue'],
+ carrot:['морковь','vegetable','triangle','gold'],beet:['свёкла','vegetable','round','purple'],
+ sock:['носок','clothes','boot','purple'],shoe:['туфля','shoe','boot','rose'],
+ rectangle:['прямоугольник','shape','rectangle','blue'],
  ball:['мяч','toy','circle','red'],car:['машинка','toy','rectangle','blue','wheel window'],bear:['медвежонок','toy','round','cream','ear bow scarf'],
  doll:['кукла','toy','oval','rose'],block:['кубик','toy','square','gold'],top:['юла','toy','triangle','red'],pyramid:['пирамидка','toy','triangle','rose'],
  robot:['робот','toy','rectangle','mint'],train:['вагон','toy','rectangle','red'],
@@ -26,18 +30,20 @@ const catalog={
  water:['вода','scene','oval','blue'],road:['дорожка','scene','rectangle','gray'],
 };
 export const colors={red:'#c94b49',blue:'#387fb6',gold:'#e4af35',mint:'#589d6d',purple:'#9273be',rose:'#d6749a',cream:'#e8bf87',brown:'#a67155',gray:'#82909b'};
-export const rules={image:'Одинаковые картинки',color:'Цвет',shape:'Форма',size:'Размер',category:'Группа',part:'Часть предмета'};
-export const categories={toy:['Игрушки','car'],fruit:['Фрукты','apple'],dish:['Посуда','cup'],clothes:['Одежда','hat'],animal:['Животные','cat'],shape:['Фигуры','circle']};
+export const rules={image:'Одинаковые картинки',color:'Цвет',shape:'Форма',size:'Размер',category:'Группа',part:'Часть предмета',purpose:'Назначение'};
+export const categories={toy:['Игрушки','car'],fruit:['Фрукты','apple'],dish:['Посуда','cup'],clothes:['Одежда','hat'],animal:['Животные','cat'],shape:['Фигуры','circle'],vegetable:['Овощи','carrot'],shoe:['Обувь','shoe']};
 export function object(id){
  if(typeof id!=='string')return null;
  const [type,c,size='big',detail='plain']=id.split(':');
  const def=catalog[type];
  if(!def||(c&&!colors[c])||!['big','small','medium'].includes(size))return null;
  const [label,category,shape,d,parts='',uses='']=def;
- return {id,type,label,category,shape:type==='balloon'&&detail==='round'?'circle':shape,color:c||d,size,detail,parts:parts.split(' '),uses:uses.split(' ')};
+ return {id,type,label,category,shape:type==='balloon'&&detail==='round'?'circle':shape,color:c||d,size,detail,parts:parts.split(' ').filter(Boolean),uses:uses.split(' ').filter(Boolean)};
 }
 export function trait(id,rule){
  const a=object(id);
+ if(Array.isArray(rule))return rule.map(key=>trait(id,key)).join('|');
+ if(rule==='purpose')return a?.uses[0];
  return rule==='image'&&a?[a.type,a.color,a.size,a.detail].join(':'):a?.[rule];
 }
 export function matches(a,b,rule){
@@ -58,12 +64,14 @@ export function fits(r,i,j){
   case 'puzzle':return a===b.piece;
   case 'construct':return b.accepts.includes(a);
   case 'order':return a===r.order[j];
-  case 'pattern':return matches(a,r.seed[b.position%2],r.rule);
+  case 'pattern':return matches(a,r.seed[b.position%r.seed.length],r.rule);
   default:return false;
  }
 }
 export function solutions(r){
- if(r.kind==='compare')return [identical(r.items)?'same':'different'];
+ if(r.kind==='compare')return [matches(...r.items,r.rule??'image')?'same':'different'];
+ if(r.kind==='feature')return r.options.flatMap(([rule,value],i)=>r.items.every(id=>trait(id,rule)===value)?[i]:[]);
+ if(r.kind==='collect')return r.items.flatMap((id,index)=>matches(id,r.sample,r.rule)?[index]:[]);
  if(r.kind==='pairChoice')return r.pairs.flatMap((p,i)=>identical(p)?[i]:[]);
  if(r.kind==='chooseOrder')return r.rows.flatMap((p,i)=>same(p,r.order)?[i]:[]);
  if(r.kind==='select')return r.items.flatMap((item,i)=>(r.sample?matches(item,r.sample,r.rule):trait(item,r.rule)===r.value)?[i]:[]);
@@ -99,6 +107,7 @@ export function arrangement(r,partial=[]){
 }
 export function expected(r){
  if(placements.has(r.kind))return arrangement(r);
+ if(r.kind==='collect')return solutions(r);
  if(r.kind==='diff')return r.spots.map(spot=>spot.id);
  if(r.kind==='actions')return r.steps.map(step=>step.choice);
  if(r.kind==='pair'){
@@ -124,6 +133,7 @@ export function answer(r,a){
   const used=a.filter(i=>i!=null);
   return used.length===Math.min(r.items.length,r.slots.length)&&unique(used)&&a.every((i,j)=>i==null?r.kind==='match':fits(r,i,j));
  }
+ if(r.kind==='collect')return Array.isArray(a)&&same([...a].sort((x,y)=>x-y),solutions(r));
  if(r.kind==='diff')return Array.isArray(a)&&a.length===r.spots.length&&unique(a)&&a.every(id=>r.spots.some(p=>p.id===id));
  if(r.kind==='pair')return Array.isArray(a)&&a.length===r.count*2&&unique(a)&&a.every((i,j)=>object(r.items[i])&&
   (j%2===0||matches(r.items[a[j-1]],r.items[i],r.rule)));
@@ -137,14 +147,15 @@ export function answer(r,a){
 }
 export function validRound(r){
  if(!r?.prompt)return false;
- if(['select','compare','odd','match','construct','pattern','story','pair'].includes(r.kind)&&!r.items.every(object))return false;
+ if(['select','collect','feature','compare','odd','match','construct','pattern','story','pair'].includes(r.kind)&&!r.items.every(object))return false;
  if(r.kind==='group'){
   if(!r.items.every(x=>r.pairs?x.length===2&&x.every(object):object(x))||!unique(r.slots.map(x=>x.value)))return false;
   const full=arrangement(r);
   if(!full.some(x=>x!=null)||(!r.partial&&full.includes(null)))return false;
  }
- if(['select','pairChoice','chooseOrder','odd','event'].includes(r.kind)&&solutions(r).length!==(r.allow??1))return false;
- if(r.kind==='pattern'&&(r.seed.length!==2||matches(...r.seed,r.rule)||r.row.length<4))return false;
+ if(['select','feature','pairChoice','chooseOrder','odd','event'].includes(r.kind)&&solutions(r).length!==(r.allow??1))return false;
+ if(r.kind==='pattern'&&(![2,3].includes(r.seed.length)||!r.seed.some(id=>!matches(id,r.seed[0],r.rule))||r.row.length<r.seed.length*2))return false;
+ if(r.kind==='collect'&&(!object(r.sample)||solutions(r).length<1||solutions(r).length>=r.items.length))return false;
  if(r.kind==='diff'&&(!r.spots.length||!unique(r.spots.map(x=>x.id))))return false;
  if(r.kind==='odd'&&(r.reason||r.rehome)&&!r.options.includes(expected(r).reason))return false;
  if(r.kind==='actions'&&!r.steps.every(s=>s.options.includes(s.choice)))return false;

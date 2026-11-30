@@ -14,14 +14,15 @@ export function link(text,href){
 export function graphic(src,alt=''){
  const img=el('img');img.src=src;img.alt=alt;return img;
 }
-export function hero(world){
+export function hero(world,module){
  const n=el('div','logic-hero');
- n.append(graphic(new URL('./media/world-'+world+'.webp',import.meta.url)),
+ n.append(graphic(module?.cover??new URL('./media/world-'+world+'.webp',import.meta.url)),
   graphic(new URL('../../images/lumi-transparent.png',import.meta.url),'Луми'));
  const prop=el('span','logic-hero-prop');
  const tools=['image','block','butterfly','shape','part','train','bridge','verify'];
  prop.append(icon(tools[world-1]));
  n.append(prop);
- if(worlds[world-1])n.append(el('p','',worlds[world-1]));
+ const location=module?.location??worlds[world-1];
+ if(location)n.append(el('p','',location));
  return n;
 }

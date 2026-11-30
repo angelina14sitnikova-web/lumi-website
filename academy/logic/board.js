@@ -1,4 +1,4 @@
-import {answer,expected,fits,arrangement,placements,solutions,matches} from './model.js';
+import {answer,expected,fits,arrangement,placements,solutions,matches,trait} from './model.js';
 import {card,name,landscape,marker,image,multiple,icon} from './art.js';
 import {el,button,reduced} from '../writing/ui.js';
 
@@ -14,6 +14,8 @@ export const cuts={
  twoVertical:[[0,0,90,180],[90,0,90,180]],twoHorizontal:[[0,0,180,90],[0,90,180,90]],
  threeVertical:[[0,0,60,180],[60,0,60,180],[120,0,60,180]],
  threeHorizontal:[[0,0,180,60],[0,60,180,60],[0,120,180,60]],
+ five:[[0,0,60,90],[60,0,60,90],[120,0,60,90],[0,90,90,90],[90,90,90,90]],
+ six:[[0,0,60,90],[60,0,60,90],[120,0,60,90],[0,90,60,90],[60,90,60,90],[120,90,60,90]],
  four:[[0,0,90,90],[90,0,90,90],[0,90,90,90],[90,90,90,90]],
  curved:[[0,0,107,180,'M0 0h90v52c22-16 22 90 0 74v54H0z'],[89,0,91,180,'M90 0h90v180H90v-54c22 16 22-90 0-74z']],
  shaped:[[0,0,180,69,'M0 0h180v56L120 63 60 58 0 68z'],[0,56,180,69,'M0 68l60-10 60 5 60-7v61l-60 7-60-10-60 9z'],[0,114,180,66,'M0 123l60-9 60 10 60-7v63H0z']],
@@ -76,7 +78,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
  function finish(result){
   if(!answer(r,result)){miss();return;}
   value=result;done=true;render();
-  feedback.textContent=demo?'Вот как Луми решил задачу.':'Получилось!';
+  feedback.textContent=demo?(r.feedbackText??'Вот как Луми решил задачу.'):r.feedbackText??'Получилось!';
   advance.hidden=demo;
  }
  function place(i,j){
@@ -176,7 +178,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
    if(done&&r.result){frame.replaceChildren(card(r.result));frame.classList.add('logic-motion');}
    stage.append(frame);
   }else if(r.kind==='pattern'){
-   stage.append(figure(multiple([...r.seed,...r.seed]),'Повторяющаяся пара'));
+   stage.append(figure(multiple([...r.seed,...r.seed]),'Повторяющийся блок'));
    const row=field(),nodes=[...targets.children];row.classList.add('logic-pattern');
    for(const [i,id] of r.row.entries()){
     const j=slots.findIndex(s=>s.position===i);
@@ -218,14 +220,29 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
  }
  function choicesBoard(){
   const row=field();
-  if(r.sample)stage.append(figure(card(r.sample),'Образец'));
+  if(r.sample&&!r.hideSample)stage.append(figure(card(r.sample),'Образец'));
+  if(r.showTraits){
+   const [art,alt]=marker(r.rule,trait(r.sample,r.rule));stage.append(figure(art,alt));
+  }
+  if(r.kind==='feature')stage.append(figure(multiple(r.items),'Предметы для сравнения'));
   if(r.kind==='select'&&r.value!=null){const [art,alt]=marker(r.rule,r.value);stage.append(figure(art,alt));}
   if(r.kind==='compare')stage.append(figure(multiple(r.items),'Две картинки для сравнения'));
   if(r.kind==='event'&&r.step)stage.append(figure(visual(r.steps[0]),'Начало истории'));
   if(r.kind==='chooseOrder')stage.append(figure(multiple(r.order),'Образец порядка'));
   const pairs=r.pairs??r.rows;
   const options=r.kind==='compare'?[['same',icon('image'),'Одинаковые'],['different',icon('different'),'Разные']]:
+   r.kind==='feature'?r.options.map(([rule,value],i)=>[i,...marker(rule,value)]):
    pairs?pairs.map((p,i)=>[i,multiple(p),p.map(label).join(' и ')]):r.items.map((id,i)=>[i,visual(id),label(id)]);
+  if(r.kind==='collect'){
+   for(const [id,art,alt] of options)row.append(answerTile(id,art,alt,()=>{
+    if(hits.includes(id))hits=hits.filter(i=>i!==id);
+    else hits.push(id);
+    render();
+   },choices.includes(id),hits.includes(id)));
+   stage.append(row);
+   if(!done&&!demo)stage.append(button('Проверить',()=>finish(hits),true));
+   return;
+  }
   for(const [id,art,alt] of options){
    const node=answerTile(id,art,alt,()=>pick(id),choices.includes(id),(done&&(value?.choice??value)===id)||picked===id);
    if(picked!=null&&r.kind==='odd')node.disabled=true;
@@ -317,7 +334,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
  }
  const advance=button('Дальше',()=>next(value),true);
  advance.hidden=true;
- if(!demo)controls.append(button('Подсказка',()=>{tries=2;render();feedback.textContent='Подсказка уже на экране.';}),advance);
+ if(!demo)controls.append(button('Подсказка',()=>{tries=2;render();feedback.textContent=r.hintText??'Подсказка уже на экране.';}),advance);
  const rulebar=el('div','logic-rulebar');
  for(const key of [].concat(r.rule??[])){
   const n=el('span','logic-rule');n.append(icon(key));rulebar.append(n);
@@ -352,7 +369,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     }
    }else if(r.kind==='actions'){
     for(const id of model){if(!await highlight('[data-option="'+id+'"]'))return;hits.push(id);render();}
-   }else if(r.kind==='diff'||r.kind==='pair'){
+   }else if(['diff','pair','collect'].includes(r.kind)){
     for(const id of model){if(!await highlight('[data-option="'+id+'"]'))return;hits.push(id);render();}
    }else{
     const id=model?.choice??model;
