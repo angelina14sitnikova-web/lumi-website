@@ -50,3 +50,38 @@ test('an already completed lesson earns exactly one Academy star',()=>{
  assert.ok(saveCompletion(course,module,lesson,answers));
  assert.equal(moduleStars(course,module),1);
 });
+
+test('each experiment reacts to changes in its inputs in both directions', async()=>{
+ const {observe}=await import('../logic45/experiment-model.js');
+ const round=world=>({world});
+ assert.equal(observe(round('rain'),{weather:'rain'}).wet,true);
+ for(const input of [{position:'under'},{shelter:'umbrella'},{shelter:'canopy'}]){
+  assert.equal(observe(round('rain'),{weather:'rain',...input}).wet,false);
+  assert.equal(observe(round('rain'),{weather:'rain',...input}).roadWet,true);
+ }
+ assert.equal(observe(round('rain'),{weather:'dry'}).roadWet,false);
+ assert.deepEqual(observe(round('plant'),{water:'none'}),{soil:'dry',growth:false,toolWorks:true});
+ assert.deepEqual(observe(round('plant'),{water:'extra'}),{soil:'soggy',growth:false,toolWorks:true});
+ assert.equal(observe(round('plant'),{water:'enough'}).growth,true);
+ assert.equal(observe(round('plant'),{water:'enough',light:'dim'}).growth,false);
+ assert.equal(observe(round('plant'),{water:'enough',tool:'brush'}).soil,'dry');
+ assert.deepEqual(observe(round('light'),{lamp:'on'}),{left:true,right:true,visibility:true});
+ assert.deepEqual(observe(round('light'),{beam:'left'}),{left:true,right:false,visibility:false});
+ assert.deepEqual(observe(round('light'),{beam:'right'}),{left:false,right:true,visibility:true});
+ assert.deepEqual(observe(round('light'),{}),{left:false,right:false,visibility:false});
+ assert.deepEqual(observe(round('motion'),{support:'base',ramp:'flat'}),{stable:true,rolled:false});
+ assert.deepEqual(observe(round('motion'),{support:'none',ramp:'slope'}),{stable:false,rolled:true});
+ assert.equal(observe(round('bridge'),{span:'short'}).success,false);
+ assert.equal(observe(round('bridge'),{span:'arch'}).success,true);
+ assert.equal(observe(round('bridge'),{span:'plank'}).success,true);
+});
+
+test('an inaccurate prediction can advance after checking the requested conditions', async()=>{
+ const {experimentAnswer,experimentExample}=await import('../logic45/experiment-model.js');
+ const {lab}=await import('../data/logic45/lab.js');
+ const round=lab['logic-45-lesson-6-1'].practice[0].rounds[0];
+ const [trial]=experimentExample(round);
+ assert.ok(experimentAnswer(round,[{...trial,guess:'no'}]));
+ assert.ok(!experimentAnswer(round,[{...trial,guess:null}]));
+ assert.ok(!experimentAnswer(round,[{...trial,inputs:{...trial.inputs,weather:'dry'}}]));
+});

@@ -1,4 +1,10 @@
+import {experimentAnswer,experimentExample,validExperiment} from '../logic45/experiment-model.js';
+
 const catalog={
+ canopy:['навес','tool','rectangle','gold'],sun:['солнце','scene','circle','gold'],cloud:['облако','scene','round','gray'],
+ lamp:['лампа','tool','triangle','gold'],torch:['фонарик','tool','rectangle','blue'],ramp:['наклонная дорожка','scene','triangle','brown'],
+ key:['ключ','tool','rectangle','gold'],switch:['выключатель','tool','square','gray'],
+
  kite:['воздушный змей','toy','diamond','rose'],fountain:['мозаичный фонтан','place','oval','blue'],
  glass:['витраж','place','oval','blue'],umbrella:['зонтик','tool','arc','rose','umbrellaHandle'],
  umbrellaHandle:['ручка зонтика','part','arc','brown'],chair:['стул','furniture','rectangle','brown','chairLeg'],
@@ -116,6 +122,7 @@ export function arrangement(r,partial=[]){
  return fill(0,new Set());
 }
 export function expected(r){
+ if(r.kind==='experiment')return experimentExample(r);
  if(placements.has(r.kind))return arrangement(r);
  if(r.kind==='pieceChoice')return r.options.findIndex(option=>option.subject===r.subject&&option.piece===r.piece);
  if(r.kind==='orderError')return r.correct;
@@ -146,6 +153,7 @@ export function groupMembers(r,rule){
  return option?r.items.flatMap((id,i)=>trait(id,option[0])===option[1]?[i]:[]):[];
 }
 export function answer(r,a){
+ if(r.kind==='experiment')return experimentAnswer(r,a);
  if(r.kind==='pieceChoice')return Number.isInteger(a)&&r.options[a]?.subject===r.subject&&r.options[a]?.piece===r.piece;
  if(r.kind==='orderError')return Array.isArray(a)&&same([...a].sort((x,y)=>x-y),r.correct);
  if(r.kind==='ownGroup')return Number.isInteger(a?.rule)&&Array.isArray(a.items)&&groupMembers(r,a.rule).length>0&&same([...a.items].sort((x,y)=>x-y),groupMembers(r,a.rule));
@@ -172,6 +180,7 @@ export function answer(r,a){
 }
 export function validRound(r){
  if(!r?.prompt)return false;
+ if(r.kind==='experiment')return validExperiment(r);
  if(['select','collect','feature','compare','odd','match','construct','pattern','story','pair'].includes(r.kind)&&!r.items.every(object))return false;
  if(r.kind==='group'){
   if(!r.items.every(x=>r.pairs?x.length===2&&x.every(object):object(x))||!unique(r.slots.map(x=>x.value)))return false;

@@ -1,3 +1,4 @@
+import { lab } from './logic45/lab.js';
 import { mosaic as emeraldMosaic } from './logic45/mosaic.js';
 import { tower } from './logic45/tower.js';
 import { patterns as emeraldPatterns } from './logic45/patterns.js';
@@ -118,6 +119,7 @@ const listeningLessons = Object.fromEntries(Object.entries({forest,city,echo:lit
 
 export const lessonContent = {
   ...observatory,
+  ...lab,
   ...emeraldMosaic,
   ...tower,
   ...emeraldPatterns,

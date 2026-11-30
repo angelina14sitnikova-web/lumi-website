@@ -130,7 +130,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
    if(isGroup&&r.rule==='size'&&s.object)art=card(s.object);
    if(r.kind==='puzzle')[art,alt]=[fragment(r,s.piece,true),'Место фрагмента '+(s.piece+1)];
    if(r.kind==='pattern')[art,alt]=[s.bad?card(s.bad):icon('part'),s.bad?'Замени элемент':'Пустое место'];
-   if(s.object&&!isGroup)[art,alt]=[card(s.object),label(s.object)];
+   if(s.object&&!isGroup)[art,alt]=s.hidden?[icon('next'),'Причина']:[card(s.display??s.object),label(s.display??s.object)];
    if(r.kind==='construct')[art,alt]=[card(s.accepts[0]),label(s.accepts[0])];
    if(taken.length&&!isGroup&&r.kind!=='match')art=placeArt(r.items[taken[0]]);
    const target=tile(art,alt,()=>{

@@ -1,9 +1,12 @@
+import { mountExperiment } from '../logic45/experiment.js';
 import {check} from './model.js';
 import {mountBoard} from './board.js';
 import {styles,link,graphic,hero} from './ui.js';
 import {lessonUrl,programUrl,saveCompletion,moduleStars} from '../course-model.js';
 import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
 import {el,button} from '../writing/ui.js';
+
+const mountRound=(host,round,options)=>(round.kind==='experiment'?mountExperiment:mountBoard)(host,round,options);
 
 export function startLogic({root,course,module,lesson}){
  styles();
@@ -39,7 +42,7 @@ export function startLogic({root,course,module,lesson}){
   const area=el('div'),nav=el('div','lesson-actions');
   n.append(el('p','logic-caption',current.text),area,nav);
   if(emerald&&current.audioSrc){const audio=el('audio');audio.src=current.audioSrc;audio.controls=true;nav.prepend(audio);}
-  board=mountBoard(area,current.example,{demo:true});
+  board=mountRound(area,current.example,{demo:true});
   if(scene)nav.append(button('Предыдущая сцена',()=>{scene--;explain();}));
   nav.append(button('Посмотреть ещё раз',()=>board.play()),
    button(scene===2?'Перейти к практике':'Следующая сцена',()=>{if(scene===2)play();else{scene++;explain();}},true),
@@ -53,7 +56,7 @@ export function startLogic({root,course,module,lesson}){
   const area=el('div'),nav=el('div','lesson-actions');
   nav.append(button('Сделать паузу',()=>pause(play)));
   n.append(area,nav);
-  board=mountBoard(area,task.rounds[round],{next:value=>{
+  board=mountRound(area,task.rounds[round],{next:value=>{
    prior.push(value);
    if(round+1<task.rounds.length){round++;play();return;}
    answers[i]=prior;

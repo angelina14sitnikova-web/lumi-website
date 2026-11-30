@@ -101,3 +101,23 @@
 .logic-piece-preview{width:min(100%,218px);aspect-ratio:1;position:relative;background:#f3ead7;border-radius:1rem;overflow:hidden}
 .logic-piece-preview svg{display:block;width:100%}
 .logic-piece-highlight{position:absolute;box-shadow:inset 0 0 0 4px #317d74;background:#ffeaa335}
+
+.logic45-lab-world{max-width:440px;width:100%;border:1px solid #94b8a9;border-radius:1.2rem;overflow:hidden;background:#e3f0e6}
+.logic45-lab-world svg{display:block;width:100%;height:auto}
+.logic45-experiment .logic-tile{gap:.18rem;width:clamp(77px,22vw,132px);min-height:75px}
+.logic45-experiment .logic-tile svg{height:60px}
+.logic45-tooltext{font-size:clamp(.67rem,2vw,.81rem);font-weight:650;line-height:1.12;color:#28464d}
+.logic45-history{align-items:flex-start}
+.logic45-history .logic-figure{flex:1 1 100px;max-width:135px;font-size:.74rem}
+.logic45-history svg{border-radius:.5rem}
+.logic45-move{animation:logic45-move .86s ease-out both}
+.logic45-sprout{animation:logic45-move .7s ease-out both}
+.logic45-raindrop{animation:logic45-rain .65s ease-in infinite}
+.logic45-raindrop:nth-child(3n){animation-delay:-.24s}
+.logic45-route-river{animation:logic45-river 1.45s ease-in-out both}
+.logic45-route-wood{animation:logic45-wood 1.45s ease-in-out both}
+@keyframes logic45-move{from{transform:translate(var(--dx),var(--dy))}}
+@keyframes logic45-rain{from{opacity:0;transform:translateY(-20px)}50%{opacity:1}to{opacity:0;transform:translateY(26px)}}
+@keyframes logic45-river{0%{transform:translate(-250px,91px)}40%{transform:translate(-223px,-26px)}80%{transform:translate(-30px,-28px)}}
+@keyframes logic45-wood{0%{transform:translate(-250px,91px)}45%{transform:translate(-149px,124px)}70%{transform:translate(-54px,96px)}}
+@media(prefers-reduced-motion:reduce){.logic45-move,.logic45-sprout,.logic45-raindrop,.logic45-route-river,.logic45-route-wood{animation:none}}
