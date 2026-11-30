@@ -1,4 +1,4 @@
-import {answer,expected,fits,arrangement,placements,solutions,matches,trait} from './model.js';
+import {answer,expected,fits,arrangement,placements,solutions,matches,trait,groupMembers} from './model.js';
 import {card,name,landscape,marker,image,multiple,icon} from './art.js';
 import {el,button,reduced} from '../writing/ui.js';
 
@@ -62,7 +62,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
  const model=expected(r),choices=solutions(r);
  const slots=r.slots??[];
  let placementsNow=Array(r.kind==='group'?r.items.length:slots.length).fill(null);
- let done=false,tries=0,selected=null,picked=null,story=null,located=false,hits=[],value,whole=Boolean(r.support),generation=0;
+ let done=false,tries=0,selected=null,picked=null,story=null,located=false,hits=[],value,whole=Boolean(r.support),generation=0,fabric;
  const visual=id=>r.frames?.[id]?image(landscape(r.frames[id])):card(id);
  const label=id=>r.frames?.[id]?.label??name(id);
  const answerTile=(id,art,alt,handler,good=false,active=false)=>{
@@ -148,7 +148,8 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
    const search=field();search.classList.add('logic-pattern');
    for(const [i,id] of r.row.entries()){
     const correct=r.slots.some(slot=>slot.position===i);
-    const n=answerTile('search-'+i,card(id),label(id),()=>{
+    const wrong=r.slots.find(slot=>slot.position===i)?.bad??id;
+    const n=answerTile('search-'+i,card(wrong),label(wrong),()=>{
      if(!correct){miss('Сравни этот элемент с образцом.');return;}
      located=true;tries=0;render();feedback.textContent='Замени найденный элемент.';
     },correct);
@@ -185,6 +186,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     row.append(j<0?figure(card(id)):nodes[j]);
    }
    stage.append(row);
+   if(done&&r.fabric)stage.append(fabricArt(r.fabric,r.row));
   }else stage.append(targets);
   stage.append(source);
   if(!done&&!demo){
@@ -324,9 +326,57 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
    finish({choice:story,checked:true});
   },true));
  }
+ function fabricArt(title,ids){
+  const result=el('figure','logic-fabric');
+  result.append(multiple(ids),el('figcaption','',title));
+  return result;
+ }
+ function patternBlock(){
+  const row=field();
+  stage.append(figure(multiple([...r.seed,...r.seed]),'Повторяющийся ряд'));
+  for(const [i,ids] of r.options.entries())row.append(answerTile(i,multiple(ids),ids.map(label).join(', '),()=>finish(i),i===model,done&&value===i));
+  stage.append(row);
+ }
+ function weaveBoard(){
+  const pattern=field(),source=field();
+  pattern.classList.add('logic-pattern');
+  for(let i=0;i<r.repetitions*2;i++)pattern.append(figure(hits[i]==null?icon('part'):card(r.items[hits[i]]),hits[i]==null?'Следующее место':label(r.items[hits[i]])));
+  stage.append(pattern);
+  if(done){
+   stage.append(fabricArt(fabric??r.resultLabel,hits.map(i=>r.items[i])));
+   if(!demo&&r.fabrics)for(const design of r.fabrics)stage.append(button(design,()=>{fabric=design;render();}));
+   return;
+  }
+  const required=hits.length>=2?hits[hits.length%2]:null;
+  for(const [i,id] of r.items.entries())source.append(answerTile(i,card(id),label(id),()=>{
+   if((hits.length===1&&hits[0]===i)||(required!=null&&i!==required)){miss('Проверь порядок в первой паре.');return;}
+   hits.push(i);
+   if(hits.length===r.repetitions*2)finish([...hits]);else render();
+  },i===required));
+  stage.append(source);
+  if(hits.length&&!demo)stage.append(button('Собрать другой узор',()=>{hits=[];tries=0;render();}));
+ }
+ function ownGroup(){
+  const rules=field(),objects=field();
+  for(const [i,[rule,value]] of r.options.entries()){
+   const [art,alt]=marker(rule,value);
+   rules.append(answerTile('rule-'+i,art,alt,()=>{picked=i;hits=[];tries=0;render();},false,picked===i));
+  }
+  stage.append(rules);
+  if(picked==null)return;
+  const members=groupMembers(r,picked);
+  for(const [i,id] of r.items.entries())objects.append(answerTile(i,card(id),label(id),()=>{
+   hits=hits.includes(i)?hits.filter(item=>item!==i):[...hits,i];render();
+  },members.includes(i),hits.includes(i)));
+  stage.append(objects);
+  if(!done&&!demo)stage.append(button('Проверить',()=>finish({rule:picked,items:[...hits]}),true));
+ }
  function render(){
   stage.replaceChildren();
-  if(placements.has(r.kind))layout();
+  if(r.kind==='ownGroup')ownGroup();
+  else if(r.kind==='weave')weaveBoard();
+  else if(r.kind==='patternBlock')patternBlock();
+  else if(placements.has(r.kind))layout();
   else if(r.kind==='diff')differences();
   else if(r.kind==='pair')pairs();
   else if(['story','actions'].includes(r.kind))storyBoard();
@@ -354,7 +404,13 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     await wait();
     return alive();
    }
-   if(placements.has(r.kind)){
+   if(r.kind==='weave'){
+    for(const id of model){if(!await highlight('[data-option="'+id+'"]'))return;hits.push(id);render();}
+   }else if(r.kind==='ownGroup'){
+    if(!await highlight('[data-option="rule-'+model.rule+'"]'))return;
+    picked=model.rule;render();
+    for(const id of model.items){if(!await highlight('[data-option="'+id+'"]'))return;hits.push(id);render();}
+   }else if(placements.has(r.kind)){
     if(r.locate){
      if(!await highlight('[data-pattern-position="'+r.slots[0].position+'"]'))return;
      located=true;render();

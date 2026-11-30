@@ -86,3 +86,9 @@
 .logic-hero-prop{position:absolute;z-index:1;left:56%;bottom:19%;width:clamp(38px,12%,92px);filter:drop-shadow(0 4px 4px #48352640)}
 .logic-hero-prop svg{width:100%;height:auto;display:block}
 @media(max-width:420px){.logic-pattern{gap:.22rem}.logic-pattern>*{min-width:0}.logic-pattern>.logic-tile{min-height:44px}}
+
+.logic-fabric{max-width:300px;margin:.35rem 0;padding:1rem;border:4px solid #b89966;border-radius:.65rem;background:#faebca;animation:logic-fabric .7s ease both}
+.logic-fabric svg{display:block;width:100%;height:auto}
+.logic-fabric figcaption{font-weight:700;padding-top:.3rem}
+@keyframes logic-fabric{from{transform:scaleY(.15);opacity:.35}}
+@media(prefers-reduced-motion:reduce){.logic-fabric{animation:none}}
