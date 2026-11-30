@@ -1,3 +1,4 @@
+import { mosaic as emeraldMosaic } from './logic45/mosaic.js';
 import { tower } from './logic45/tower.js';
 import { patterns as emeraldPatterns } from './logic45/patterns.js';
 import { collections } from './logic45/collections.js';
@@ -117,6 +118,7 @@ const listeningLessons = Object.fromEntries(Object.entries({forest,city,echo:lit
 
 export const lessonContent = {
   ...observatory,
+  ...emeraldMosaic,
   ...tower,
   ...emeraldPatterns,
   ...collections, ...speech45Town, ...speech45Masters, ...speech45Garden, ...speech45Mirrors, ...speech45Palace, ...speech45Factory, ...speech45Theatre, ...speech45Meetings, ...speech45Islands, ...speech45Castle, ...speechLibrary, ...speechStories, ...speechTheatre, ...speechTalk, ...speechTrain, ...speechVillage, ...speechActions, ...speechParts, ...speechTraits, ...speechTown, ...logicAcademy, ...logicRailway, ...logicCastle, ...logicDetectives, ...logicGarden, ...logicFactory, ...museum, ...listeningLessons, ...crystalForest, ...crystalStation, ...crystalCave, ...crystalLab, ...crystalTheatre, ...crystalPalace, ...makers, ...garden, ...pencils, ...clouds, ...patterns, ...artists, ...observers, ...castle, ...valley, ...railway, ...town, ...island, ...comparisonLessons, ...colorLessons, ...colorWorldLessons, ...sizeLessons, ...dimensionsLessons, ...shapesLessons, ...shapeWorldLessons, ...quantityLessons, ...finalLessons, ...properties, ...countFive, ...quantityNumber, ...ordinal, ...geometry, ...mosaic, ...magnitude, ...routes, ...calendar, ...journey, ...countTen, ...digitLow, ...digitHigh, ...orderTen, ...comparing, ...unitHouses, ...geometry56, ...measurement, ...spatial56, ...time56, ...numberPortals, ...numberHouses, ...addition, ...subtraction, ...detectives, ...engineering, ...geometry67, ...spatial67, ...time67, ...workshop67 };

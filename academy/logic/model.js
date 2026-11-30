@@ -1,4 +1,9 @@
 const catalog={
+ kite:['воздушный змей','toy','diamond','rose'],fountain:['мозаичный фонтан','place','oval','blue'],
+ glass:['витраж','place','oval','blue'],umbrella:['зонтик','tool','arc','rose','umbrellaHandle'],
+ umbrellaHandle:['ручка зонтика','part','arc','brown'],chair:['стул','furniture','rectangle','brown','chairLeg'],
+ chairLeg:['ножка стула','part','rectangle','brown'],
+
  pot:['горшок с землёй','garden','oval','brown'],seed:['семечко','garden','oval','brown'],
  plant:['росток','garden','triangle','mint'],paintbrush:['кисточка','tool','rectangle','brown'],
  paint:['краска','tool','circle','mint'],gem:['кристалл','part','triangle','mint'],
@@ -112,6 +117,7 @@ export function arrangement(r,partial=[]){
 }
 export function expected(r){
  if(placements.has(r.kind))return arrangement(r);
+ if(r.kind==='pieceChoice')return r.options.findIndex(option=>option.subject===r.subject&&option.piece===r.piece);
  if(r.kind==='orderError')return r.correct;
  if(r.kind==='collect')return solutions(r);
  if(r.kind==='ownGroup')return {rule:0,items:groupMembers(r,0)};
@@ -140,6 +146,7 @@ export function groupMembers(r,rule){
  return option?r.items.flatMap((id,i)=>trait(id,option[0])===option[1]?[i]:[]):[];
 }
 export function answer(r,a){
+ if(r.kind==='pieceChoice')return Number.isInteger(a)&&r.options[a]?.subject===r.subject&&r.options[a]?.piece===r.piece;
  if(r.kind==='orderError')return Array.isArray(a)&&same([...a].sort((x,y)=>x-y),r.correct);
  if(r.kind==='ownGroup')return Number.isInteger(a?.rule)&&Array.isArray(a.items)&&groupMembers(r,a.rule).length>0&&same([...a.items].sort((x,y)=>x-y),groupMembers(r,a.rule));
  if(r.kind==='weave')return Array.isArray(a)&&a.length===r.repetitions*2&&a[0]!==a[1]&&a.every((id,i)=>Number.isInteger(id)&&id>=0&&id<r.items.length&&id===a[i%2]);
@@ -173,6 +180,7 @@ export function validRound(r){
  }
  if(['select','feature','pairChoice','chooseOrder','odd','event'].includes(r.kind)&&solutions(r).length!==(r.allow??1))return false;
  if(r.kind==='pattern'&&(![2,3].includes(r.seed.length)||!r.seed.some(id=>!matches(id,r.seed[0],r.rule))||r.row.length<r.seed.length*2))return false;
+ if(r.kind==='pieceChoice'&&r.options.filter(option=>option.piece===r.piece&&option.subject===r.subject).length!==1)return false;
  if(r.kind==='orderError'&&(!r.row.every(object)||!r.correct.length||r.correct.some(i=>!r.row[i])))return false;
  if(r.kind==='ownGroup'&&(!r.items.every(object)||r.options.some((_,i)=>!groupMembers(r,i).length)))return false;
  if(r.kind==='weave'&&(![2,3].includes(r.repetitions)||new Set(r.items).size<2||!r.items.every(object)))return false;

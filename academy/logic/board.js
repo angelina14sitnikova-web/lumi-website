@@ -28,7 +28,7 @@ function fragment(r,piece,placeholder=false){
   (placeholder?'<rect width="180" height="180" fill="#cbd4de"/><g opacity=".27">':'<rect width="180" height="180" fill="#fff1d7"/><g>')+
   landscape(r.picture)+'</g></g>',[x,y,w,h].join(' '));
 }
-function drag(node,surface,index,onDrop){
+function drag(node,surface,index,onDrop,tolerance=0){
  let state, suppress=false;
  function stop(){state?.ghost?.remove();state=null;}
  node.addEventListener('pointerdown',e=>{
@@ -45,7 +45,15 @@ function drag(node,surface,index,onDrop){
  node.addEventListener('pointerup',e=>{
   if(state?.id!==e.pointerId)return;
   if(state.ghost){
-   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');
+   let target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');
+   if((!target||!surface.contains(target))&&tolerance){
+    let distance=tolerance;
+    for(const slot of surface.querySelectorAll('.logic-frame [data-slot]:not(:disabled)')){
+     const rect=slot.getBoundingClientRect();
+     const gap=Math.hypot(Math.max(0,rect.left-e.clientX,e.clientX-rect.right),Math.max(0,rect.top-e.clientY,e.clientY-rect.bottom));
+     if(gap<distance){target=slot;distance=gap;}
+    }
+   }
    suppress=true;setTimeout(()=>suppress=false,0);
    if(target&&surface.contains(target))onDrop(index,Number(target.dataset.slot));
   }
@@ -112,7 +120,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     stage.querySelector('[data-option="'+i+'"]')?.focus({preventScroll:true});
    },good,selected===i);
    n.classList.add('logic-movable');
-   const ignore=drag(n,board,i,place);
+   const ignore=drag(n,board,i,place,['puzzle','construct'].includes(r.kind)?10:0);
    source.append(n);
   }
   for(const [j,s] of slots.entries()){
@@ -399,9 +407,20 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
   },r.correct.includes(i),hits.includes(i)));
   stage.append(row);
  }
+ function pieceChoice(){
+  const part=el('div','logic-piece-preview');
+  const [x,y,w,h]=cuts[r.layout][r.piece];
+  const start=el('span','logic-piece-highlight');
+  Object.assign(start.style,{left:x/1.8+'%',top:y/1.8+'%',width:w/1.8+'%',height:h/1.8+'%'});
+  part.append(image(landscape(r.picture)),start);stage.append(part);
+  const row=field();
+  for(const [i,option] of r.options.entries())row.append(answerTile(i,fragment({...r,picture:option.picture},option.piece),'Фрагмент '+(i+1),()=>finish(i),i===model,done&&value===i));
+  stage.append(row);
+ }
  function render(){
   stage.replaceChildren();
-  if(r.kind==='orderError')orderError();
+  if(r.kind==='pieceChoice')pieceChoice();
+  else if(r.kind==='orderError')orderError();
   else if(r.kind==='ownGroup')ownGroup();
   else if(r.kind==='weave')weaveBoard();
   else if(r.kind==='patternBlock')patternBlock();

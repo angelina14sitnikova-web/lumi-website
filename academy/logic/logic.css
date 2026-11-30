@@ -97,3 +97,7 @@
 .logic-story-replay>figure:nth-child(2){animation-delay:.3s}
 .logic-story-replay>figure:nth-child(3){animation-delay:.6s}
 @media(prefers-reduced-motion:reduce){.logic-story-replay>figure{animation:none}}
+
+.logic-piece-preview{width:min(100%,218px);aspect-ratio:1;position:relative;background:#f3ead7;border-radius:1rem;overflow:hidden}
+.logic-piece-preview svg{display:block;width:100%}
+.logic-piece-highlight{position:absolute;box-shadow:inset 0 0 0 4px #317d74;background:#ffeaa335}
