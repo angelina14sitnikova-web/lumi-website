@@ -62,7 +62,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
  const model=expected(r),choices=solutions(r);
  const slots=r.slots??[];
  let placementsNow=Array(r.kind==='group'?r.items.length:slots.length).fill(null);
- let done=false,tries=0,selected=null,picked=null,story=null,located=false,hits=[],value,whole=Boolean(r.support),generation=0,fabric;
+ let done=false,tries=0,selected=null,picked=null,story=null,located=false,hits=[],value,whole=Boolean(r.support),generation=0,fabric,foundErrors=[];
  const visual=id=>r.frames?.[id]?image(landscape(r.frames[id])):card(id);
  const label=id=>r.frames?.[id]?.label??name(id);
  const answerTile=(id,art,alt,handler,good=false,active=false)=>{
@@ -151,8 +151,10 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     const wrong=r.slots.find(slot=>slot.position===i)?.bad??id;
     const n=answerTile('search-'+i,card(wrong),label(wrong),()=>{
      if(!correct){miss('Сравни этот элемент с образцом.');return;}
-     located=true;tries=0;render();feedback.textContent='Замени найденный элемент.';
-    },correct);
+     if(!foundErrors.includes(i))foundErrors.push(i);
+     located=foundErrors.length===slots.length;
+     tries=0;render();feedback.textContent=located?'Замени найденные элементы.':'Посмотри, где узор ещё изменился.';
+    },correct,foundErrors.includes(i));
     n.dataset.patternPosition=String(i);
     search.append(n);
    }
@@ -397,7 +399,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
   async play(){
    if(!demo)return;
    const trigger=++generation;
-   done=false;tries=0;picked=null;hits=[];story=null;selected=null;located=false;placementsNow.fill(null);render();feedback.textContent='';
+   done=false;tries=0;picked=null;hits=[];story=null;selected=null;located=false;foundErrors=[];placementsNow.fill(null);render();feedback.textContent='';
    const alive=()=>trigger===generation&&board.isConnected;
    async function highlight(selector){
     stage.querySelector(selector)?.classList.add('logic-focus');
@@ -412,7 +414,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     for(const id of model.items){if(!await highlight('[data-option="'+id+'"]'))return;hits.push(id);render();}
    }else if(placements.has(r.kind)){
     if(r.locate){
-     if(!await highlight('[data-pattern-position="'+r.slots[0].position+'"]'))return;
+     for(const {position} of r.slots){if(!await highlight('[data-pattern-position="'+position+'"]'))return;foundErrors.push(position);render();}
      located=true;render();
     }
     const moves=r.kind==='group'?model.map((j,i)=>[i,j]).filter(([,j])=>j!=null):model.map((i,j)=>[i,j]).filter(([i])=>i!=null);
