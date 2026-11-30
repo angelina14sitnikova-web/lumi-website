@@ -149,7 +149,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
    activeTrack=i;
    for(const [index,path] of round.paths.entries()){
     const item=stage.querySelector('[data-traveler="'+index+'"]');
-    if(item)item.style.left=position(path[i]);
+    if(item){item.classList.remove('is-target');item.style.left=position(path[i]);}
    }
   }
   await wait(720);if(token!==run||!frame.isConnected)return;
@@ -197,7 +197,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  async function play(clips=round.clips,options={}){
   if(!audio?.getVolume()){status.textContent='Звук выключен. Включи его, чтобы прослушать образец.';return false;}
   try{return (await audio.play(clips,options)).status==='finished';}
-  catch{status.textContent='Запись не загрузилась. Попробуй снова или открой помощь взрослого.';return false;}
+  catch{status.textContent=round.support?'Запись не загрузилась. Можно повторить или открыть помощь взрослого.':'Запись не загрузилась. Нажми «Послушать образец» ещё раз.';return false;}
  }
  async function listen(){
   cancel(); const token=run;
@@ -270,6 +270,11 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
    soundBoard();
    if(!done&&!demo&&phase!=='listening')controls.append(button(observed?'Послушать ещё раз':'Послушать образец',listen,true));
    if(!done&&!demo&&phase==='listening')controls.append(button('Остановить звук',()=>{cancel();phase='study';status.textContent='Звук остановлен.';render();}));
+   if(!done&&!demo&&phase!=='listening'&&round.kind==='auditoryMemory'&&round.clips.length===3)controls.append(
+    button('Потренироваться на первых двух звуках',async()=>{
+     status.textContent='Послушай начало цепочки. Затем можно повторить весь образец.';
+     await play(round.clips.slice(0,2));
+    }));
    if(!done&&!demo&&round.support)controls.append(button('Помощь взрослого',()=>{
     cancel();phase='study';
     status.textContent='';
