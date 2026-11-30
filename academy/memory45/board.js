@@ -50,7 +50,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   cancel();phase='study';done=false;steps=[];selected=null;pulse=0;accent=null;activeTrack=0;trackShown=false;observed=false;failed=0;status.textContent='';render();
  }
  function miss(text='Посмотри ещё раз и попробуй снова.'){
-  failed++;status.textContent=text;render();
+  failed++;pulse=0;status.textContent=text;render();
  }
  function finish(value){
   if(!checkRound(round,value)){steps=[];miss(round.kind==='rhythmMemory'?'Вспомни, какая пауза была длиннее. Можно повторить образец.':undefined);return;}
@@ -70,7 +70,8 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  function options(){
   const container=row();
   for(const id of pool){
-   const b=choices(id,()=>choose(id),undefined,answerList.includes(id));
+   const pair=round.pairs?.[id==='choice-one'?0:1];
+   const b=choices(id,()=>{if(round.kind==='auditoryMemory')void play([id]);choose(id);},pair?showCards(pair):undefined,answerList.includes(id));
    b.classList.toggle('logic-chosen',!round.ordered&&steps.includes(id));container.append(b);
   }
   stage.append(container);
@@ -176,7 +177,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  function actions(){
   const index=steps.length;
   const step=round.steps[index];
-  stage.append(showCards([index?round.steps[index-1].art:round.initial]));
+  stage.append(showCards([index?(round.steps[index-1].result??round.steps[index-1].art):round.initial]));
   if(done||!step)return;
   if(!round.clips||failed>=2||demo){
    const route=showCards(round.steps.map(item=>item.art));
@@ -201,9 +202,12 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  async function listen(){
   cancel(); const token=run;
   steps=[];selected=null;phase='listening';status.textContent='Слушаем…';render();
-  const options={gap:round.gap??.42};
+  const options={gap:round.gap??.42,gaps:round.gaps};
   if(round.intervals)options.gaps=round.intervals.map(ms=>Math.max(0,ms/1000-.11));
-  const completed=await play(round.clips,options);
+  const cue='cue:'+round.prompt;
+  const withCue=!round.support&&audio?.has?.(cue);
+  if(withCue&&options.gaps)options.gaps=[.46,...options.gaps];
+  const completed=await play(withCue?[cue,...round.clips]:round.clips,options);
   if(token!==run||!frame.isConnected)return;
   phase=completed?'answer':'study';
   if(completed){observed=true;status.textContent='Теперь можно ответить.';}
@@ -302,7 +306,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   reset();
   if(round.clips){
    phase='listening';render();
-   const options={gap:round.gap??.42,onClip:index=>{pulse=index+1;}};
+   const options={gap:round.gap??.42,gaps:round.gaps};
    if(round.intervals)options.gaps=round.intervals.map(ms=>Math.max(0,ms/1000-.11));
    const serial=run;
    if(!await play(round.clips,options)||serial!==run)return;

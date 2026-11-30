@@ -30,6 +30,23 @@ export function draw(id){
  }
  if(id==='triangleTone')return image('<path d="M90 34 35 137h109l-36-68" stroke="#a37c43" stroke-width="10" fill="none" stroke-linecap="round"/><path d="m117 104 36-38" stroke="#547c8f" stroke-width="7" stroke-linecap="round"/>');
  if(id==='doorSound')return card('door');
+ if(id==='choice-one'||id==='choice-two')return image('<circle cx="90" cy="90" r="54" fill="#d9e8e4"/><text x="90" y="109" text-anchor="middle" font-size="56" fill="#42677d">'+(id==='choice-one'?'1':'2')+'</text>');
+ const placed={
+  'bear-in-basket':['basket','bear'],'car-on-shelf':['shelf','car'],
+  'apple-in-box':['open-box','apple'],'bell-in-box':['open-box','bell'],
+  'ball-in-box':['open-box','ball'],'doll-in-box':['open-box','doll'],'bear-on-shelf':['shelf','bear'],
+ };
+ if(id==='shelf')return card(id);
+ if(id==='tray')return card('platform');
+ if(placed[id]){
+  const [container,item]=placed[id];
+  const view=image('');
+  const holder=draw(container);holder.setAttribute('x','10');holder.setAttribute('y','25');holder.setAttribute('width','160');holder.setAttribute('height','150');
+  const artwork=draw(item),contents=artwork.tagName==='IMG'?picture(item):artwork;contents.setAttribute('x','50');contents.setAttribute('y','9');contents.setAttribute('width','80');contents.setAttribute('height','80');
+  view.append(contents,holder);
+  holder.style.opacity='.68';
+  return view;
+ }
  if(id.startsWith('role-'))return card(id.slice(5));
  if(environmental.has(id)){
   const el=document.createElement('img');el.src=new URL('../literacy/media/forest/'+id+'.webp',import.meta.url);el.alt='';el.draggable=false;return el;

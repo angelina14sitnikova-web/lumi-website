@@ -37,11 +37,12 @@ export async function createAudio(){
   const response=await fetch(manifestUrl);
   if(!response.ok)throw Error('Audio index unavailable');
   const data=await response.json();
-  const manifest=Object.fromEntries(Object.entries(data).map(([file,record])=>[file,new URL(record.file,manifestUrl).href]));
-  const clips=Object.fromEntries(Object.entries(data).map(([id,record])=>[id,{sound:id,offset:record.offset??0,duration:record.duration,gain:record.gain??.72}]));
+  const entries=Object.entries(data).map(([id,record])=>[id,{...record,url:new URL(record.file,manifestUrl).href}]);
+  const manifest=Object.fromEntries(entries.map(([,record])=>[record.url,record.url]));
+  const clips=Object.fromEntries(entries.map(([id,record])=>[id,{sound:record.url,offset:record.offset??0,duration:record.duration,gain:record.gain??.72}]));
   const audio=createLessonAudio(manifest);
   const resolve=list=>list.map(id=>clips[id]??id);
-  return {...audio,play:(ids,options)=>audio.play(resolve(ids),options),preload:(ids)=>audio.preload(resolve(ids))};
+  return {...audio,has:id=>Object.hasOwn(clips,id),play:(ids,options)=>audio.play(resolve(ids),options),preload:(ids)=>audio.preload(resolve(ids))};
  }catch{return createLessonAudio({});}
 }
 export async function startMemory45({root,course,module,lesson}){
@@ -91,7 +92,7 @@ export async function startMemory45({root,course,module,lesson}){
   const panel=view(task.title,'Игра '+(index+1)+' из пяти'+(task.rounds.length>1?' · Этап '+(part.length+1)+' из '+task.rounds.length:''),false);
   const area=el('div');
   panel.append(area);
-  if(round.clips)void audio?.preload([...round.clips,...(round.reference??[])]);
+  if(round.clips)void audio?.preload([...round.clips,...(round.reference??[]),...(!round.support&&audio?.has?.('cue:'+round.prompt)?['cue:'+round.prompt]:[])]);
   board=mountBoard(area,round,{audio,next(value){
    part.push(value);
    if(part.length<task.rounds.length){practice();return;}
