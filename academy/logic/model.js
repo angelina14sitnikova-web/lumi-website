@@ -1,4 +1,9 @@
 const catalog={
+ pot:['горшок с землёй','garden','oval','brown'],seed:['семечко','garden','oval','brown'],
+ plant:['росток','garden','triangle','mint'],paintbrush:['кисточка','tool','rectangle','brown'],
+ paint:['краска','tool','circle','mint'],gem:['кристалл','part','triangle','mint'],
+ gear:['шестерня','part','circle','gold'],nesting:['матрёшка','toy','oval','rose'],
+
  fork:['вилка','dish','rectangle','gray','','eat'],button:['пуговица','part','circle','blue'],
  carrot:['морковь','vegetable','triangle','gold'],beet:['свёкла','vegetable','round','purple'],
  sock:['носок','clothes','boot','purple'],shoe:['туфля','shoe','boot','rose'],
@@ -36,7 +41,7 @@ export function object(id){
  if(typeof id!=='string')return null;
  const [type,c,size='big',detail='plain']=id.split(':');
  const def=catalog[type];
- if(!def||(c&&!colors[c])||!['big','small','medium'].includes(size))return null;
+ if(!def||(c&&!colors[c])||!['tiny','small','medium','big','large'].includes(size))return null;
  const [label,category,shape,d,parts='',uses='']=def;
  return {id,type,label,category,shape:type==='balloon'&&detail==='round'?'circle':shape,color:c||d,size,detail,parts:parts.split(' ').filter(Boolean),uses:uses.split(' ').filter(Boolean)};
 }
@@ -107,6 +112,7 @@ export function arrangement(r,partial=[]){
 }
 export function expected(r){
  if(placements.has(r.kind))return arrangement(r);
+ if(r.kind==='orderError')return r.correct;
  if(r.kind==='collect')return solutions(r);
  if(r.kind==='ownGroup')return {rule:0,items:groupMembers(r,0)};
  if(r.kind==='weave')return Array.from({length:2*r.repetitions},(_,i)=>i%2);
@@ -134,6 +140,7 @@ export function groupMembers(r,rule){
  return option?r.items.flatMap((id,i)=>trait(id,option[0])===option[1]?[i]:[]):[];
 }
 export function answer(r,a){
+ if(r.kind==='orderError')return Array.isArray(a)&&same([...a].sort((x,y)=>x-y),r.correct);
  if(r.kind==='ownGroup')return Number.isInteger(a?.rule)&&Array.isArray(a.items)&&groupMembers(r,a.rule).length>0&&same([...a.items].sort((x,y)=>x-y),groupMembers(r,a.rule));
  if(r.kind==='weave')return Array.isArray(a)&&a.length===r.repetitions*2&&a[0]!==a[1]&&a.every((id,i)=>Number.isInteger(id)&&id>=0&&id<r.items.length&&id===a[i%2]);
  if(r.kind==='patternBlock')return Number.isInteger(a)&&same(r.options[a],r.seed);
@@ -166,6 +173,7 @@ export function validRound(r){
  }
  if(['select','feature','pairChoice','chooseOrder','odd','event'].includes(r.kind)&&solutions(r).length!==(r.allow??1))return false;
  if(r.kind==='pattern'&&(![2,3].includes(r.seed.length)||!r.seed.some(id=>!matches(id,r.seed[0],r.rule))||r.row.length<r.seed.length*2))return false;
+ if(r.kind==='orderError'&&(!r.row.every(object)||!r.correct.length||r.correct.some(i=>!r.row[i])))return false;
  if(r.kind==='ownGroup'&&(!r.items.every(object)||r.options.some((_,i)=>!groupMembers(r,i).length)))return false;
  if(r.kind==='weave'&&(![2,3].includes(r.repetitions)||new Set(r.items).size<2||!r.items.every(object)))return false;
  if(r.kind==='patternBlock'&&(!r.options.flat().every(object)||r.options.filter(row=>same(row,r.seed)).length!==1))return false;

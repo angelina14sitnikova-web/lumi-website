@@ -27,6 +27,15 @@ const bloom=(f,d)=>p('M90 90v72m0-23 31-19m-31 26-32-15','none','#5c9b69',7)+
 const container=(f,d)=>p('M37 74h106l-9 71H46z',f,'#926e55')+
  (d==='open'?p('M32 72l17-42h84l19 42z','#ddaf75','#a47a58'):box(31,63,117,22,'#d9ae7b',4))+box(82,84,15,12,'#ecd276',3);
 const art={
+ pot:f=>p('M41 78h98l-17 70H58z','#bb7952')+e(90,80,50,13,f)+p('M53 100h75','none','#e9ad78',4),
+ seed:f=>e(90,96,31,47,f)+p('M80 119q19-11 18-51','none','#f1d18b',4),
+ plant:f=>art.pot('#936640')+p('M90 79q2-25 0-53','none',f,7)+p('M89 62q-35 4-40-27 33-1 42 25m1-10q10-34 38-35 2 31-38 37',f),
+ paintbrush:f=>p('M101 75 141 28','none',f,13)+p('M110 75q-2 34-52 62 11-47 39-62z','#569e7e'),
+ paint:f=>e(90,88,54,40,'#d9b578')+c(65,74,12,'#c85b51')+c(88,64,12,'#e3af35')+c(117,82,12,f)+c(100,111,11,'#567fae'),
+ gem:f=>p('M90 25l47 38-14 70-33 26-37-28-10-68z',f,'#518377',4)+p('M43 63h94L90 159 67 63 90 25l21 38','none','#eaf4aa',5),
+ gear:f=>c(90,90,47,f)+Array.from({length:8},(_,i)=>'<g transform="rotate('+(i*45)+' 90 90)">'+box(80,30,20,33,f,4)+'</g>').join('')+c(90,90,15,'#fff0c2'),
+ nesting:f=>p('M90 27q29 0 30 34 34 23 33 56-1 39-63 39t-61-39q0-33 32-56 1-34 29-34z',f)+c(90,62,24,'#f7d1a4')+face(90,58)+e(90,119,27,23,'#fff0ae'),
+
  rectangle:f=>box(26,53,128,74,f,9)+lit(64,62),
  fork:f=>box(83,72,14,85,f,7)+p('M63 31v36q0 24 27 24t27-24V31m-18 0v34m-18-34v34','none',f,8),
  button:f=>c(90,90,54,f)+c(90,90,43,'#ffffff50')+c(78,90,6,'#465d72')+c(102,90,6,'#465d72'),
@@ -46,7 +55,7 @@ const art={
  car,body:f=>car(f,'body'),house,flower:bloom,
  butterfly:(f,d)=>p('M89 84C76 22 27 26 25 64c-1 23 18 27 37 27-26 11-21 43 2 43 15 0 26-16 27-40m0-10c11-62 60-58 63-20 2 23-18 27-37 27 25 11 20 43-3 43-15 0-24-16-26-40',f,'#88718e')+
  p('M90 65v53m0-47L75 53m16 18 15-18','none','#524959',6)+(['spots','dots'].includes(d)?c(54,66,d==='spots'?13:7,'#ffed9a')+c(125,66,d==='spots'?13:7,'#ffed9a'):''),
- balloon:(f,d)=>(d==='round'?c(90,72,53,f):e(90,71,42,57,f))+p('M90 124q-24 21 0 46','none','#74607f',4)+lit(72,45),
+ balloon:(f,d)=>d==='slack'?p('M74 106q-25-22-1-31 29-9 40 19l-11 21-3 20-13-1 3-19z',f,'#965a82'):(d==='round'?c(90,72,53,f):e(90,71,42,57,f))+p('M90 124q-24 21 0 46','none','#74607f',4)+lit(72,45),
  cup:(f,d)=>(d==='no-handle'?'':p('M124 74q45-11 41 21t-40 22','none',f,14))+p('M39 60h94l-7 66q-35 31-78 0z',f)+e(86,62,47,12,'#f2dfc7')+e(86,62,36,7,'#aa6b7c'),
  kettle:(f,d)=>p('M43 71q-35-5-16 42l25 8','none',f,12)+p('M105 81q32-42 58-14-7 24-42 31z',f)+e(86,102,49,39,f)+(d==='no-lid'?'':box(50,57,70,12,'#dcae54')+c(83,53,9,'#e5b866'))+lit(73,88),
  bowl:f=>p('M29 68h123q-11 79-62 78-54-3-61-78z',f)+e(90,69,61,15,'#936c61')+e(90,67,51,9,'#ffe8ba'),
@@ -98,7 +107,7 @@ const art={
 export function drawing(id){
  const a=object(id);if(!a)return '';
  const body=art[a.type](colors[a.color],a.detail);
- const scale={small:.57,medium:.78,big:1}[a.size];
+ const scale={tiny:.39,small:.57,medium:.78,big:1,large:1.19}[a.size];
  return scale===1?body:`<g transform="translate(90 90) scale(${scale}) translate(-90 -90)">${body}</g>`;
 }
 export function image(markup,viewBox='0 0 180 180'){
@@ -109,7 +118,7 @@ export function image(markup,viewBox='0 0 180 180'){
 export const card=id=>image(drawing(id));
 export const name=id=>{
  const a=object(id);
- return a?[a.label,{red:'красный',blue:'голубой',gold:'жёлтый',mint:'зелёный',purple:'фиолетовый',rose:'розовый',brown:'коричневый',gray:'серый',cream:'кремовый'}[a.color],{big:'крупный',small:'маленький',medium:'средний'}[a.size],a.detail==='plain'?'':a.detail].filter(Boolean).join(', '):id;
+ return a?[a.label,{red:'красный',blue:'голубой',gold:'жёлтый',mint:'зелёный',purple:'фиолетовый',rose:'розовый',brown:'коричневый',gray:'серый',cream:'кремовый'}[a.color],{large:'самый большой',big:'крупный',small:'маленький',medium:'средний',tiny:'самый маленький'}[a.size],a.detail==='plain'?'':a.detail].filter(Boolean).join(', '):id;
 };
 export const multiple=ids=>image(ids.map((id,i)=>`<g transform="translate(${i*180} 0)">${drawing(id)}</g>`).join(''),'0 0 '+ids.length*180+' 180');
 export function landscape(scene) {

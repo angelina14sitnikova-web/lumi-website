@@ -61,7 +61,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
  const controls=el('div','lesson-actions');
  const model=expected(r),choices=solutions(r);
  const slots=r.slots??[];
- let placementsNow=Array(r.kind==='group'?r.items.length:slots.length).fill(null);
+ let placementsNow=r.preset?[...r.preset]:Array(r.kind==='group'?r.items.length:slots.length).fill(null);
  let done=false,tries=0,selected=null,picked=null,story=null,located=false,hits=[],value,whole=Boolean(r.support),generation=0,fabric,foundErrors=[];
  const visual=id=>r.frames?.[id]?image(landscape(r.frames[id])):card(id);
  const label=id=>r.frames?.[id]?.label??name(id);
@@ -87,7 +87,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
   if(r.kind==='group')candidate[i]=j;
   else{
    const prev=candidate.indexOf(i);
-   if(prev>=0)candidate[prev]=null;
+   if(prev>=0&&prev!==j)candidate[prev]=r.manual?candidate[j]:null;
    candidate[j]=i;
   }
   if(!r.manual&&(!fits(r,i,j)||(r.kind!=='group'&&!arrangement(r,candidate)))){miss();return;}
@@ -129,6 +129,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     if(selected!=null){place(selected,j);return;}
     if(taken.length){
      if(isGroup)placementsNow[taken.at(-1)]=null;
+     else if(r.manual){selected=taken[0];render();return;}
      else placementsNow[j]=null;
      render();
     }
@@ -138,6 +139,13 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     chips.append(...taken.map(i=>placeArt(r.items[i])));target.append(chips);
    }
    target.dataset.slot=j;target.classList.add('logic-slot');target.disabled=demo||done;
+   if(taken.length===1&&r.manual&&!isGroup){
+    target.classList.toggle('logic-chosen',selected===taken[0]);
+    target.dataset.option=taken[0];
+    target.classList.add('logic-movable');
+    const skip=drag(target,board,taken[0],place);
+    target.addEventListener('click',e=>{if(skip())e.stopImmediatePropagation();},true);
+   }
    if((r.silhouette||r.kind==='construct')&&!taken.length)target.classList.add('logic-silhouette');
    if(tries>=2&&selected!=null&&fits(r,selected,j))target.classList.add('logic-hint');
    targets.append(target);
@@ -190,9 +198,14 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
    stage.append(row);
    if(done&&r.fabric)stage.append(fabricArt(r.fabric,r.row));
   }else stage.append(targets);
+  if(done&&r.afterward){
+   const storyFrames=field();storyFrames.classList.add('logic-story-replay');
+   for(const id of r.order)storyFrames.append(figure(visual(id),label(id)));
+   stage.append(storyFrames);
+  }
   stage.append(source);
   if(!done&&!demo){
-   if(placementsNow.some(x=>x!=null))stage.append(button('Начать заново',()=>{placementsNow.fill(null);selected=null;tries=0;render();feedback.textContent='';}));
+   if(placementsNow.some(x=>x!=null))stage.append(button('Начать заново',()=>{placementsNow=r.preset?[...r.preset]:placementsNow.fill(null);selected=null;tries=0;render();feedback.textContent='';}));
    if(r.manual)stage.append(button('Проверить',()=>{
     if(answer(r,placementsNow))finish([...placementsNow]);else miss('Проверь, подходит ли предмет к своему месту.');
    },true));
@@ -231,7 +244,11 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
   if(r.kind==='feature')stage.append(figure(multiple(r.items),'Предметы для сравнения'));
   if(r.kind==='select'&&r.value!=null){const [art,alt]=marker(r.rule,r.value);stage.append(figure(art,alt));}
   if(r.kind==='compare')stage.append(figure(multiple(r.items),'Две картинки для сравнения'));
-  if(r.kind==='event'&&r.step)stage.append(figure(visual(r.steps[0]),'Начало истории'));
+  if(r.kind==='event'&&(r.step||r.contextIndices)){
+   const context=field();
+   for(const i of r.contextIndices??[0])context.append(figure(visual(r.steps[i]),label(r.steps[i])));
+   stage.append(context);
+  }
   if(r.kind==='chooseOrder')stage.append(figure(multiple(r.order),'Образец порядка'));
   const pairs=r.pairs??r.rows;
   const options=r.kind==='compare'?[['same',icon('image'),'Одинаковые'],['different',icon('different'),'Разные']]:
@@ -373,9 +390,19 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
   stage.append(objects);
   if(!done&&!demo)stage.append(button('Проверить',()=>finish({rule:picked,items:[...hits]}),true));
  }
+ function orderError(){
+  const row=field();
+  for(const [i,id] of r.row.entries())row.append(answerTile(i,visual(id),label(id),()=>{
+   if(!r.correct.includes(i)){miss('Сравни величину с соседними предметами.');return;}
+   if(!hits.includes(i))hits.push(i);
+   if(hits.length===r.correct.length)finish([...hits]);else render();
+  },r.correct.includes(i),hits.includes(i)));
+  stage.append(row);
+ }
  function render(){
   stage.replaceChildren();
-  if(r.kind==='ownGroup')ownGroup();
+  if(r.kind==='orderError')orderError();
+  else if(r.kind==='ownGroup')ownGroup();
   else if(r.kind==='weave')weaveBoard();
   else if(r.kind==='patternBlock')patternBlock();
   else if(placements.has(r.kind))layout();
@@ -427,7 +454,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
     }
    }else if(r.kind==='actions'){
     for(const id of model){if(!await highlight('[data-option="'+id+'"]'))return;hits.push(id);render();}
-   }else if(['diff','pair','collect'].includes(r.kind)){
+   }else if(['diff','pair','collect','orderError'].includes(r.kind)){
     for(const id of model){if(!await highlight('[data-option="'+id+'"]'))return;hits.push(id);render();}
    }else{
     const id=model?.choice??model;
