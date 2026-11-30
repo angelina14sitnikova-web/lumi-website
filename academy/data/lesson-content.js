@@ -1,3 +1,4 @@
+import { palace as memory45palace } from './memory45/palace.js';
 import { valley as islandValley } from './memory45/valley.js';
 import { palace } from './logic45/palace.js';
 import { lab } from './logic45/lab.js';
@@ -121,6 +122,7 @@ const listeningLessons = Object.fromEntries(Object.entries({forest,city,echo:lit
 
 export const lessonContent = {
   ...islandValley,
+  ...memory45palace,
   ...observatory,
   ...palace,
   ...lab,

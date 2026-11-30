@@ -24,15 +24,14 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  const want=expected(round);
  let phase='study',done=false,steps=[],pulse=0,selected=null,failed=0,run=0,accent=null,activeTrack=0,trackShown=false,observed=false;
  const timers=new Set();
- const animations=new Set();
+ 
  const wait=ms=>new Promise(resolve=>{
   const timer=setTimeout(()=>{timers.delete(timer);resolve();},reduced()?Math.min(125,ms):ms);
   timers.add(timer);
  });
  const cancel=()=>{
   run++;audio?.stop();
-  for(const animation of animations)animation.cancel();
-  animations.clear();
+
  };
  const answerList=Array.isArray(round.answer)?round.answer:[round.answer];
  const instruction=()=>round.kind==='actionSequence'&&round.clips?'Прослушай поручение. Выполни его после записи.':round.prompt;
@@ -111,15 +110,20 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  function spatial(){
   const grid=div('memory45-grid');
   grid.style.setProperty('--columns',round.columns);
-  if(!steps.length)steps=round.sample.map(()=>null);
+  if(!steps.length)steps=round.preset?[...round.preset]:round.sample.map(()=>null);
   function put(id,i){if(done||demo)return;
-   const old=steps.indexOf(id);if(old>=0)steps[old]=steps[i];
+   const old=steps.indexOf(id);if(old>=0&&old!==i)steps[old]=steps[i];
    steps[i]=id;selected=null;render();
   }
   for(const [index,id] of steps.entries()){
-   const b=choices(id??'empty',()=>{if(selected!=null)put(selected,index);else if(id){steps[index]=null;render();}},id?draw(id):null,round.sample[index]===selected,slotLabel(index)+(id?' · '+title(id):''));
+   const b=choices(id??'empty',()=>{if(selected!=null)put(selected,index);else if(id){selected=id;render();}},id?draw(id):null,selected!=null&&round.sample[index]===selected,slotLabel(index)+(id?' · '+title(id):''));
    b.dataset.slot=index;
    b.classList.add('memory45-cell');
+   if(id){
+    b.classList.toggle('logic-chosen',id===selected);b.classList.add('logic-movable');
+    const ignore=drag(b,frame,pool.indexOf(id),(i,slot)=>put(pool[i],slot));
+    b.addEventListener('click',event=>{if(ignore())event.stopImmediatePropagation();},true);
+   }
    grid.append(b);
   }
   const tray=row();
@@ -133,7 +137,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
    tray.append(b);
   }
   stage.append(grid,tray);
-  if(!done)controls.append(button('Проверить расположение',()=>finish([...steps]),true));
+  if(!done)controls.append(button('Освободить ячейки',()=>{steps=round.sample.map(()=>null);selected=null;render();}),button('Проверить расположение',()=>finish([...steps]),true));
  }
  async function travel(){
   const token=++run;
