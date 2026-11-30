@@ -1,6 +1,8 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'memory-45-module-1', title: 'Зрительное внимание' },
+  [{ id: 'memory-45-module-1', title: 'Зрительное внимание', location: 'Долина тысячи деталей', cover: 'memory45/media/world-1.webp',
+    reward: 'Медаль внимательного исследователя', memoryMedal: 'memory45/media/medal-1.svg',
+    shardName: 'Изумрудный кристалл наблюдательности', memoryShard: 'memory45/media/shard-1.svg' },
     ['memory-45-lesson-1-1', 'Найди нужный предмет'],
     ['memory-45-lesson-1-2', 'Заметь маленькую деталь'],
     ['memory-45-lesson-1-3', 'Сравни похожие картинки'],

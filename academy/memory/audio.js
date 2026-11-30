@@ -97,7 +97,7 @@ export function createLessonAudio(manifest, {
     session.gains.push(gain);
   }
 
-  async function play(sequence, { gap = 0.32, onClip } = {}) {
+  async function play(sequence, { gap = 0.32, gaps, onClip } = {}) {
     stop();
     if (!volume) throw new LessonAudioError('muted');
     if (!sequence.length) return { status: 'finished' };
@@ -135,7 +135,8 @@ export function createLessonAudio(manifest, {
           session.timers.push(timer);
         }
         scheduleClip(session, clip, buffer, startTime, duration);
-        startTime += duration + safeGap;
+        const pause = gaps?.[index];
+        startTime += duration + (Number.isFinite(pause) ? Math.max(0, pause) : safeGap);
       });
       session.nodes.at(-1).onended = () => {
         if (session !== current) return;
