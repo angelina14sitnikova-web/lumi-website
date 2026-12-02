@@ -8,7 +8,7 @@ export default [
     ['writing-45-lesson-1-5', 'Перекладываем и сортируем предметы'],
     ['writing-45-lesson-1-6', 'Пальчиковая мастерская'],
   ],
-  [{ id: 'writing-45-module-2', title: 'Уверенные линии' },
+  [{ id: 'writing-45-module-2', title: 'Уверенные линии', location:'Долина волшебных дорожек', cover:'writing45/media/world-2.webp', reward:'Медаль уверенных линий', writingMedal:'writing45/media/world-2-medal.svg', writingBrush:'Изумрудная кисть дорожек', writingBrushImage:'writing45/media/world-2-brush.svg', writingPaint:'мятная' },
     ['writing-45-lesson-2-1', 'Вертикальные и горизонтальные линии'],
     ['writing-45-lesson-2-2', 'Наклонные линии'],
     ['writing-45-lesson-2-3', 'Короткие и длинные штрихи'],
