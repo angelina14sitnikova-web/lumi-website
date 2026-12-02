@@ -1,0 +1,10 @@
+.golden-course { --speech-ink:#423559; --speech-gold:#bc8730; }
+.golden-course .speech-hero p { background:#fff3d4; color:#483355; }
+.golden-course .speech-card-label { display:block; font-size:.94rem; line-height:1.28; padding:.22rem .3rem; }
+.golden-course .speech-card { min-width:min(100%,108px); }
+.golden-course .speech-game .speech-row { gap:.65rem; }
+.golden-activity { border:1px solid #d6c1a8; background:#fff9ee; padding:clamp(.65rem,3vw,1.4rem); border-radius:1.3rem; }
+.golden-activity fieldset { border:1px solid #d9c8d9; margin-block:.65rem; border-radius:.8rem; }
+.golden-activity legend { font-weight:700; }
+.golden-course .speech-map .speech-card { min-width:0; min-height:0; overflow:hidden; padding:.15rem; }
+.golden-course .speech-map .speech-card-label { display:none; }

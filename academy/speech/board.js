@@ -126,19 +126,27 @@ export function mountRound(host,round,next,{voice}={}){
   }catch{listeningReady=true;notes.open=true;status.textContent='Прочитайте образцы вместе со взрослым.';draw();}
  }):null;
  if(audition)controls.append(audition);
+ if(round.id?.startsWith('speech-56-')&&voice&&!round.hideHint&&round.cards.some(item=>item.label)){
+  controls.append(button('Озвучить варианты',()=>{
+   const labels=round.cards.map(item=>item.label).filter(Boolean);
+   if(labels.length)void voice.play(labels).catch(()=>{notes.open=true;status.textContent='Предложите ребёнку послушать варианты, прочитанные взрослым.';});
+  }));
+ }
  function card(item,click,matching=false){
   const b=button('',click);b.className='speech-card';b.dataset.card=item.id;
   b.setAttribute('aria-label',item.label??caption(item.art));
   b.setAttribute('aria-pressed',String(selected===item.id||picks.includes(item.id)));
   b.append(graphic(item.art,item.label,item.action));
+  if(round.id?.startsWith('speech-56-')&&item.label)b.append(el('span','speech-card-label',item.label));
   if(item.action)b.classList.add('speech-card-motion');
   if(matching)b.classList.add('speech-target');
   if(selected===item.id||picks.includes(item.id))b.classList.add('speech-selected');
-  if(attempts>=2&&(round.correct?.includes(item.id)||round.slots?.some((s,i)=>!placed[i]&&s.accept.includes(item.id))))b.classList.add('speech-hint');
+  if(attempts>=2&&!round.hideHint&&(round.correct?.includes(item.id)||round.slots?.some((s,i)=>!placed[i]&&s.accept.includes(item.id))))b.classList.add('speech-hint');
   b.disabled=correct;
   return b;
  }
  function hint(){
+  if(round.hideHint){status.textContent='Послушай образец ещё раз. Можно попросить помощи взрослого.';return;}
   attempts=2;
   status.textContent='Подсказка на картинке. Можно попробовать ещё раз.';
   draw();
@@ -166,7 +174,7 @@ export function mountRound(host,round,next,{voice}={}){
   if(partner)reply.append(el('p','speech-partner',partner));
   if(voice){
    recordedControl(reply,voice,'Послушать речевой образец',[model,...(partner?[partner]:[])]);
-   if(voice.getVolume())void voice.play(...(isSpoken(round)?[model]:[feedback.done,model]),...(partner?[partner]:[])).catch(()=>{});
+   if(voice.getVolume()&&!round.id?.startsWith('speech-56-'))void voice.play(...(isSpoken(round)?[model]:[feedback.done,model]),...(partner?[partner]:[])).catch(()=>{});
   }
   status.textContent=isSpoken(round)?'Можно продолжать.':'Игровое действие выполнено. Можно сказать вместе.';
   proceed.hidden=false;
@@ -179,7 +187,8 @@ export function mountRound(host,round,next,{voice}={}){
   const move=placed.indexOf(id);
   if(mode!=='paint'&&move>=0)placed[move]=null;
   placed[index]=id;selected=null;status.textContent='';
-  if(accepted(round,placed))finish([...placed]);else draw();
+  if(accepted(round,placed))finish([...placed]);
+  else if(round.orders&&placed.every(Boolean))miss();else draw();
  }
  function showContext(){
   if(!round.context)return;
@@ -249,7 +258,7 @@ export function mountRound(host,round,next,{voice}={}){
   if(round.allowReal)controls.append(button('Моя настоящая игрушка',()=>{
    selected='real';status.textContent='Расскажи про свою игрушку.';draw();
   }));
-  spokenCue=button(round.modeButton??(mode==='listen'?'Прочитали вместе':'Продолжить'),()=>{
+  spokenCue=button(round.modeButton??(mode==='listen'?'Прочитали вместе':round.id?.startsWith('speech-56-')?'Я закончил рассказ':'Продолжить'),()=>{
    if(round.chooseVisual&&selected==null){status.textContent='Выбери картинку, чтобы показать свой вариант.';return;}
    spoken=true;spokenCue.hidden=true;finish('continue');
   },true);

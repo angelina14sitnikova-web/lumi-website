@@ -4,7 +4,8 @@ export const isSpoken=round=>spokenModes.has(round.responseMode);
 
 export function accepted(round,response){
  const mode=round.responseMode;
- if(isSpoken(round))return response==='continue';
+ if(isSpoken(round)||mode==='creative'||mode==='branch')return response==='continue';
+ if(round.orders)return round.orders.some(order=>Array.isArray(response)&&order.length===response.length&&order.every((id,i)=>response[i]===id));
  if(mode==='choose'||mode==='parts')return round.correct.includes(response);
  if(mode==='multi'){
   return Array.isArray(response)&&new Set(response).size===response.length&&
@@ -21,7 +22,8 @@ export function accepted(round,response){
  return false;
 }
 export function example(round){
- if(isSpoken(round))return 'continue';
+ if(isSpoken(round)||['creative','branch'].includes(round.responseMode))return 'continue';
+ if(round.orders)return round.orders[0];
  if(round.responseMode==='multi')return round.correct.slice(0,round.count??round.correct.length);
  if(['choose','parts'].includes(round.responseMode))return round.correct[0];
  const search=(slot,used)=>{
@@ -46,6 +48,8 @@ export function roundValid(round){
  if(!descriptionValid(round)||!Array.isArray(round.cards))return false;
  const ids=round.cards.map(c=>c.id);
  if(new Set(ids).size!==ids.length||round.cards.some(c=>!c.art))return false;
+ if(round.responseMode==='creative')return Array.isArray(round.groups)&&round.groups.length>0&&round.groups.every(group=>group.label&&group.options?.length);
+ if(round.responseMode==='branch')return Boolean(round.nodes?.start&&Object.values(round.nodes).every(node=>node.text&&(!node.choices||node.choices.every(choice=>round.nodes[choice.next]))));
  if(isSpoken(round))return !round.correct&&!round.slots&&!round.count;
  if(!digitalModes.has(round.responseMode)||!ids.length)return false;
  if(round.slots){

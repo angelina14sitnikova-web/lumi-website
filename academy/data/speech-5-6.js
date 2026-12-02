@@ -1,5 +1,7 @@
+import {worlds} from './speech56/metadata.js';
+
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
-export default [
+const modules = [
   [{ id: 'speech-56-module-1', title: 'Богатство слов' },
     ['speech-56-lesson-1-1', 'Предметы и их признаки'],
     ['speech-56-lesson-1-2', 'Материалы и их свойства'],
@@ -80,4 +82,10 @@ export default [
     ['speech-56-lesson-10-5', 'Выразительно читаем стихи'],
     ['speech-56-lesson-10-6', 'Придумываем продолжение сказки'],
   ],
-];
+]
+
+export default modules.map(([module,...lessons],i)=>{
+ const [location,reward,speechLanternName]=worlds[i], dir='speech56/media/', n=i+1;
+ return [{...module,location,reward,cover:dir+'world-'+n+'.webp',speechMedal:dir+'medal-'+n+'.svg',
+  speechLantern:dir+'chapter-'+n+'.svg',speechLanternName},...lessons];
+});

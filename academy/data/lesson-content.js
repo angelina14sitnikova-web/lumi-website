@@ -130,7 +130,10 @@ const listeningLessons = Object.fromEntries(Object.entries({forest,city,echo:lit
       practice: lesson.practice.map(task => ({ ...task, activity: task.kind, kind: 'literacy34' })) },
   ])));
 
+import { town56 } from './speech56/town.js';
+
 export const lessonContent = {
+  ...town56,
   ...valley45,
   ...garden45,
   ...castle45,

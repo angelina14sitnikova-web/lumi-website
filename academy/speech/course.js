@@ -39,8 +39,9 @@ export function startSpeech({root,course,module,lesson,voice,courseHero=hero}){
     mute.textContent=voice.getVolume()?'Выключить звук':'Включить звук';
    });
    range.addEventListener('input',()=>{voice.setVolume(Number(range.value));mute.textContent=voice.getVolume()?'Выключить звук':'Включить звук';});
-   settings.append(label,mute);wrapper.append(settings);
-  }else if(lesson.format==='speech45')wrapper.append(el('p','speech-grown','Режим со взрослым. Откройте подсказку и прочитайте реплики.'));
+   settings.append(label,mute);
+   if(lesson.format==='speech56')settings.append(button('Остановить звук',voice.stop));wrapper.append(settings);
+  }else if(['speech45','speech56'].includes(lesson.format))wrapper.append(el('p','speech-grown','Режим со взрослым. Откройте подсказку и прочитайте реплики.'));
 
   const heading=el('h2','lesson-part',title);
   wrapper.append(heading,el('p','lesson-count',count));

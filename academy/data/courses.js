@@ -59,6 +59,7 @@ const ageGroups = [
       {
         ...speech,
         modules: speech56,
+        nameForCourse:'Луми и тайна Золотой книги',
         room: { image: 'assets/speech-classroom-5-6.webp', alt: 'Сказочная гостиная с книгой и кукольной сценой', width: 600, height: 600 },
       },
       {
