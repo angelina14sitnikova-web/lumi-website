@@ -1,4 +1,3 @@
-import { startListeningLesson } from '../literacy/lesson.js';
 import { art as earlierArt } from '../literacy45/materials.js';
 import { picture } from '../speech/art.js';
 import { words } from '../data/literacy56/words.js';
@@ -47,6 +46,8 @@ export function activityArt(id){
   }
   if(newArt.has(id))return image(id);
   if(sceneArt[id])return picture(sceneArt[id]);
+  if(id==='sample:footsteps')return earlierArt('footsteps');
+  if(id.startsWith('sample:'))return picture('voice');
   if(id.startsWith('scheme-')){
     const model=el('span','literacy56-model');
     for(const letter of id.slice(7))model.append(shape({h:'hard',v:'vowel',s:'soft',c:'consonant'}[letter]));
@@ -56,17 +57,18 @@ export function activityArt(id){
   if(id==='speech'||id==='environment')return earlierArt(id==='speech'?'whole-word':'leaves');
   if(['first','last','middle'].includes(id))return shape(id);
   if(id.startsWith('sound-'))return picture('voice');
+  if(id==='same'||id==='different')return shape(id);
   const entry=words[id];
   if(entry&&newArt.has(entry.art))return image(entry.art);
   if(entry&&['лес','мышь','лист','рыба','шар','книга'].includes(entry.spelling))return picture(entry.art==='forest'?'park':entry.art);
   return earlierArt(id);
 }
 export function activityLabel(id){
-  if(id.startsWith('scheme-'))return 'Звуковая схема';
+  if(id.startsWith('scheme-'))return 'Звуковая схема · '+[...id.slice(7)].map(key=>({h:'квадрат',s:'ромб',v:'круг',c:'квадрат'})[key]).join(', ');
   if(id.startsWith('card:'))return id.slice(5);
   if(id.startsWith('syllable-track-'))return 'Слоговых фишек: '+id.at(-1);
   if(id.startsWith('word-track-'))return 'Словесных полосок: '+id.at(-1);
-  return labels[id]??words[id]?.spelling??({first:'Первый',second:'Второй',third:'Третий',one:'Один',two:'Два',three:'Три',four:'Четыре',ready:'Готово',together:'Выполнили вместе','single-sound':'Отдельный звук','whole-word':'Слово',footsteps:'Шаги',wind:'Ветер','sleeping-cat':'Спящий кот','cat-on-chair':'Кот на стуле','drawing-boy':'Мальчик рисует','watering-girl':'Девочка поливает цветы','reading-mom':'Мама читает','flying-bird':'Птица летит',rain:'Дождь',bell:'Колокольчик',leaves:'Листья',stream:'Ручей',drum:'Барабан',bird:'Птица',rattle:'Погремушка'})[id]??id;
+  return labels[id]??words[id]?.spelling??({first:'Первый',second:'Второй',third:'Третий',one:'Один',two:'Два',three:'Три',four:'Четыре',ready:'Готово',together:'Выполнили вместе','single-sound':'Отдельный звук','whole-word':'Слово',footsteps:'Шаги','sample:footsteps':'Шаги','sample:a':'Гласный звук','sample:m':'Гудящий согласный',wind:'Ветер','sleeping-cat':'Спящий кот','cat-on-chair':'Кот на стуле','drawing-boy':'Мальчик рисует','watering-girl':'Девочка поливает цветы','reading-mom':'Мама читает','flying-bird':'Птица летит',rain:'Дождь',bell:'Колокольчик',leaves:'Листья',stream:'Ручей',drum:'Барабан',bird:'Птица',rattle:'Погремушка'})[id]??id;
 }
 const css=new URL('./style.css',import.meta.url).href;
 export function addStyle(){
@@ -101,6 +103,7 @@ export async function startLiteracy56(options){
   addStyle();
   try{
     const materials=await openMaterials(options.lesson.world);
+    const {startListeningLesson}=await import("../literacy/lesson.js");
     startListeningLesson({...options,materials});
   }catch{
     const error=el('section','lesson-step');

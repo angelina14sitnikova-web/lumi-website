@@ -45,3 +45,7 @@
  .write-print-preview{display:block!important}
  .write-print-preview img{max-width:100%}
 }
+.literacy56-symbol[data-symbol="same"]::before,.literacy56-symbol[data-symbol="different"]::before{width:auto;height:auto;background:none;color:white;font-size:1.55rem;font-weight:bold}
+.literacy56-symbol[data-symbol="same"]::before{content:"="}
+.literacy56-symbol[data-symbol="different"]::before{content:"≠"}
+.literacy56-symbol[data-symbol="crystal-beat"]::before{border-radius:1px;transform:rotate(45deg)}

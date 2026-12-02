@@ -424,8 +424,19 @@ export function mountForestLesson(root, lesson, {
     if(materials?.editable&&round.requiresAdult)status.textContent='Взрослый может помочь произнести и соединить звуки.';
     if(['explore','compose','theatre'].includes(kind) && !round.strict){state.finishListening();sampleButton.dataset.ready='yes';}
     if (materials?.editable) controls.append(control('Остановить звук',()=>audio.stop()), control('Подсказка',()=>{
+      if(answered)return;
       status.textContent=round.hint??task.hint??'Послушай образец ещё раз по частям.';
       if(round.helpAudio)void play(round.helpAudio,status);
+      if(kind==='choice'&&choices.size>2&&!buttons.querySelector('[data-reduced]')){
+        const accepted=new Set(round.accepts??[round.answer]);
+        const distractor=[...choices].find(([id])=>!accepted.has(id));
+        if(distractor){
+          const [id,node]=distractor;
+          const card=node.closest('.literacy-choice-group')??node;
+          card.hidden=true;card.dataset.reduced='true';
+          auditions.add(id);
+        }
+      }
     }));
     if(materials?.editable && materials.chipVoice) {
       for(const [id,clip] of Object.entries(materials.chipVoice)) {

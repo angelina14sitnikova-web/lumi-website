@@ -17,12 +17,12 @@ function book(open){
  return box;
 }
 export function diploma(course,stars,options){
- const {certificate,recipient,rewardText,filename}=options;
+ const {certificate,recipient,rewardText,filename,medalCount=10,medalSource=course.modules.at(-1).speechMedal}=options;
  const area=el('section','academy-diploma speech-diploma ym-hide-content');
  const input=el('input','ym-disable-keys');input.maxLength=50;input.autocomplete='off';input.spellcheck=false;
  const label=el('label','','Имя на грамоте по желанию');label.append(input);
  const canvas=el('canvas');canvas.width=1440;canvas.height=1018;canvas.setAttribute('aria-label',certificate);
- const ctx=canvas.getContext('2d'),mascot=graphic(lumi),medal=graphic(course.modules.at(-1).speechMedal);
+ const ctx=canvas.getContext('2d'),mascot=graphic(lumi),medal=graphic(medalSource);
  const status=el('p','speech-status');status.setAttribute('role','status');
  function paint(){
   if(!ctx)return;
@@ -43,7 +43,7 @@ export function diploma(course,stars,options){
   }
   if(medal.naturalWidth)ctx.drawImage(medal,903,660,125,125);
   text(input.value.trim().replace(/\s+/g,' ')||recipient,970,518,'bold 48px Georgia',690);
-  text(stars+' звёзд · 10 медалей · '+rewardText,970,604,'33px sans-serif',700);
+  text(stars+' звёзд · '+medalCount+' медалей · '+rewardText,970,604,'33px sans-serif',700);
   text('Памятная награда за прохождение игры',720,922,'29px sans-serif',1160);
  }
  input.addEventListener('input',paint);
