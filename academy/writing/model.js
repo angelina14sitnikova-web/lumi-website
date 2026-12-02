@@ -3,6 +3,7 @@ const objects=new Set(['pom','button','stone','bead','shape','keys','petal']);
 const isPoint=point=>Number.isFinite(point?.x)&&Number.isFinite(point?.y);
 export function writingBoardReady(board){
   if(!board)return false;
+  if(board.kind==='spatial')return board.pieces?.length>0&&board.pieces.every(piece=>piece.name&&piece.region);
   if(board.kind==='hand'){
     if(board.fingers)return board.fingers.length>0&&board.fingers.every(i=>Number.isInteger(i)&&i>=0&&i<5);
     return board.moves?.length>0&&board.moves.every(move=>motions.has(move))&&

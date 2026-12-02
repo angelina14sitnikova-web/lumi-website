@@ -59,3 +59,43 @@ export function continuation45(strokes,target,assist=false){
   const ink=strokes.filter(s=>s.tool!=='eraser'&&s.points.length>1).map(s=>samplePath(s.points,8));
   return points[Math.min(points.length-1,Math.max(0,follow(ink,points,target.tolerance*(assist?1.32:1))+1))];
 }
+
+export function spatialDrawing45(strokes,target,assist=false){
+  const {region:r,figure}=target;
+  const tolerance=assist?27:16;
+  const ink=strokes.filter(s=>s.tool!=='eraser'&&s.points.length>1).map(s=>s.points);
+  function located(points){
+    const xs=points.map(p=>p.x), ys=points.map(p=>p.y);
+    const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+    const x=(left+right)/2,y=(top+bottom)/2;
+    if(x<r.x-tolerance||x>r.x+r.w+tolerance||y<r.y-tolerance||y>r.y+r.h+tolerance)return false;
+    const inside=points.filter(p=>p.x>=r.x-tolerance*2&&p.x<=r.x+r.w+tolerance*2&&p.y>=r.y-tolerance*2&&p.y<=r.y+r.h+tolerance*2).length;
+    if(inside/points.length<.73)return false;
+    const w=right-left,h=bottom-top;
+    const full=length(points), start=points[0],end=points.at(-1),span=distance(start,end);
+    if(figure==='circle'){
+      if(w<32||h<32||w/h<.49||w/h>2.05||span>Math.max(w,h)*.82)return false;
+      const rx=w/2,ry=h/2;
+      const compass=new Set(points.filter(p=>Math.hypot((p.x-x)/rx,(p.y-y)/ry)>.52).map(p=>Math.floor((Math.atan2((p.y-y)/ry,(p.x-x)/rx)+Math.PI)*4/Math.PI)%8));
+      return compass.size>=6&&full>=2.1*Math.min(w,h);
+    }
+    if(figure==='arc'){
+      if(w<49||h<26||span<w*.65||Math.abs(start.y-end.y)>h*.68)return false;
+      return full>span*1.1&&full<span*2.7&&points.some(p=>Math.abs(p.x-x)<w*.23&&p.y<Math.min(start.y,end.y)-h*.52);
+    }
+    if(figure==='vertical')return h>=46&&w<=h*.58&&span>=full*.69;
+    if(figure==='short')return w>=26&&w<=168&&h<=w*.66&&span>=full*.69;
+    if(figure==='grass')return h>=21&&h<=137&&w<=h*.84&&span>=full*.64;
+    return full>=22;
+  }
+  if(figure==='circle'&&ink.length>1){
+    const candidates=ink.filter(points=>points.some(p=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h));
+    const joined=[];
+    for(const points of candidates){
+      if(!joined.length||near(joined.at(-1),points[0],tolerance*2.2))joined.push(...points);
+      else if(near(joined.at(-1),points.at(-1),tolerance*2.2))joined.push(...[...points].reverse());
+    }
+    if(joined.length&&located(joined))return true;
+  }
+  return ink.filter(located).length>=(target.count??1);
+}

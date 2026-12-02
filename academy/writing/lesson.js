@@ -6,6 +6,7 @@ import {inkBoard} from './ink.js';
 import {unlockedPaints} from './paints.js';
 import {installDrawingExport} from './export.js';
 import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
+import {spatialBoard,speechControls} from '../writing45/map.js';
 import {el,button} from './ui.js';
 
 function art(media,file,alt){
@@ -15,6 +16,7 @@ function link(label,href){
   const item=el('a','academy-button',label);item.href=href;return item;
 }
 function boardFor(spec,settings){
+  if(spec.kind==='spatial')return spatialBoard(spec,settings);
   if(spec.kind==='hand')return handBoard(spec,settings);
   if(spec.kind==='ink')return inkBoard(spec,settings);
   return objectsBoard(spec,settings);
@@ -28,7 +30,7 @@ export function startWritingLesson({root,course,module,lesson}){
   const older=lesson.format==='writing45';
   const media=new URL(older?'../writing45/media/':'./media/',import.meta.url);
   const key='lumi.academy.'+lesson.format+'.lesson.'+lesson.id;
-  let scene=0,answers=[],rounds=[],stage='scene',view,back,draft=[];
+  let scene=0,answers=[],rounds=[],stage='scene',view,back,draft=[],speech;
   const status=el('p','write-feedback');
   status.setAttribute('role','status');
   const pause=button('Сделать паузу',()=>{
@@ -42,6 +44,7 @@ export function startWritingLesson({root,course,module,lesson}){
   }
   function replace(...children){
     view?.destroy?.();
+    speech?.stop();speech=null;
     view=null;
     root.replaceChildren(...children);
   }
@@ -66,6 +69,7 @@ export function startWritingLesson({root,course,module,lesson}){
       if(scene===2)showPractice();else {scene++;showScene();}
     },true);
     const previous=scene>0?[button('Назад',()=>{scene--;showScene();})]:[];
+    if(older){speech=speechControls(info.description);root.append(speech.view);}
     root.append(view.view,actionNav(...previous,pause,next));
     store();
   }
@@ -95,6 +99,7 @@ export function startWritingLesson({root,course,module,lesson}){
       next.hidden=false;
       pause.hidden=true;
     }});
+    if(older){speech=speechControls(spec.instruction??task.instruction);root.append(speech.view);}
     root.append(view.view,status,actionNav(pause,next));
     store();
   }

@@ -1,4 +1,4 @@
-import {continuation45, traceWriting45} from '../writing45/check.js';
+import {continuation45, spatialDrawing45, traceWriting45} from '../writing45/check.js';
 import {createDrawing} from './canvas.js';
 import {BOARD,drawnRoute,pathPosition,samplePath,traceProgress} from './geometry.js';
 import {mark,polyline} from './pictures.js';
@@ -145,7 +145,7 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
       }
       return;
     }
-    const completed=targets.map(target=>target.type?traceWriting45(lines,target,assist).done:traceProgress(lines,target,assist));
+    const completed=targets.map(target=>target.region?spatialDrawing45(lines,target,assist):target.type?traceWriting45(lines,target,assist).done:traceProgress(lines,target,assist));
     guide(completed,lines);
     instructions.textContent=lines.length&&!completed.every(Boolean)?'Продолжи линию. Подсказка рядом.':'';
     if(completed.every(Boolean)){

@@ -101,3 +101,12 @@
 .write-slots[data-layout="toy"] { background:radial-gradient(ellipse,#ffe2c6 0 43%,transparent 44%); }
 .write-slots[data-layout="necklace"] { border-bottom:3px solid #d5ab7d; border-radius:0 0 55% 55%; }
 .write-slots[data-layout="mosaic"] { border:2px solid #dfb58e; border-radius:1rem; }
+.write-map-layout { display:flex; flex-wrap:wrap; gap:.75rem; align-items:start; }
+.write-map-workspace { display:block; flex:3 1 270px; padding:0; border:2px solid #c8a9a2; border-radius:1rem; background:#fffaf0; overflow:hidden; min-width:0; cursor:crosshair; }
+.write-map-reference { flex:1 1 140px; margin:0; max-width:210px; text-align:center; }
+.write-map-sheet { display:block; width:100%; aspect-ratio:640/430; }
+.write-map-reference .write-map-sheet { border-radius:.75rem; background:#fffaf0; border:2px solid #d5beb5; }
+.write-map-keys { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem; }
+.write-map-support { margin-top:.75rem; }
+.write-map [aria-pressed="true"] { outline:3px solid #bd7094; }
+.write-speech { margin-block:.5rem; }

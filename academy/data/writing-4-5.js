@@ -32,7 +32,7 @@ export default [
     ['writing-45-lesson-4-5', 'Дорисовываем недостающую часть'],
     ['writing-45-lesson-4-6', 'Обводим простой предмет'],
   ],
-  [{ id: 'writing-45-module-5', title: 'Ориентируемся на листе' },
+  [{ id: 'writing-45-module-5', title: 'Ориентируемся на листе', location:'Королевство бумажных карт', cover:'writing45/media/world-5.webp', reward:'Медаль маленького картографа', writingMedal:'writing45/media/world-5-medal.svg', writingBrush:'Небесная кисть пространства', writingBrushImage:'writing45/media/world-5-brush.svg', writingPaint:'голубая' },
     ['writing-45-lesson-5-1', 'Верх и низ листа'],
     ['writing-45-lesson-5-2', 'Левая и правая сторона листа'],
     ['writing-45-lesson-5-3', 'Середина листа'],
