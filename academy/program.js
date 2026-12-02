@@ -165,6 +165,11 @@ function updateCatalog() {
     workshop.href = emerald?'emerald-workshop.html':'logic-workshop.html';
     catalog.prepend(workshop);
   }
+  if(course.id==='speech-5-6'){
+    const workshop=element('a','academy-button','Свободная речевая мастерская');workshop.href='speech56-workshop.html';
+    const book=element('a','academy-button','Моя книга историй');book.href='speech56-workshop.html?view=book';
+    catalog.prepend(workshop,book,element('p','','Золотая книга потеряла десять глав. Помоги Луми вернуть их и открыть дворец.'));
+  }
   if (['speech-3-4','speech-4-5'].includes(course.id)) {
     const workshop = element('a','academy-button','Свободная речевая мастерская');
     workshop.href = course.id === 'speech-4-5' ? 'speech45-workshop.html' : 'speech-workshop.html';
@@ -175,7 +180,7 @@ function updateCatalog() {
     workshop.href='crystal-workshop.html';catalog.prepend(workshop);
   }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', ['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', ['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }
@@ -206,6 +211,11 @@ if (course) {
   const main = document.querySelector('#academy-main');
   main.classList.replace('academy-tone-3-4', course.ageTone);
   main.dataset.courseTheme = course.theme;
+  if(course.id==='speech-5-6'){
+    const workshop=element('a','academy-button','Свободная речевая мастерская');workshop.href='speech56-workshop.html';
+    const book=element('a','academy-button','Моя книга историй');book.href='speech56-workshop.html?view=book';
+    catalog.prepend(workshop,book,element('p','','Золотая книга потеряла десять глав. Помоги Луми вернуть их и открыть дворец.'));
+  }
   if (['speech-3-4','speech-4-5'].includes(course.id)) {
     main.dataset.speechCourse = '';
     document.querySelector('#course-room .academy-age-lumi').src = '../images/lumi-transparent.png';

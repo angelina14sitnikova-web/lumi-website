@@ -148,7 +148,10 @@ import { gallery56 } from './speech56/gallery.js';
 
 import { island56 } from './speech56/island.js';
 
+import { palace56 } from './speech56/palace.js';
+
 export const lessonContent = {
+  ...palace56,
   ...island56,
   ...gallery56,
   ...museum56,

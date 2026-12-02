@@ -10,18 +10,18 @@ const places=[['house','Дом'],['park','Парк'],['stage','Театр'],['fl
 const events=[['book','Книга'],['rain','Дождь'],['palace-ball:red','Мяч'],['island-sprout','Росток']];
 const labels=new Map([...characters,...places,...events]);
 const mascot=new URL('../../images/lumi-transparent.png',import.meta.url);
-function connect(){
+function connect(name){
  return new Promise((resolve,reject)=>{
   if(!globalThis.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
-  const request=indexedDB.open(database,1);
+  const request=indexedDB.open(name,1);
   request.onupgradeneeded=()=>request.result.createObjectStore(storeName,{keyPath:'id'});
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error);
   request.onblocked=()=>reject(new Error('IndexedDB unavailable'));
  });
 }
-async function transact(mode,operation){
- const db=await connect();
+async function transact(name,mode,operation){
+ const db=await connect(name);
  try{
   return await new Promise((resolve,reject)=>{
    const tx=db.transaction(storeName,mode),request=operation(tx.objectStore(storeName));
@@ -31,9 +31,12 @@ async function transact(mode,operation){
   });
  }finally{db.close();}
 }
-const save=story=>transact('readwrite',store=>store.put(story));
-const all=()=>transact('readonly',store=>store.getAll());
-const remove=id=>transact('readwrite',store=>store.delete(id));
+export function storyStore(name=database){
+ return {save:story=>transact(name,'readwrite',store=>store.put(story)),
+  all:()=>transact(name,'readonly',store=>store.getAll()),
+  remove:id=>transact(name,'readwrite',store=>store.delete(id))};
+}
+const {save,all,remove}=storyStore();
 const now=()=>Date.now();
 const newStory=()=>({id:crypto.randomUUID(),title:'',updated:now(),
  pages:chapters.map(()=>({hero:'lumi',place:'park',event:'book',text:''}))});
@@ -64,12 +67,12 @@ function pictureFile(id){
  svg.setAttribute('width','180');svg.setAttribute('height','180');
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
 }
-function loadPicture(id){
+export function loadPicture(id){
  return new Promise((resolve,reject)=>{
   const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=pictureFile(id);
  });
 }
-function lines(ctx,text,max){
+export function lines(ctx,text,max){
  const rows=[];
  for(const paragraph of text.split(/\n/)){
   let line='';

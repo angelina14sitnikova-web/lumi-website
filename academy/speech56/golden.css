@@ -19,3 +19,21 @@
 .golden-outline { display:flex; justify-content:center; flex-wrap:wrap; min-height:.4rem; }
 .golden-activity input { min-height:44px; font:inherit; max-width:100%; }
 .golden-activity [hidden] { display:none!important; }
+.golden-book-board { position:relative; aspect-ratio:1120/660; background-size:cover; background-position:center; overflow:hidden; border-radius:.8rem; }
+.golden-book-piece { position:absolute; transform:translate(-50%,-50%); touch-action:none; padding:0; border:none; background:none; cursor:grab; }
+.golden-book-piece[aria-pressed="true"] { outline:3px dashed #8e529f; border-radius:20%; }
+.golden-book-sprite { position:relative; display:block; }
+.golden-book-sprite>img,.golden-book-sprite>svg { display:block; width:100%; height:auto; pointer-events:none; }
+.golden-worn { width:42%; position:absolute; inset:32% auto auto 56%; pointer-events:none; }
+.golden-worn svg { display:block; width:100%; height:auto; }
+.golden-print { display:none; }
+@media print { body.golden-print-page>*{display:none!important} body.golden-print-page>.golden-print{display:block!important} .golden-print img{display:block;width:100%;height:auto;break-after:page} .golden-print img:last-child{break-after:auto} }
+.golden-chapters,.golden-slots { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr)); gap:.55rem; margin-block:1rem; }
+.golden-slots { padding:clamp(.65rem,3vw,1.3rem); background:linear-gradient(90deg,#ffedc8 48%,#ddba76 50%,#fff5d8 52%); border:4px solid #aa7745; border-radius:1.55rem; }
+.golden-chapter,.golden-slot { min-height:72px; border:1px solid #c5a276; border-radius:.85rem; background:#fff8e6; color:#4c3655; padding:.4rem; overflow-wrap:anywhere; }
+.golden-chapter { position:relative; touch-action:none; z-index:1; }
+.golden-chapter span,.golden-slot span { display:block; }
+.golden-chapter img,.golden-slot img { width:42px; height:45px; object-fit:contain; display:inline-block; }
+.golden-chapter[aria-pressed="true"],.golden-slot.is-open { outline:3px solid #af853b; background:#fff0bf; }
+.golden-restored:empty { display:none; }
+.golden-restored img { width:100%; aspect-ratio:4; object-fit:cover; border-radius:.75rem; }

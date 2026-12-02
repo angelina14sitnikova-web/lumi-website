@@ -91,8 +91,10 @@ export function startSpeech({root,course,module,lesson,voice,courseHero=hero,mou
   }else n.append(el('p','speech-model',saved?'Ты получил звезду!':'Браузер не сохранил звезду.'));
   if(voice)n.append(button('Послушать поздравление',()=>void voice.play(stars===module.lessons.length?feedback.world:feedback.star).catch(()=>{})));
   const nav=el('div','lesson-actions'),next=module.lessons[module.lessons.indexOf(lesson)+1];
-  if(next?.scenes.length)nav.append(link('Следующий урок',lessonUrl(course,module,next)));
-  if(courseCompleted(course))nav.append(link(lesson.format==='speech45'?'Королевство живых историй':'Праздник слов',celebrationUrl(course)));
+  const following=lesson.format==='speech56'&&course.modules[course.modules.indexOf(module)+1];
+  const successor=next??following?.lessons[0];
+  if(successor?.scenes.length)nav.append(link('Следующий урок',lessonUrl(course,next?module:following,successor)));
+  if(courseCompleted(course))nav.append(link(lesson.format==='speech56'?'Открыть Золотую книгу':lesson.format==='speech45'?'Королевство живых историй':'Праздник слов',celebrationUrl(course)));
   nav.append(link('К урокам',programUrl(course,module)),button('Повторить урок',()=>{
    scene=0;task=0;round=0;history=[];answers.length=0;explanation();
   }));

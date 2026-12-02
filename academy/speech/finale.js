@@ -16,7 +16,7 @@ function book(open){
  if(open)box.classList.add('speech-book-open');
  return box;
 }
-function diploma(course,stars,options){
+export function diploma(course,stars,options){
  const {certificate,recipient,rewardText,filename}=options;
  const area=el('section','academy-diploma speech-diploma ym-hide-content');
  const input=el('input','ym-disable-keys');input.maxLength=50;input.autocomplete='off';input.spellcheck=false;
