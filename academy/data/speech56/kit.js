@@ -9,7 +9,7 @@ export const select=(type,prompt,model,options,correct,context,extra={})=>({...c
 export const some=(type,prompt,model,options,correct,count,context)=>({...multi(prompt,model,options,correct,count,{context}),type});
 export const match=(type,prompt,model,options,slots,extra={})=>({...place(prompt,model,options,slots,extra),type});
 export const arrange=(type,prompt,model,options,expected,extra={})=>({...order(prompt,model,options,expected,extra),type});
-export const speak=(type,prompt,model,options,extra={})=>({...say(prompt,model,options,'speak',{...extra,requiresAdult:true}),type});
+export const speak=(type,prompt,model,options,extra={})=>({...say(prompt,model,options.map((option,i)=>typeof option==='object'&&!option.art?token('picture-'+i,option):option),'speak',{...extra,requiresAdult:true}),type});
 export const game=(title,...rounds)=>task(title,...rounds);
 export const words=(entries)=>entries.map(([label,art,id],i)=>card(id??'option-'+i,label,art));
 export const picks=(type,prompt,model,entries,valid,context,extra)=>{

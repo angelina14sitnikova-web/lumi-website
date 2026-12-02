@@ -142,7 +142,10 @@ import { theatre56 } from './speech56/theatre.js';
 
 import { dialogue56 } from './speech56/dialogue.js';
 
+import { museum56 } from './speech56/museum.js';
+
 export const lessonContent = {
+  ...museum56,
   ...dialogue56,
   ...theatre56,
   ...castle56,
