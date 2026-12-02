@@ -1,9 +1,9 @@
 import {button,el,reduced,svg} from './ui.js';
 
 const palette=['#c86987','#3c9ca0','#d99534','#8867ad','#659266'];
-const setNames={pom:'Помпоны',button:'Пуговицы',stone:'Камешки',bead:'Бусины',shape:'Фигурки',keys:'Клавиши'};
+const setNames={pom:'Помпоны',button:'Пуговицы',stone:'Камешки',bead:'Бусины',shape:'Фигурки',keys:'Клавиши',petal:'Лепестки'};
 
-function piece(type,color,index,slot=false) {
+function piece(type,color,index,slot=false,appearance) {
   const art=svg('svg',{viewBox:'0 0 88 88','aria-hidden':'true'});
   if(slot){
     if(type==='pom'){
@@ -13,6 +13,9 @@ function piece(type,color,index,slot=false) {
     }else if(type==='bead'){
       art.append(svg('path',{d:'M3 44H85',stroke:'#bd8a58','stroke-width':7}),
         svg('circle',{cx:44,cy:44,r:28,fill:'none',stroke:color,'stroke-width':3,'stroke-dasharray':'5 7'}));
+    }else if(appearance==='shape'){
+      const shape=piece('shape',color,index);
+      shape.setAttribute('opacity','.28');art.append(shape);
     }else{
       art.append(svg('rect',{x:9,y:9,width:70,height:70,rx:20,fill:color,'fill-opacity':'.20',stroke:color,'stroke-width':3,'stroke-dasharray':'6 5'}));
     }
@@ -32,6 +35,11 @@ function piece(type,color,index,slot=false) {
   }else if(type==='stone'){
     art.append(svg('path',{d:'M15 47Q16 23 41 18Q64 12 75 36Q85 61 58 72Q25 83 15 47Z',fill:color,stroke:'#67577350','stroke-width':2}),
       svg('path',{d:'M20 40Q36 25 51 29',fill:'none',stroke:'#ffffff85','stroke-width':4,'stroke-linecap':'round'}));
+  }else if(type==='petal'){
+    art.append(svg('path',{d:'M44 76C14 52 16 24 44 10C72 24 74 52 44 76Z',fill:color,stroke:'#81586b','stroke-width':2}),svg('path',{d:'M44 66Q32 47 43 23',fill:'none',stroke:'#ffffff8c','stroke-width':4}));
+  }else if(type==='keys'&&appearance){
+    for(let i=0;i<6;i++)art.append(svg('ellipse',{cx:44,cy:24,rx:14,ry:20,fill:color,transform:`rotate(${i*60} 44 44)`}));
+    art.append(svg('circle',{cx:44,cy:44,r:15,fill:'#ffe29b',stroke:'#957243','stroke-width':2}));
   }else if(type==='keys'){
     art.append(svg('rect',{x:20,y:8,width:48,height:70,rx:12,fill:color,stroke:'#63507090','stroke-width':2}),
       svg('path',{d:'M30 23V59',stroke:'#ffffff78','stroke-width':4,'stroke-linecap':'round'}));
@@ -70,6 +78,14 @@ export function objectsBoard(spec,{finish,example=false}={}){
   let selected=-1,drag=null,progress=0,timer, suppressClick=false;
   const indices=Array.from({length:spec.count},(_,i)=>i);
   const isMusic=spec.object==='keys';
+  const slotCount=spec.binColors?.length??(spec.object==='pom'?1:spec.count);
+  const slotFor=(index, step)=>spec.groups?.[index]??(spec.object==='pom'?0:spec.object==='bead'&&!spec.any?step:index);
+  const colorFor=index=>spec.binColors?.[spec.groups[index]]??palette[index%palette.length];
+  const shapeFor=index=>spec.matchShape?(spec.groups?.[index]??index):index;
+  const reusable=Boolean(spec.groups)||spec.object==='pom';
+  const taken=new Set();
+  const nextSlot=index=>spec.any?slotButtons.findIndex((_,i)=>!taken.has(i)):slotFor(index,progress);
+  if(spec.layout)bins.dataset.layout=spec.layout;
   function select(index){
     if(example||solved.has(index))return;
     selected=index;
@@ -78,27 +94,32 @@ export function objectsBoard(spec,{finish,example=false}={}){
   }
   function validate(index,slot){
     if(index<0)return;
-    const expected=spec.object==='pom'?0:spec.object==='bead'?progress:index;
-    if(slot!==expected||(spec.object==='bead'&&index!==progress)){
+    const expected=nextSlot(index);
+    if(solved.has(index)||(!reusable&&taken.has(slot)))return;
+    if((!spec.any&&slot!==expected)||(spec.object==='bead'&&!spec.any&&index!==progress)){
       status.textContent='Попробуй другое место.';
       slotButtons[expected]?.classList.add('write-hint');
       return;
     }
-    solved.add(index);progress++;
+    solved.add(index);taken.add(slot);progress++;
     itemButtons[index].disabled=true;
     itemButtons[index].classList.remove('is-picked');
     const target=slotButtons[slot];target.classList.remove('write-hint');
-    target.replaceChildren(piece(spec.object,palette[index],index));
+    if(reusable&&spec.groups){
+      const count=Number(target.dataset.count??0)+1;
+      target.dataset.count=String(count);
+      target.setAttribute('aria-label',`Отделение ${slot+1}, предметов: ${count}`);
+    }else target.replaceChildren(piece(spec.object,colorFor(index),shapeFor(index)));
     if(!reduced()) target.animate([{transform:'scale(.86)'},{transform:'scale(1)'}],260);
     if(spec.object==='pom')target.setAttribute('aria-label','Корзинка с помпонами: '+progress);
-    else target.disabled=true;
+    else if(!reusable)target.disabled=true;
     selected=-1;
     status.textContent='На месте!';
     if(progress===spec.count)finish?.();
   }
   function activeKey(index){
     if(example||progress>=spec.pattern.length)return;
-    playNote(index);
+    if(!spec.quiet&&soundToggle?.checked!==false)playNote(index);
     if(spec.pattern[progress]!==index){
       status.textContent='Посмотри на подсвеченную клавишу.';
       return;
@@ -108,11 +129,17 @@ export function objectsBoard(spec,{finish,example=false}={}){
     if(progress===spec.pattern.length) finish?.();
     else itemButtons[spec.pattern[progress]].classList.add('write-hint');
   }
+  let soundToggle;
+  if(isMusic&&!spec.quiet&&spec.appearance){
+    const label=el('label','write-status',' Звук цветов');
+    soundToggle=el('input');soundToggle.type='checkbox';soundToggle.checked=true;
+    label.prepend(soundToggle);controls.append(label);
+  }
   for(const index of indices) {
     const tile=button('',()=>{if(!suppressClick){if(isMusic) activeKey(index);else select(index);}});
     tile.setAttribute('aria-label',setNames[spec.object]+' · '+(index+1));
     tile.dataset.item=index;
-    tile.append(piece(spec.object,palette[index],index));
+    tile.append(piece(spec.object,colorFor(index),shapeFor(index),false,spec.appearance));
     itemButtons.push(tile);
     row.append(tile);
     if(example||isMusic)continue;
@@ -137,18 +164,19 @@ export function objectsBoard(spec,{finish,example=false}={}){
       setTimeout(()=>{suppressClick=false;},0);
       select(index);
       const goal=slotButtons.findIndex(node=>{
+        if(node.disabled)return false;
         const r=node.getBoundingClientRect();
-        return event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;
+        return event.clientX>=r.left-7&&event.clientX<=r.right+7&&event.clientY>=r.top-7&&event.clientY<=r.bottom+7;
       });
       if(goal>=0)validate(index,goal);
     };
     for(const name of ['pointerup','pointercancel','lostpointercapture'])tile.addEventListener(name,stop);
   }
-  if(!isMusic)for(const index of indices.slice(0,spec.object==='pom'?1:spec.count)){
+  if(!isMusic)for(const index of Array.from({length:slotCount},(_,i)=>i)){
     const slot=button('',()=>validate(selected,index));
     slot.dataset.slot=index;
     slot.setAttribute('aria-label',spec.object==='pom'?'Корзинка':'Место '+(index+1));
-    slot.append(piece(spec.object,palette[index],index,true));
+    slot.append(piece(spec.object,spec.binColors?.[index]??palette[index],index,true,spec.matchShape?'shape':undefined));
     slotButtons.push(slot);bins.append(slot);
   }
   function show(){
@@ -160,10 +188,10 @@ export function objectsBoard(spec,{finish,example=false}={}){
       itemButtons.forEach(node=>node.classList.remove('write-hint'));
       const index=list[i];
       itemButtons[index].classList.add('write-hint');
-      if(isMusic)playNote(index);
+      if(isMusic){if(!spec.quiet&&soundToggle?.checked!==false)playNote(index);}
       else if(example){
-        const slot=spec.object==='pom'?0:index;
-        slotButtons[slot].replaceChildren(piece(spec.object,palette[index],index));
+        const slot=slotFor(index,i);
+        slotButtons[slot].replaceChildren(piece(spec.object,colorFor(index),shapeFor(index)));
         if(!reduced()){
           const from=itemButtons[index].getBoundingClientRect(),to=slotButtons[slot].getBoundingClientRect();
           const dx=to.left-from.left,dy=to.top-from.top;
@@ -183,7 +211,7 @@ export function objectsBoard(spec,{finish,example=false}={}){
       else {
         const next=indices.find(index=>!solved.has(index));
         itemButtons[next]?.classList.add('write-hint');
-        slotButtons[spec.object==='pom'?0:next]?.classList.add('write-hint');
+        slotButtons[nextSlot(next)]?.classList.add('write-hint');
       }
     }));
     if(isMusic)itemButtons[spec.pattern[0]].classList.add('write-hint');

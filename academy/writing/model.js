@@ -1,5 +1,5 @@
-const motions=new Set(['open','fist','point','wiggle','greet1','greet2','greet3','greet4','pinch']);
-const objects=new Set(['pom','button','stone','bead','shape','keys']);
+const motions=new Set(['open','fist','point','wiggle','greet1','greet2','greet3','greet4','pinch','meet','tap']);
+const objects=new Set(['pom','button','stone','bead','shape','keys','petal']);
 const isPoint=point=>Number.isFinite(point?.x)&&Number.isFinite(point?.y);
 export function writingBoardReady(board){
   if(!board)return false;

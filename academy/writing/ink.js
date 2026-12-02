@@ -1,3 +1,4 @@
+import {continuation45, traceWriting45} from '../writing45/check.js';
 import {createDrawing} from './canvas.js';
 import {BOARD,drawnRoute,pathPosition,samplePath,traceProgress} from './geometry.js';
 import {mark,polyline} from './pictures.js';
@@ -73,15 +74,24 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
   for(const outline of spec.outlines??[])border.append(polyline(outline,{'stroke':spec.outlineColor??'#d7aebd','stroke-width':spec.area?14:9}));
   if(spec.sampleDivider)border.append(polyline(spec.sampleDivider,{stroke:'#d6c2c0','stroke-width':3,'stroke-dasharray':'9 11'}));
   for(const sample of spec.samples??[])border.append(polyline(sample,{stroke:'#a66e90','stroke-width':13}));
-  function guide(active=[]){
+  function guide(active=[],lines=[]){
     guides.replaceChildren();
     templates.forEach((path,index)=>{
       const style=routeMode?(spec.guide??'wide'):(targets[index].guide??spec.guide??'wide');
       if(style==='wide'||assist){
-        guides.append(polyline(path,{stroke:active[index]?'#b8dfc6':'#eee5d9','stroke-width':routeMode?spec.width*1.68:targets[index].tolerance*1.62}));
+        guides.append(polyline(path,{stroke:active[index]?'#b8dfc6':'#eee5d9','stroke-width':routeMode?spec.width*1.68:targets[index].tolerance*(assist?2.16:1.62)}));
       }
-      if(style==='wide'||style==='dots'||style==='points'||assist)
+      if(spec.type==='connectDots'){
+        const dots=targets[index].dots??targets[index].checkpoints;
+        const next=continuation45(lines,targets[index],assist);
+        const nearest=dots.findIndex(point=>Math.hypot(point.x-next.x,point.y-next.y)<30);
+        dots.forEach((point,i)=>guides.append(circle(point,i===nearest?12:9,i===nearest?'#c3789d':'#83a8b2')));
+      }else if(style==='wide'||style==='dots'||style==='points'||assist){
         addMarkers(guides,path,style==='wide'?'wide':style);
+      }
+      if(!active[index]&&spec.type==='continuousPath'&&lines.length){
+        guides.append(circle(continuation45(lines,targets[index],assist),14,'#68bb9d'));
+      }
     });
     if(routeMode&&spec.branches)for(const path of spec.branches)
       guides.append(polyline(path,{stroke:'#eee5d9','stroke-width':spec.width*1.68}));
@@ -135,8 +145,8 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
       }
       return;
     }
-    const completed=targets.map(target=>traceProgress(lines,target,assist));
-    guide(completed);
+    const completed=targets.map(target=>target.type?traceWriting45(lines,target,assist).done:traceProgress(lines,target,assist));
+    guide(completed,lines);
     instructions.textContent=lines.length&&!completed.every(Boolean)?'Продолжи линию. Подсказка рядом.':'';
     if(completed.every(Boolean)){
       complete=true;
@@ -168,8 +178,8 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
       const location=pathPosition(points,t);
       atPosition(routeMode?actor:'pencil',moving,location,routeMode?73:57);
       if(!routeMode){
-        const count=Math.max(2,Math.ceil(points.length*t));
-        demo.replaceChildren(polyline(points.slice(0,count),{stroke:'#d18eab','stroke-width':12}));
+        const count=Math.max(1,Math.floor(points.length*t));
+        demo.replaceChildren(polyline([...points.slice(0,count),location],{stroke:'#d18eab','stroke-width':12}));
       }
     }
     playing.update=update;
@@ -202,13 +212,16 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
     const list=samplePath(parts[sampleIndex++%parts.length],11);
     animateRoute(list);
   }
-  toolbar.append(button('Показать движение',show,true),button('Следующий кадр',nextFrame));
+  if(templates.length||spec.demoPaths?.length){
+    toolbar.append(button('Показать движение',show,true),button('Следующий кадр',nextFrame));
+    if(spec.type)toolbar.append(button('Остановить показ',stopMotion));
+  }
   if(!example){
-    ink=createDrawing(canvas,{strokes,change});
+    ink=createDrawing(canvas,{strokes,change,fixedWidth:Boolean(spec.type)});
     toolbar.append(button('Подсказка',()=>{
-      assist=true;guide();
+      assist=true;if(spec.type&&ink&&!drawingMode)change(ink.read());else guide();
       if(!drawingMode)show();
-    }),button('Вернуть штрих',()=>ink.undo()),button('Очистить',()=>ink.clear()));
+    }),button('Вернуть штрих',()=>ink.undo()),button('Очистить',()=>{if(!spec.type||window.confirm('Очистить лист?'))ink.clear();}));
     if(routeMode)toolbar.append(go);
     if(drawingMode){
       scene.insertBefore(palette,pad);
@@ -249,7 +262,8 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
   }else{
     canvas.hidden=true;
   }
-  exportControls?.({toolbar,pad,backdrop,ink,
+  const exportBackdrop=()=>{const clean=backdrop.cloneNode(true);clean.children[2].replaceChildren();clean.children[3].replaceChildren();return clean;};
+  exportControls?.({toolbar,pad,backdrop,exportBackdrop,ink,
     setPaper,
     readPaper:()=>selectedPaper});
   return {view:scene,destroy(){stopMotion();ink?.destroy();}};

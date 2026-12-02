@@ -43,7 +43,8 @@ const ageGroups = [
         room:{image:'logic45/media/observatory.webp',alt:'Обсерватория удивительных открытий',width:1024,height:341} },
       { ...memory, modules: memory45, nameForCourse:'Луми и остров потерянных воспоминаний',
         room:{image:'memory45/media/world-1.webp',alt:'Долина тысячи деталей',width:1024,height:341} },
-      { ...writing, modules: writing45 },
+      { ...writing, modules: writing45, nameForCourse:'Луми и королевство волшебных художников',
+        room:{image:'writing45/media/world-1.webp',alt:'Город маленьких мастеров',width:768,height:341} },
     ],
   },
   {

@@ -23,6 +23,8 @@ const path=([a,b,c])=>`M ${a} Q ${b.join(' ')} ${c.join(' ')}`;
 function targets(move,index=-1){
   const pose=open.map(finger=>finger.map(p=>[...p]));
   if(move==='fist') return curled;
+  if(move==='tap') { pose[1]=[[124,131],[128,108],[121,116]]; }
+  if(move==='meet') return pose;
   if(move==='point') {
     for(const i of [0,2,3,4]) pose[i]=curled[i];
   }
@@ -97,7 +99,7 @@ export function illustration({pick,accent}={}) {
 const symbols={
   open:'Ладошка',fist:'Кулачок',point:'Указательный палец',wiggle:'Указательный палец',
   greet1:'Большой и указательный',greet2:'Большой и средний',
-  greet3:'Большой и безымянный',greet4:'Большой и мизинец',pinch:'Мягкий захват',
+  greet3:'Большой и безымянный',greet4:'Большой и мизинец',pinch:'Мягкий захват',meet:'Ладошки встретились',tap:'Коснись стола',
 };
 export function handBoard(spec,{finish,example=false}={}){
   const view=el('section','write-hand-board');
@@ -107,10 +109,17 @@ export function handBoard(spec,{finish,example=false}={}){
   let step=0,index=0,timer,paused=false;
   const sequence=spec.moves;
   const selected=spec.fingers;
-  let hand;
+  let hand, mirror, pair;
   function play(move) {
     const contact=move.match(/^greet([1-4])$/);
-    hand.motion(contact?'greet':move,contact?Number(contact[1]):-1);
+    const finger=contact?Number(contact[1]):-1;
+    if(mirror){
+      hand.motion(spec.alternate&&index%2?'open':contact?'greet':move,finger);
+      mirror.motion(spec.alternate&&index%2===0?'open':contact?'greet':move,finger);
+      pair.classList.toggle('is-meeting',move==='meet');
+      hand.sheet.classList.toggle('is-tapping',move==='tap'&&index%2===0);
+      mirror.sheet.classList.toggle('is-tapping',move==='tap'&&index%2===1);
+    }else hand.motion(contact?'greet':move,finger);
     caption.textContent=symbols[move]??'';
   }
   function next(){
@@ -150,6 +159,9 @@ export function handBoard(spec,{finish,example=false}={}){
       svg('path',{d:'M150 104V205',stroke:'#c59462','stroke-width':3}));
     const stage=el('div','write-book-stage');stage.append(book,hand.sheet);
     view.append(stage);
+  }else if(spec.both){
+    mirror=illustration();
+    pair=el('div','write-hand-pair');pair.append(hand.sheet,mirror.sheet);view.append(pair);
   }else view.append(hand.sheet);
   view.append(caption,status);
   const controls=el('div','write-controls');
@@ -159,7 +171,8 @@ export function handBoard(spec,{finish,example=false}={}){
     controls.append(button('Подсказка',()=>{hand.motion('open');hand.highlight(selected[Math.min(step,selected.length-1)]);}));
   }
   if(!example&&!selected&&!spec.actions){
-    controls.append(button('Готово',finish,true),button('Пропустить движение',finish));
+    if(spec.type)view.append(el('p','write-status','Повтори вне экрана, как тебе удобно. Можно попросить взрослого показать движение.'));
+    controls.append(button(spec.type?'Движение выполнено':'Готово',finish,true),button('Пропустить движение',finish));
   }
   if(!example&&spec.actions){
     const options=el('div','write-controls write-gesture');
@@ -184,5 +197,5 @@ export function handBoard(spec,{finish,example=false}={}){
     view.append(options);
   }
   view.append(controls);
-  return {view,destroy(){clearTimeout(timer);hand.destroy();}};
+  return {view,destroy(){clearTimeout(timer);hand.destroy();mirror?.destroy();}};
 }

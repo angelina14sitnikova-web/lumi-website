@@ -86,3 +86,18 @@
 .write-diploma button { margin:.45rem; }
 @media (max-width:600px) { .write-medals { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce) { .write-finale-hero img { animation:none; } }
+
+.write-hand-pair { display:flex; justify-content:center; align-items:center; overflow:hidden; }
+.write-hand-pair svg { width:min(45%,230px); transition:transform .55s ease; }
+.write-hand-pair svg:last-child { transform:scaleX(-1); }
+.write-hand-pair.is-meeting svg:first-child { transform:translateX(24%); }
+.write-hand-pair.is-meeting svg:last-child { transform:translateX(-24%) scaleX(-1); }
+.write-hand-pair svg:first-child.is-tapping { transform:translateY(12%); }
+.write-hand-pair svg:last-child.is-tapping { transform:translateY(12%) scaleX(-1); }
+@media (prefers-reduced-motion:reduce) { .write-hand-pair svg { transition:none; } }
+.write-slots [data-count] { position:relative; }
+.write-slots [data-count]::after { content:attr(data-count); position:absolute; inset:auto .25rem .25rem auto; border-radius:50%; padding:.22rem .5rem; background:#fff5da; color:#624269; font-weight:700; }
+.write-slots[data-layout="flower"] { background:radial-gradient(circle,#ecc16d 0 14%,#fff5d8 15% 47%,transparent 48%); }
+.write-slots[data-layout="toy"] { background:radial-gradient(ellipse,#ffe2c6 0 43%,transparent 44%); }
+.write-slots[data-layout="necklace"] { border-bottom:3px solid #d5ab7d; border-radius:0 0 55% 55%; }
+.write-slots[data-layout="mosaic"] { border:2px solid #dfb58e; border-radius:1rem; }

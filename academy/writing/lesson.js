@@ -8,9 +8,8 @@ import {installDrawingExport} from './export.js';
 import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
 import {el,button} from './ui.js';
 
-const media=new URL('./media/',import.meta.url);
-function art(file,alt){
-  const img=el('img');img.src=new URL(file+'.webp',media);img.alt=alt;return img;
+function art(media,file,alt){
+  const img=el('img');img.src=new URL(file+(file.startsWith('world-')&&file.endsWith('-medal')?'.svg':'.webp'),media);img.alt=alt;return img;
 }
 function link(label,href){
   const item=el('a','academy-button',label);item.href=href;return item;
@@ -26,7 +25,9 @@ export function startWritingLesson({root,course,module,lesson}){
   css.rel='stylesheet';css.href=new URL('writing.css',import.meta.url);
   document.head.append(css);
   root.classList.add('write-lesson');
-  const key='lumi.academy.writing34.lesson.'+lesson.id;
+  const older=lesson.format==='writing45';
+  const media=new URL(older?'../writing45/media/':'./media/',import.meta.url);
+  const key='lumi.academy.'+lesson.format+'.lesson.'+lesson.id;
   let scene=0,answers=[],rounds=[],stage='scene',view,back,draft=[];
   const status=el('p','write-feedback');
   status.setAttribute('role','status');
@@ -57,7 +58,7 @@ export function startWritingLesson({root,course,module,lesson}){
     const hero=el('div','write-location');
     hero.style.backgroundImage=`url("${new URL(lesson.world+'.webp',media)}")`;
     const pose=lesson.world==='garden'&&scene===1?'lumi-watch':lesson.world==='artists'&&scene===1?'lumi-frame':'lumi-'+lesson.world;
-    hero.append(art(pose,'Луми'));
+    hero.append(art(media,pose,'Луми'));
     replace(el('p','course-kicker','Сцена '+(scene+1)+' из 3'),hero,
       el('h2','lesson-part',info.title),el('p','write-prompt',info.description));
     view=boardFor(info.board,{example:true});
@@ -106,9 +107,9 @@ export function startWritingLesson({root,course,module,lesson}){
     const header=el('h2','lesson-part','Урок завершён!');
     const reward=el('div','write-reward');
     const moduleNext=module.lessons[module.lessons.indexOf(lesson)+1];
-    reward.append(art(completed?lesson.world+'-medal':'lumi-'+lesson.world,completed?module.reward:'Луми'),
+    reward.append(art(media,completed?lesson.world+'-medal':'lumi-'+lesson.world,completed?module.reward:'Луми'),
       el('p','',saved?'Звёздочки модуля: '+stars+' из '+module.lessons.length:'Браузер не смог сохранить звёздочку.'));
-    if(completed)reward.append(el('p','','Открыты '+module.reward.toLowerCase()+' и '+module.writingPaint+' краска.'));
+    if(completed)reward.append(el('p','','Открыты '+module.reward.toLowerCase()+' и '+(module.writingBrush??module.writingPaint+' краска')+'.'));
     replace(header,reward,actionNav(
       ...(moduleNext?.scenes?.length?[link('Следующий урок',lessonUrl(course,module,moduleNext))]:[]),
       ...(courseCompleted(course)?[link('Открыть выставку',celebrationUrl(course))]:[]),

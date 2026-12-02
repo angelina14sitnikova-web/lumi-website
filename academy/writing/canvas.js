@@ -48,7 +48,7 @@ export function paintStroke(ctx,stroke) {
   ctx.restore();
 }
 
-export function createDrawing(canvas,{strokes=[],change=()=>{}}={}) {
+export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false}={}) {
   const ctx=canvas.getContext('2d');
   let committed=structuredClone(strokes), undone=[], active=null, pending=0, resizeFrame=0;
   let style={tool:'brush',color:'#4a8dc4',width:13};
@@ -101,7 +101,7 @@ export function createDrawing(canvas,{strokes=[],change=()=>{}}={}) {
     const point=position(event);
     if(!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
     event.preventDefault();
-    const pressure=event.pointerType==='pen'&&event.pressure>0?(.82+Math.min(1,event.pressure)*.36):1;
+    const pressure=!fixedWidth&&event.pointerType==='pen'&&event.pressure>0?(.82+Math.min(1,event.pressure)*.36):1;
     active={id:event.pointerId,stroke:{...style,width:style.width*pressure,points:[point]}};
     try{ canvas.setPointerCapture(event.pointerId); }catch{}
     invalidate();
@@ -126,6 +126,9 @@ export function createDrawing(canvas,{strokes=[],change=()=>{}}={}) {
   resize();
   function updated(){invalidate();change(committed);}
   function endActive(){if(active) finish({pointerId:active.id},false);}
+  function interrupted(){if(document.hidden)endActive();}
+  window.addEventListener('blur',endActive);
+  document.addEventListener('visibilitychange',interrupted);
   return {
     setStyle(next){style={...style,...next};},
     undo(){endActive();if(committed.length){undone.push(committed.pop());updated();}},
@@ -139,6 +142,8 @@ export function createDrawing(canvas,{strokes=[],change=()=>{}}={}) {
       if(resizeFrame) cancelAnimationFrame(resizeFrame);
       observer.disconnect();
       window.removeEventListener('resize',scheduleResize);
+      window.removeEventListener('blur',endActive);
+      document.removeEventListener('visibilitychange',interrupted);
       for(const [name,handler] of Object.entries(handlers)) canvas.removeEventListener(name,handler);
     },
   };

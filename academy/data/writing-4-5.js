@@ -1,6 +1,6 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'writing-45-module-1', title: 'Развиваем ловкость пальцев' },
+  [{ id: 'writing-45-module-1', title: 'Развиваем ловкость пальцев', location:'Город маленьких мастеров', cover:'writing45/media/world-1.webp', reward:'Медаль ловких пальчиков', writingMedal:'writing45/media/world-1-medal.svg', writingBrush:'Медовая кисть мастерства' },
     ['writing-45-lesson-1-1', 'Пальчиковые игры'],
     ['writing-45-lesson-1-2', 'Повторяем движения пальцев'],
     ['writing-45-lesson-1-3', 'Движения обеими руками'],
