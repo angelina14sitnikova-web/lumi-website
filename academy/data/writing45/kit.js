@@ -20,7 +20,7 @@ export const coordinates = (...points) => routeLine(...points);
 export const guide = (type, points, extra={}) => {
   const samples=samplePath(points,10);
   const tolerance=extra.tolerance??(type==='strokeLength'?23:type==='continuousPath'?40:34);
-  const checkpoints=extra.checkpoints??[.23,.49,.74].map(t=>samples[Math.round((samples.length-1)*t)]);
+  const checkpoints=extra.checkpoints??(extra.closed&&points.length<=10?points.slice(0,-1):[.23,.49,.74].map(t=>samples[Math.round((samples.length-1)*t)]));
   return {type,points,samples,tolerance,checkpoints,start:points[0],end:points.at(-1),...extra};
 };
 export function trace(type, paths, extra={}) {
@@ -33,7 +33,7 @@ export function trace(type, paths, extra={}) {
 export const free = (settings={}) => ({kind:'ink',mode:'free',type:'freeDrawing',exportable:true, ...settings});
 export const loop = (a,b,y, height=85,count=1) => Array.from({length:121},(_,i)=>{
   const t=i/120,rotation=2*Math.PI*count*t;
-  return p(a+(b-a)*t-(b-a)*.31/count*Math.sin(rotation),y-height*(1-Math.cos(rotation)));
+  return p(a+(b-a)*t+(b-a)*.31/count*Math.sin(rotation),y-height*(1-Math.cos(rotation)));
 });
 export const spiral = (x,y,r,turns=1.48,inward=false) => Array.from({length:100},(_,i)=>{
   const t=inward?1-i/99:i/99, a=t*turns*2*Math.PI, radius=11+(r-11)*t;

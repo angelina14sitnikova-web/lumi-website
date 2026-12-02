@@ -16,7 +16,7 @@ export default [
     ['writing-45-lesson-2-5', 'Соединяем точки'],
     ['writing-45-lesson-2-6', 'Рисуем дорожки без отрыва'],
   ],
-  [{ id: 'writing-45-module-3', title: 'Плавные движения' },
+  [{ id: 'writing-45-module-3', title: 'Плавные движения', location:'Сад танцующих узоров', cover:'writing45/media/world-3.webp', reward:'Медаль плавных движений', writingMedal:'writing45/media/world-3-medal.svg', writingBrush:'Лавандовая кисть узоров', writingBrushImage:'writing45/media/world-3-brush.svg', writingPaint:'лавандовая' },
     ['writing-45-lesson-3-1', 'Волнистые линии'],
     ['writing-45-lesson-3-2', 'Дуги'],
     ['writing-45-lesson-3-3', 'Круговые движения'],
