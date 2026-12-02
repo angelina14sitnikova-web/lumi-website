@@ -169,8 +169,8 @@ export function mountForestLesson(root, lesson, {
     const status = element('p', 'literacy-message');
     status.setAttribute('role', 'status');
     const controls = element('div', 'lesson-actions literacy-actions');
-    const hidden = scene.action === 'reveal' || scene.action === 'reveal-last' || scene.action === 'train';
-    const reset = () => { for (const icon of icons) icon.classList.toggle('literacy-veiled', hidden); };
+    const hidden = ['reveal','reveal-last','train','merge'].includes(scene.action);
+    const reset = () => { for (const icon of icons) { icon.getAnimations().forEach(animation=>animation.cancel()); icon.classList.toggle('literacy-veiled', hidden); } };
     reset();
     const next = control(sceneIndex < 2 ? 'Следующая сцена' : 'Перейти к играм', () => {
       if (sceneIndex < 2) { sceneIndex++; showScene(); }
@@ -188,6 +188,12 @@ export function mountForestLesson(root, lesson, {
           const visibleIndex=index-(scene.narration?1:0);
           const icon = materials?icons[visibleIndex]:(sound==='speech'?icons[Math.min(index,icons.length-1)]:null)??icons.find(piece => piece.dataset.object === sound);
           if(scene.action==='actions'&&icon)icon.classList.add('literacy-performing');
+          if (scene.action === 'merge' && visibleIndex === icons.length - 1) {
+            for (const [position,part] of icons.slice(0,-1).entries()) {
+              move(part,[{transform:'translateX(0)'},{transform:'translateX('+((1-position)*72)+'%) scale(.3)',opacity:0}]);
+              part.classList.add('literacy-veiled');
+            }
+          }
           if (mayReveal && icon) {
             icon.classList.remove('literacy-veiled');
             move(icon, scene.action === 'train' ? train : scene.action === 'play' || scene.action === 'switch' ? shake : hop);
@@ -197,7 +203,7 @@ export function mountForestLesson(root, lesson, {
       if (done) { next.disabled = false; replay.textContent = 'Послушать ещё раз'; }
     });
     if (sceneIndex) controls.append(control('Предыдущая сцена', () => { sceneIndex--; showScene(); }));
-    controls.append(replay, next);
+    controls.append(replay, ...(materials?.editable?[control('Остановить звук',()=>audio.stop())]:[]), next);
     view.replaceChildren(heading, count, stage, caption, controls, status);
     if(materials)view.append(adultPanel(scene.sounds,()=>{
       for(const icon of icons){icon.classList.remove('literacy-veiled');move(icon,hop);}
@@ -225,6 +231,7 @@ export function mountForestLesson(root, lesson, {
     const buttons = element('div', 'literacy-cards');
     const samples = element('div', 'literacy-samples');
     const controls = element('div', 'lesson-actions literacy-actions');
+    const visual=round.visualAssets?.length ? makeStage({objects:round.visualAssets,world,materials}) : null;
     const isSleeping = task.name === 'Луми спит';
     const stage = ['move-stop', 'discovery'].includes(kind) || isSleeping
       ? makeStage({ pose: isSleeping ? 'lumi-sleep' : 'lumi-listen',world,materials }) : null;
@@ -234,7 +241,7 @@ export function mountForestLesson(root, lesson, {
     const auditions=new Set();
     const progress=element('div','literacy-progress');
     if (kind === 'theatre') progress.classList.add('literacy-theatre');
-    else progress.setAttribute('aria-hidden','true');
+    else if (!materials?.editable) progress.setAttribute('aria-hidden','true');
     let answered = false;
     let moveAnimation;
     let audioRequest = 0;
@@ -260,7 +267,19 @@ export function mountForestLesson(root, lesson, {
     const next = control('Дальше', advance, true);
     next.hidden = true;
     function showOutcome(result) {
-      if(kind!=='theatre')progress.textContent = ['rhythm','compose','sequence'].includes(kind) ? '● '.repeat(state.selection().length) : '';
+      if (materials?.editable && (round.editable || kind==='rhythm')) {
+        progress.replaceChildren(...state.selection().map((id,index)=>{
+          const tile=element('div','literacy-picked');
+          const picture=round.listenChoices&&!round.pictureChoices ? element('span','',String(state.options.indexOf(id)+1)) : materials.art(id);
+          tile.append(picture);
+          if (round.editable && !answered) {
+            if(index)tile.append(control('Влево',()=>{state.move(index,-1);showOutcome({status:'picking'});}));
+            if(index+1<state.selection().length)tile.append(control('Вправо',()=>{state.move(index,1);showOutcome({status:'picking'});}));
+            tile.append(control('Убрать',()=>{state.remove(index);showOutcome({status:'picking'});}));
+          }
+          return tile;
+        }));
+      } else if(kind!=='theatre')progress.textContent = ['rhythm','compose','sequence'].includes(kind) ? '● '.repeat(state.selection().length) : '';
       for (const [id, choice] of choices) {
         choice.classList.toggle('literacy-selected', state.selection().includes(id) && kind === 'multi');
         if (kind === 'multi') choice.setAttribute('aria-pressed', String(state.selection().includes(id)));
@@ -288,6 +307,7 @@ export function mountForestLesson(root, lesson, {
         for (const sample of samples.querySelectorAll('button')) sample.disabled = true;
         status.textContent = 'Получилось!';
         next.hidden = false;
+        if(round.editable)progress.querySelectorAll('button').forEach(button=>button.disabled=true);
         if(materials&&round.reveal){
           progress.removeAttribute('aria-hidden');
           progress.replaceChildren(...[].concat(round.reveal).map(id=>materials.art(id)));
@@ -347,6 +367,7 @@ export function mountForestLesson(root, lesson, {
           status.textContent='Послушай каждую карточку перед выбором.';
           return;
         }
+        if (materials?.editable && kind==='rhythm' && sampleButton.dataset.ready==='yes') void play(['sample:clap'],status);
         const waitForPreview = (round.listenChoices && !auditions.has(id)&&!adultMode) || kind === 'theatre';
         if (waitForPreview) {
           playingChoice=true;
@@ -375,6 +396,10 @@ export function mountForestLesson(root, lesson, {
       });
       choice.dataset.choice = id;
       choice.classList.add('literacy-card');
+      if(materials?.editable && art){
+        choice.textContent='';
+        choice.setAttribute('aria-label',label);
+      }
       if (art) choice.prepend(illustrated.has(id)?sprite(imageFor(id)):materials?.art(id)??literacyArt(id));
       if ((kind === 'compare' || kind === 'multi' || materials) && indexed.includes(id)) {
         const token = element('span', 'literacy-token', '●'.repeat(indexed.indexOf(id) + 1));
@@ -396,9 +421,19 @@ export function mountForestLesson(root, lesson, {
     if(materials)controls.append(control('Послушать инструкцию',()=>{void play(['voice:'+prompt],status);}));
     else if(speech[world]?.['clear|'+task.instruction])controls.append(control('Послушать инструкцию',()=>{void play([{voice:task.instruction}],status);}));
     if(materials&&kind==='repeat')sampleButton.textContent='Повторить образец';
-    if(['explore','compose','theatre'].includes(kind)){state.finishListening();sampleButton.dataset.ready='yes';}
-    if (kind === 'multi'||kind==='rhythm') controls.append(control('Проверить', () => showOutcome(state.submit())));
-    if(kind==='compose')controls.append(control('Проиграть оркестр',async()=>{
+    if(materials?.editable&&round.requiresAdult)status.textContent='Взрослый может помочь произнести и соединить звуки.';
+    if(['explore','compose','theatre'].includes(kind) && !round.strict){state.finishListening();sampleButton.dataset.ready='yes';}
+    if (materials?.editable) controls.append(control('Остановить звук',()=>audio.stop()), control('Подсказка',()=>{
+      status.textContent=round.hint??task.hint??'Послушай образец ещё раз по частям.';
+      if(round.helpAudio)void play(round.helpAudio,status);
+    }));
+    if(materials?.editable && materials.chipVoice) {
+      for(const [id,clip] of Object.entries(materials.chipVoice)) {
+        if(round.options.includes(id)&&materials.clips[clip])samples.append(control('Слушать: '+materials.label(id),()=>void play([clip],status)));
+      }
+    }
+    if (kind === 'multi'||kind==='rhythm'||round.editable) controls.append(control('Проверить', () => showOutcome(state.submit())));
+    if(kind==='compose'&&!round.strict)controls.append(control('Проиграть оркестр',async()=>{
       if(state.selection().length!==round.answer.length){status.textContent='Выбери три звука.';return;}
       if(await play(state.selection().flatMap(id=>[].concat(round.choices[id])),status))showOutcome(state.submit());
     }));
@@ -408,8 +443,11 @@ export function mountForestLesson(root, lesson, {
       showOutcome({ status: 'picking' });
       status.textContent = '';
     }));
+    if(materials?.editable&&kind==='rhythm')controls.append(control('Убрать последнюю фишку',()=>{
+      state.remove(state.selection().length-1);showOutcome({status:'picking'});
+    }));
     controls.append(next);
-    view.replaceChildren(heading, counter, instruction, ...(stage ? [stage.stage] : []), samples, buttons, progress, controls, status);
+    view.replaceChildren(heading, counter, instruction, ...(stage ? [stage.stage] : []), ...(visual ? [visual.stage] : []), samples, buttons, progress, controls, status);
     if(materials)view.append(adultPanel([...state.sample,...state.options.flatMap(id=>[].concat(round.choices?.[id]??[]))],()=>{
       state.sample.forEach((_,i)=>heard.add(i));
       state.finishListening();sampleButton.dataset.ready='yes';
@@ -422,5 +460,5 @@ export function mountForestLesson(root, lesson, {
 
   if (saved?.mode === 'practice') showPractice();
   else showScene();
-  return { dispose: () => audio.dispose() };
+  return { dispose: () => { viewId++;shell.getAnimations({subtree:true}).forEach(animation=>animation.cancel());return audio.dispose(); } };
 }

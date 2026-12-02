@@ -13,6 +13,10 @@ export function shuffled(values, random = Math.random) {
 export function roundAnswer(kind, round, selected) {
   if (kind === 'repeat' || kind === 'theatre') return (round.accepts ?? [round.answer]).includes(selected);
   if (kind === 'rhythm') return Array.isArray(selected) && round.answer.length === selected.length && round.answer.every((id,i)=>selected[i]===id);
+  if (kind === 'compose' && round.strict) {
+    return Array.isArray(selected) && [round.answer, ...round.alternateAnswers ?? []].some(answer =>
+      answer.length === selected.length && answer.every((id,index)=>id===selected[index]));
+  }
   if (kind === 'compose') return Array.isArray(selected) && selected.length===round.answer.length && selected.every(id=>round.options.includes(id));
   if (singleKinds.has(kind)) return (round.accepts ?? [round.answer]).includes(selected);
   if (!Array.isArray(round.answer) || !Array.isArray(selected) || selected.length !== round.answer.length) return false;
@@ -40,7 +44,7 @@ export function readyListeningTask(task) {
 
 /** Keep the sample and option order stable throughout a round and all repeats. */
 export function createListeningRound(kind, round, random = Math.random) {
-  const options = shuffled(round.options, random);
+  const options = round.fixedOrder ? [...round.options] : shuffled(round.options, random);
   const sample = [...round.sounds];
   const selection = [];
   let sampleHeard = false;
@@ -95,8 +99,9 @@ export function createListeningRound(kind, round, random = Math.random) {
       return { status: 'picking' };
     }
     if (orderedKinds.has(kind)) {
+      if (selection.length >= round.answer.length) return { status: 'picking' };
       selection.push(option);
-      if (selection.length === round.answer.length) return attempt([...selection]);
+      if (!round.editable && selection.length === round.answer.length) return attempt([...selection]);
       return { status: 'picking' };
     }
     return { status: 'wait' };
@@ -113,7 +118,14 @@ export function createListeningRound(kind, round, random = Math.random) {
     finishListening() { sampleHeard = true; },
     select,
     selection: () => [...selection],
-    submit: () => ['multi','rhythm','compose'].includes(kind) ? attempt([...selection]) : { status: 'wait' },
+    submit: () => (round.editable || ['multi','rhythm','compose'].includes(kind)) ? attempt([...selection]) : { status: 'wait' },
+    remove(index) { if (!accepted && index>=0 && (round.editable || kind==='rhythm')) selection.splice(index,1); },
+    move(index, offset) {
+      const next=index+offset;
+      if (!accepted && round.editable && next>=0 && next<selection.length) {
+        [selection[index],selection[next]]=[selection[next],selection[index]];
+      }
+    },
     resetSelection: () => { selection.length = 0; },
   };
 }

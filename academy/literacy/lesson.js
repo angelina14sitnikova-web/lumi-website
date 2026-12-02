@@ -13,7 +13,7 @@ export function startListeningLesson({root,course,module,lesson,materials}){
   const css=el('link');
   css.rel='stylesheet';css.href=new URL('forest.css',import.meta.url);
   document.head.append(css);
-  const key='lumi.academy.'+(materials?'literacy45':'literacy34')+'.lesson.'+lesson.id;
+  const key='lumi.academy.'+(lesson.format??(materials?'literacy45':'literacy34'))+'.lesson.'+lesson.id;
   let saved=null,active;
   try{
     saved=JSON.parse(localStorage.getItem(key));

@@ -1,4 +1,6 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
+import {worlds} from '../literacy56/worlds.js';
+
 export default [
   [{ id: 'literacy-56-module-1', title: 'Слово и звук' },
     ['literacy-56-lesson-1-1', 'Слова состоят из звуков'],
@@ -56,4 +58,9 @@ export default [
     ['literacy-56-lesson-7-5', 'Сколько слов в предложении?'],
     ['literacy-56-lesson-7-6', 'Итоговое путешествие в мир речи'],
   ],
-];
+].map(([module,...lessons],index)=>{
+  const [location,reward,crystal]=worlds[index];
+  const base='literacy56/media/';
+  return [{...module,location,reward,crystal,cover:base+'world-'+(index+1)+'.webp',
+    literacyMedal:base+'medal-'+(index+1)+'.webp',literacyCrystal:base+'crystal-'+(index+1)+'.webp'},...lessons];
+});

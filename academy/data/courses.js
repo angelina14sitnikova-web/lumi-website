@@ -65,6 +65,7 @@ const ageGroups = [
       {
         ...literacy,
         modules: literacy56,
+        nameForCourse: 'Луми и тайна Алфавитного королевства',
         room: { image: 'assets/literacy-classroom-5-6.webp', alt: 'Сказочная библиотека с колокольчиками и раскрытой книгой', width: 600, height: 600 },
       },
       {

@@ -29,7 +29,7 @@ const labels={
  'same':'Одинаково','different':'По-разному','ready':'Продолжить','together':'Выполнили вместе',
  'four':'Четыре хлопка','single-sound':'Отдельный звук речи','whole-word':'Целое слово','footsteps':'Шаги','door':'Дверь',
 };
-function art(id){
+export function art(id){
  if(legacy.has(id)){
   const image=document.createElement('img');image.alt='';image.src=new URL('../literacy/media/forest/'+id+'.webp',import.meta.url).href;
   return image;
