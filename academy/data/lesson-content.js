@@ -132,7 +132,10 @@ const listeningLessons = Object.fromEntries(Object.entries({forest,city,echo:lit
 
 import { town56 } from './speech56/town.js';
 
+import { mirrors56 } from './speech56/mirrors.js';
+
 export const lessonContent = {
+  ...mirrors56,
   ...town56,
   ...valley45,
   ...garden45,
