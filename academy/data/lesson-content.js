@@ -136,7 +136,10 @@ import { mirrors56 } from './speech56/mirrors.js';
 
 import { factory56 } from './speech56/factory.js';
 
+import { castle56 } from './speech56/castle.js';
+
 export const lessonContent = {
+  ...castle56,
   ...factory56,
   ...mirrors56,
   ...town56,
