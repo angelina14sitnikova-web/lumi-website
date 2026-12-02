@@ -26,3 +26,11 @@
 @media(prefers-reduced-motion:reduce){.memory45-traveler{transition:none}.memory45-enter{animation:none}}
 .memory45-motion-practice{width:min(100%,275px);display:flex;align-items:center;justify-content:center;background:#e9f4ee;border-radius:1rem;padding:.35rem}
 .memory45-motion-practice>*{width:46%;height:94px;object-fit:contain}
+.logic-hero .memory45-guide{height:42%;max-width:24%;width:auto;object-fit:contain;bottom:18%;left:19%;transform:translateX(-50%);filter:drop-shadow(0 4px 6px #37594250)}
+.memory45-puzzle{width:100%;max-width:440px}
+.memory45-track .memory45-traveler{transition:left .69s cubic-bezier(.42,0,.55,1),top .63s ease}
+.memory45-crystal{aspect-ratio:1.57}
+.memory45-game-list img{width:58px;height:58px;object-fit:contain}
+.memory45-audio [hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.memory45-track .memory45-traveler{transition:none}}
+.memory45-zone.seen{pointer-events:none}

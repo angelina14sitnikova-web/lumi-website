@@ -1,5 +1,6 @@
 import {el,button,reduced} from '../writing/ui.js';
-import {drag} from '../logic/board.js';
+import {drag,mountBoard as mountPuzzle} from '../logic/board.js';
+import {image,landscape} from '../logic/art.js';
 import {draw,title,zones,rhythmArt} from './art.js';
 import {checkRound,expected} from './model.js';
 import {shuffleOptions} from '../memory/model.js';
@@ -22,6 +23,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  const controls=div('lesson-actions');
  const pool=demo?[...round.options]:shuffleOptions(round.options);
  const want=expected(round);
+ let puzzleBoard;
  let phase='study',done=false,steps=[],pulse=0,selected=null,failed=0,run=0,accent=null,activeTrack=0,trackShown=false,observed=false;
  const timers=new Map();
  
@@ -30,7 +32,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   timers.set(timer,resolve);
  });
  const cancel=()=>{
-  run++;audio?.stop();
+  run++;audio?.stop();puzzleBoard?.dispose();
   for(const [timer,resolve] of timers){clearTimeout(timer);resolve();}
   timers.clear();
  };
@@ -101,7 +103,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
     b.className='memory45-zone';
     b.dataset.region=key;
     b.style.left=x+'%';b.style.top=y+'%';
-    b.setAttribute('aria-label',title(key));b.disabled=done||demo;
+    b.setAttribute('aria-label',title(key));b.disabled=done||demo||steps.includes(key);
     if(steps.includes(key)||accent===key)b.classList.add('seen');
     if(failed>=2&&keys.includes(key)&&!steps.includes(key))b.classList.add(hintClass);
     area.append(b);
@@ -150,19 +152,24 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
    activeTrack=i;
    for(const [index,path] of round.paths.entries()){
     const item=stage.querySelector('[data-traveler="'+index+'"]');
-    if(item){item.classList.remove('is-target');item.style.left=position(path[i]);}
+    if(item){item.classList.remove('is-target');item.style.left=position(path[i]);item.style.top=lane(index,i);}
    }
   }
   await wait(720,true);if(token!==run||!frame.isConnected)return;
   phase='answer';render();
  }
  const position=index=>(index+.5)*100/round.options.length+'%';
+ const lane=(index,step)=>{
+  if(step===round.paths[0].length-1)return '43%';
+  if(round.paths.length===1)return '37%';
+  return (13+(step+index)%round.paths.length*22)+'%';
+ };
  function tracking(){
   const strip=div('memory45-track');
   if(round.screen){const screen=div('memory45-screen');screen.setAttribute('aria-hidden','true');strip.append(screen);}
   for(const [i,path] of round.paths.entries()){
    const icon=div('memory45-traveler'+(i===0&&activeTrack===0?' is-target':''));
-   icon.dataset.traveler=i;icon.style.left=position(path[activeTrack]);icon.style.top=14+i*23+'%';icon.append(draw(round.subject));strip.append(icon);
+   icon.dataset.traveler=i;icon.style.left=position(path[activeTrack]);icon.style.top=lane(i,activeTrack);icon.append(draw(round.subject));strip.append(icon);
   }
   stage.append(strip);
   const destinations=row();
@@ -180,7 +187,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   const step=round.steps[index];
   stage.append(showCards([index?(round.steps[index-1].result??round.steps[index-1].art):round.initial]));
   if(done||!step)return;
-  if(!round.clips||failed>=2||demo){
+  if((!round.clips&&!round.hide)||failed>=2||demo){
    const route=showCards(round.steps.map(item=>item.art));
    route.children[index]?.classList.add('logic-focus');stage.append(route);
   }
@@ -274,9 +281,39 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
    controls.append(button('Смотреть ещё раз',frames));
   }else if(phase!=='moving')controls.append(button('Смотреть',frames,true));
  }
+ function repairPicture(){
+  const pair=div('memory45-pair');
+  for(const id of [round.sample[0],round.revisions[steps.length]]){
+   const panel=div('memory45-picture');panel.append(draw(id));pair.append(panel);
+  }
+  stage.append(pair);
+  if(done)return;
+  const tray=row();
+  const i=steps.length;
+  for(const id of round.choices[i])tray.append(choices(id,()=>{
+   if(id!==round.answer[i]){miss('Сравни эту часть с образцом.');return;}
+   steps.push(id);
+   if(steps.length===round.answer.length)finish([...steps]);else render();
+  },undefined,id===round.answer[i]));
+  stage.append(tray);
+ }
+ function puzzle(){
+  if(phase==='study'||done){
+   const illustration=div('memory45-frame');
+   illustration.append(image(landscape(round.puzzle.picture)));
+   stage.append(illustration);
+   if(!demo&&!done)controls.append(button('Запомнил',()=>{phase='answer';render();},true));
+   return;
+  }
+  const area=div('memory45-puzzle');
+  stage.append(area);
+  puzzleBoard=mountPuzzle(area,{...round.puzzle,memoryMode:true},{demo,next:value=>finish(value)});
+ }
  function render(){
   stage.replaceChildren();controls.replaceChildren();
-  if(round.clips){
+  if(round.kind==='memoryPuzzle')puzzle();
+  else if(round.kind==='repairPicture')repairPicture();
+  else if(round.clips){
    soundBoard();
    if(!done&&!demo&&phase!=='listening')controls.append(button(observed?'Послушать ещё раз':'Послушать образец',listen,true));
    if(!done&&!demo&&phase==='listening')controls.append(button('Остановить звук',()=>{cancel();phase='study';status.textContent='Звук остановлен.';render();}));
@@ -311,7 +348,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
    options();
   }
   if(!demo&&!done&&!round.clips){
-   if(['visualMemory','spatialMemory','storyMemory','movementImitation'].includes(round.kind)||round.hide)controls.append(button('Повторить образец',reset));
+   if(['visualMemory','spatialMemory','storyMemory','movementImitation','memoryPuzzle'].includes(round.kind)||round.hide)controls.append(button('Повторить образец',reset));
    if(phase!=='moving')controls.append(button('Подсказка',()=>{failed=2;render();status.textContent=round.hint??'Посмотри на подсветку или повтори образец.';}));
   }
   if(done&&!demo)controls.replaceChildren(doneButton());
@@ -319,6 +356,13 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  }
  async function demonstrate(){
   reset();
+  if(round.kind==='memoryPuzzle'){
+   const token=run;await wait(720);
+   if(token!==run||!frame.isConnected)return;
+   phase='answer';render();await puzzleBoard.play();
+   if(token===run&&frame.isConnected)finish(want);
+   return;
+  }
   if(round.clips){
    phase='listening';render();
    const options={gap:round.gap??.42,gaps:round.gaps};
@@ -331,7 +375,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   else if(['visualMemory','spatialMemory'].includes(round.kind)||round.hide){await wait(720);phase='answer';render();}
   const token=run;
   if(!frame.isConnected)return;
-  if(round.kind==='actionSequence'){
+  if(['actionSequence','repairPicture'].includes(round.kind)){
    for(const id of want){accent=id;render();await wait(560);if(token!==run||!frame.isConnected)return;steps.push(id);render();}
   }else{
    for(const id of [].concat(want).filter(v=>typeof v==='string')){

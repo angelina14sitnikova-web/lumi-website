@@ -1,3 +1,4 @@
+import { temple as memory45temple } from './memory45/temple.js';
 import { railway as memory45railway } from './memory45/railway.js';
 import { music as memory45music } from './memory45/music.js';
 import { forest as memory45forest } from './memory45/forest.js';
@@ -125,6 +126,7 @@ const listeningLessons = Object.fromEntries(Object.entries({forest,city,echo:lit
 
 export const lessonContent = {
   ...islandValley,
+  ...memory45temple,
   ...memory45railway,
   ...memory45music,
   ...memory45forest,

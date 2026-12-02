@@ -1,4 +1,4 @@
-import {artTitle,picture,regions} from '../memory/art.js';
+import {artTitle,picture,painting,regions} from '../memory/art.js';
 import {card,image} from '../logic/art.js';
 import {object} from '../logic/model.js';
 
@@ -16,7 +16,7 @@ const drawings={
  same:'<path d="M43 71h94m-94 38h94" stroke="#598d83" stroke-width="12" stroke-linecap="round"/>',
  different:'<path d="M43 71h94m-94 38h94m-18-57-60 76" stroke="#966983" stroke-width="10" stroke-linecap="round"/>',
 };
-const labels={'choice-one':'Первый вариант','choice-two':'Второй вариант',yes:'Да',no:'Нет',same:'Одинаково',different:'По-разному',up:'Поднять руки',down:'Опустить руки',clap:'Хлопнуть',side:'Руки в стороны',shoulders:'Коснуться плеч',triangleTone:'Музыкальный треугольник',doorSound:'Дверь',rain:'Дождь',stream:'Ручей',paper:'Шелест бумаги',rhythm:'Ритмический рисунок'};
+const labels={'roof-pink':'Розовая крыша','roof-blue':'Голубая крыша','window-clear':'Голубое окно','window-shut':'Сиреневое окно','choice-one':'Первый вариант','choice-two':'Второй вариант',yes:'Да',no:'Нет',same:'Одинаково',different:'По-разному',up:'Поднять руки',down:'Опустить руки',clap:'Хлопнуть',side:'Руки в стороны',shoulders:'Коснуться плеч',triangleTone:'Музыкальный треугольник',doorSound:'Дверь',rain:'Дождь',stream:'Ручей',paper:'Шелест бумаги',rhythm:'Ритмический рисунок'};
 const arms={up:'M68 83 47 44m65 39 21-39',down:'M68 83 62 130m50-47 6 47',clap:'M68 83 83 72m29 11-15-11',side:'M68 83H35m77 0h33',shoulders:'M68 83 54 101l17-23m41 5 14 18-17-23'};
 const ownCards=new Set(['circle','square','triangle','rectangle','house','pear','plum','spoon','shirt','scarf','carrot','beet','lamp','plant','box','pot','watering','key','gear','gem','paintbrush','paint','platform','train','umbrella','switch','door','chest']);
 const environmental=new Set(['bell','drum','bird','cat','dog','duck','rain','stream','paper','rattle','leaves','cow']);
@@ -48,6 +48,9 @@ export function draw(id){
   return view;
  }
  if(arms[id])return image('<circle cx="90" cy="48" r="18" fill="#dbab83"/><path d="M68 83h44v43H68z" fill="#8ab8a7"/><path d="'+arms[id]+'M80 124l-8 37m28-37 8 37" stroke="#526a77" stroke-width="8" fill="none" stroke-linecap="round"/>');
+ if(id==='fair-extra')return image(painting('fair-changed')+'<rect x="31.4" y="63.5" width="8.2" height="13.2" rx="2.8" fill="#518f8b"/><circle cx="37" cy="70.5" r="1.05" fill="#fde29b"/>','0 0 120 120');
+ if(['roof-pink','roof-blue'].includes(id))return image(drawings.roof.replace('#739aba',id==='roof-pink'?'#dd819d':'#5caddb'));
+ if(['window-clear','window-shut'].includes(id))return image(drawings.window.replace('#8cb9d0',id==='window-clear'?'#8cb9d0':'#9b7499'));
  if(drawings[id])return image(drawings[id]);
  if(id.startsWith('petals-')){
   const count={four:4,five:5,six:6}[id.split('-')[1]];

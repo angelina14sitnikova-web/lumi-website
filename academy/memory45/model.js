@@ -1,4 +1,4 @@
-const modes=new Set(['visualAttention','spot','difference','track','visualMemory','spatialMemory','auditoryAttention','auditoryMemory','rhythmMemory','verbalMemory','actionSequence','storyMemory','movementImitation']);
+const modes=new Set(['visualAttention','spot','difference','track','visualMemory','spatialMemory','auditoryAttention','auditoryMemory','rhythmMemory','verbalMemory','actionSequence','storyMemory','movementImitation','memoryPuzzle','repairPicture']);
 export function sameOrder(a,b){
  return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((id,index)=>id===b[index]);
 }
@@ -28,7 +28,18 @@ export function checkRound(round,answer){
  return (round.ordered||round.kind==='spatialMemory'?sameOrder:sameGroup)(answer,round.answer);
 }
 export function validRound(round){
- return modes.has(round?.kind)&&Boolean(round.prompt&&round.options?.length)&&checkRound(round,expected(round));
+ if(!modes.has(round?.kind)||!round.prompt||!Array.isArray(round.options)||!round.options.length)return false;
+ if(new Set(round.options).size!==round.options.length)return false;
+ if(round.clips&&(!round.clips.length||round.clips.some(id=>typeof id!=='string')))return false;
+ if(round.kind==='track'){
+  if(!round.paths?.length||round.paths.length>3||round.paths[0].length<2)return false;
+  if(round.paths.some(path=>path.length!==round.paths[0].length||path.some(i=>!Number.isInteger(i)||!round.options[i])))return false;
+  if(round.options[round.paths[0].at(-1)]!==round.answer)return false;
+ }
+ if(round.kind==='rhythmMemory'){
+  if(!Array.isArray(round.intervals)||![1,2].includes(round.intervals.length)||round.intervals.some(gap=>!Number.isFinite(gap)||gap<=0))return false;
+ }else if(!round.physical&&[].concat(round.answer).some(id=>!(round.kind==='spatialMemory'&&id===null)&&!round.options.includes(id)))return false;
+ return checkRound(round,expected(round));
 }
 export const ready=task=>Boolean(task.title&&task.rounds?.length&&task.rounds.every(validRound));
 export const check=(task,answer)=>Array.isArray(answer)&&answer.length===task.rounds.length&&task.rounds.every((r,i)=>checkRound(r,answer[i]));

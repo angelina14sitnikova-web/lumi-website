@@ -12,7 +12,11 @@ const details=spot('desk',['apple','cup','leaf','ball','bell'],'Покажи п�
 const house=diff('house-blue','house-pink',['roof']);
 const two=diff('house-blue','house-pink-shut',['roof','window']);
 const garden=diff('fair','fair-changed',['roof','ball','tree']);
-const repair=round('visualAttention','Найди вариант, который возвращает картинку к образцу.',['house-pink-shut','house-blue','house-pink'],'house-blue',{sample:['house-blue'],altered:'house-pink-shut'});
+const repair=round('repairPicture','Верни домику крышу и окно по образцу.',['roof-pink','roof-blue','window-clear','window-shut'],['roof-blue','window-clear'],{
+ sample:['house-blue'],ordered:true,
+ revisions:['house-pink-shut','house-blue-shut','house-blue'],
+ choices:[['roof-pink','roof-blue'],['window-clear','window-shut']],
+});
 const leaves=['flower-pink','flower-gold','flower-blue'];
 const fly=track(leaves,[[0,2,1]],'butterfly-blue','Покажи цветок, на который села бабочка.');
 const balloons=track(['window-blue','window-gold','window-pink'],[[0,1,2],[2,1,0]],'balloon');

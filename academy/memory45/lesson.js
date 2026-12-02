@@ -1,35 +1,25 @@
+import {theme,hero} from './ui.js';
 import {el,button} from '../writing/ui.js';
-import {link,styles,graphic} from '../logic/ui.js';
+import {link,graphic} from '../logic/ui.js';
 import {lessonUrl,moduleStars,programUrl,saveCompletion} from '../course-model.js';
 import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
 import {mountBoard} from './board.js';
 import {check,checkRound} from './model.js';
 import {createLessonAudio} from '../memory/audio.js';
 
-export function theme(){
- styles();
- if(document.querySelector('[data-memory45-style]'))return;
- const css=el('link');
- css.dataset.memory45Style='';css.rel='stylesheet';css.href=new URL('style.css',import.meta.url);
- document.head.append(css);
-}
-export function hero(module,index){
- const panel=el('div','logic-hero');
- panel.append(graphic(module.cover),graphic(new URL('media/lumi-'+index+'.webp',import.meta.url),'Луми'),el('p','',module.location));
- return panel;
-}
 export function soundControls(audio,changed=()=>{}){
  const section=el('div','lesson-actions memory45-audio');
  const volume=el('input');
  volume.type='range';volume.min=0;volume.max=1;volume.step=.05;volume.value=audio.getVolume();
  const label=el('label','','Громкость ');
+ const muted=el('span','logic-step','Слуховые задания при выключенном звуке недоступны.');muted.hidden=Boolean(audio.getVolume());
  let previous=audio.getVolume()||.65;
- function change(value){audio.setVolume(value);volume.value=value;toggle.textContent=value?'Выключить звук':'Включить звук';changed(value);}
+ function change(value){audio.setVolume(value);volume.value=value;toggle.textContent=value?'Выключить звук':'Включить звук';muted.hidden=Boolean(value);changed(value);}
  const toggle=button(audio.getVolume()?'Выключить звук':'Включить звук',()=>{
   const level=audio.getVolume();if(level)previous=level;change(level?0:previous);
  });
  volume.addEventListener('input',()=>change(Number(volume.value)));
- label.append(volume);section.append(label,toggle);return section;
+ label.append(volume);section.append(label,toggle,muted);return section;
 }
 const manifestUrl=new URL('media/sounds.json',import.meta.url);
 export async function createAudio(){

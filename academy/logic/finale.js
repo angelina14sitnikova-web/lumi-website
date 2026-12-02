@@ -12,7 +12,7 @@ function chest(open=false){
  svg.innerHTML='<svg viewBox="0 0 256 176" aria-hidden="true"><path d="M27 80h202l-11 73H38z" fill="#a77249" stroke="#6c514a" stroke-width="6"/><path d="'+lid+'" fill="#ce9e64" stroke="#6c514a" stroke-width="6"/><path d="M38 115h180m-169 26h158M68 83v67m120-67v67" stroke="#e7bd72" stroke-width="8" stroke-linecap="round"/><rect x="108" y="87" width="40" height="31" rx="8" fill="#edd28d"/><circle cx="128" cy="101" r="5" fill="#765349"/></svg>';
  return svg;
 }
-export function diploma(course,stars,{title=diplomaTitle,tokens='ключей',filename='lumi-young-explorer.png'}={}){
+export function diploma(course,stars,{title=diplomaTitle,tokens='ключей',filename='lumi-young-explorer.png',medal=course.modules.at(-1).logicMedal}={}){
  const unit=el('section','academy-diploma logic-diploma ym-hide-content');
  const who=el('input','ym-disable-keys');
  who.maxLength=50;who.autocomplete='off';who.spellcheck=false;
@@ -20,7 +20,7 @@ export function diploma(course,stars,{title=diplomaTitle,tokens='ключей',f
  label.append(who);
  const canvas=el('canvas');canvas.width=1440;canvas.height=1018;canvas.setAttribute('aria-label',title);
  const ctx=canvas.getContext('2d'),m=graphic(new URL('../../images/lumi-transparent.png',import.meta.url));
- const gilded=graphic(course.modules.at(-1).logicMedal);
+ const gilded=graphic(medal);
  const status=el('p');status.setAttribute('role','status');
  function paint(){
   if(!ctx)return;

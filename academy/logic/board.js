@@ -23,6 +23,10 @@ export const cuts={
 let counter=0;
 function fragment(r,piece,placeholder=false){
  const [x,y,w,h,d]=cuts[r.layout][piece], id='logic-clip-'+(++counter);
+ if(placeholder&&r.memoryMode){
+  const outline=d?'<path d="'+d+'" fill="#e9e5f2" stroke="#bbaec9" stroke-width="1"/>':'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e9e5f2" stroke="#bbaec9"/>';
+  return image(outline,[x,y,w,h].join(' '));
+ }
  const clip=d?'<path d="'+d+'"/>':'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
  return image('<defs><clipPath id="'+id+'">'+clip+'</clipPath></defs><g clip-path="url(#'+id+')">'+
   (placeholder?'<rect width="180" height="180" fill="#cbd4de"/><g opacity=".27">':'<rect width="180" height="180" fill="#fff1d7"/><g>')+
@@ -187,7 +191,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false}={}){
   }
   if(r.kind==='puzzle'||r.kind==='construct'){
    if(r.kind==='puzzle'&&(whole||done))stage.append(figure(image(landscape(r.picture)),'Целое изображение'));
-   if(!done&&!demo&&r.kind==='puzzle')stage.append(button(whole?'Скрыть образец':'Показать целое',()=>{whole=!whole;render();}));
+   if(!done&&!demo&&r.kind==='puzzle'&&!r.memoryMode)stage.append(button(whole?'Скрыть образец':'Показать целое',()=>{whole=!whole;render();}));
    const frame=el('div','logic-frame');
    if(r.kind==='construct'&&r.picture)frame.append(image(landscape(r.picture)));
    const nodes=[...targets.children];

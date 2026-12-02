@@ -141,6 +141,10 @@ function updateCatalog() {
     list.append(card);
   });
   catalog.replaceChildren(list);
+  if(course.id==='memory-4-5'){
+    const lab=element('a','academy-button','Лаборатория воспоминаний');
+    lab.href='memory-lab.html';catalog.prepend(lab);
+  }
   if (course.id === 'writing-3-4') {
     const studio = element('a', 'academy-button', 'Свободная мастерская');
     studio.href = 'writing-studio.html';
@@ -162,7 +166,7 @@ function updateCatalog() {
     workshop.href='crystal-workshop.html';catalog.prepend(workshop);
   }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', course.id === 'writing-3-4' ? 'Открыть выставку' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', course.id === 'writing-3-4' ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }
@@ -183,6 +187,10 @@ if (course) {
   const count = document.querySelector('#course-count');
   count.textContent = 'Модулей: ' + counts.modules + ' · Уроков: ' + counts.lessons;
   count.hidden = false;
+  if (course.id === 'memory-4-5') {
+    count.after(element('p','course-kicker','Кристалл воспоминаний распался на шесть осколков. Помоги Луми вернуть их острову.'));
+    document.querySelector('#course-room .academy-age-lumi').src = 'memory45/media/lumi-1.webp';
+  }
   if (course.id === 'literacy-4-5' && course.modules.some(module => module.lessons.some(lesson => lesson.reviewPending))) {
     count.after(element('p', 'course-kicker', 'Пробная версия. Слуховая проверка отдельных записей ещё продолжается. Задания можно проходить вместе со взрослым.'));
   }
