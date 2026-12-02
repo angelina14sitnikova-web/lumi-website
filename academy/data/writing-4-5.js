@@ -24,7 +24,7 @@ export default [
     ['writing-45-lesson-3-5', 'Спиральные дорожки'],
     ['writing-45-lesson-3-6', 'Рисуем плавные узоры'],
   ],
-  [{ id: 'writing-45-module-4', title: 'Обводим и дорисовываем' },
+  [{ id: 'writing-45-module-4', title: 'Обводим и дорисовываем', location:'Замок оживающих картин', cover:'writing45/media/world-4.webp', reward:'Медаль хранителя картин', writingMedal:'writing45/media/world-4-medal.svg', writingBrush:'Бирюзовая кисть контуров', writingBrushImage:'writing45/media/world-4-brush.svg', writingPaint:'бирюзовая' },
     ['writing-45-lesson-4-1', 'Обводим круг'],
     ['writing-45-lesson-4-2', 'Обводим квадрат'],
     ['writing-45-lesson-4-3', 'Обводим треугольник'],

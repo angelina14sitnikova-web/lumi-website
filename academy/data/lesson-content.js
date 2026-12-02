@@ -105,6 +105,7 @@ import { island } from './memory34/island.js';
 import { makers45 } from './writing45/makers.js';
 import { valley45 } from './writing45/valley.js';
 import { garden45 } from './writing45/garden.js';
+import { castle45 } from './writing45/castle.js';
 import { makers } from './writing34/makers.js';
 import { garden } from './writing34/garden.js';
 import { pencils } from './writing34/pencils.js';
@@ -131,6 +132,7 @@ export const lessonContent = {
   ...makers45,
   ...valley45,
   ...garden45,
+  ...castle45,
   ...islandValley,
   ...memory45temple,
   ...memory45railway,
