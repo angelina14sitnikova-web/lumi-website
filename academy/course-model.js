@@ -14,6 +14,7 @@ import { sensoryAnswer, sensoryReady } from './activities/sensory-model.js';
 const graduationKey67 = 'lumi.academy.math67.graduated.v1';
 const memoryGraduationKey = 'lumi.academy.memory34.graduated.v1';
 const writingGraduationKey = 'lumi.academy.writing34.graduated.v1';
+const writing45GraduationKey='lumi.academy.writing45.graduated.v1';
 const literacyGraduationKey = 'lumi.academy.literacy34.graduated.v1';
 const storageKey = 'lumi.academy.completed.v1';
 const keyFor = (course, module, lesson) => JSON.stringify([course.id, module.id, lesson.id]);
@@ -113,8 +114,8 @@ export function memoryCompletionDate() {
   return readCompletionDate(memoryGraduationKey);
 }
 
-export function writingCompletionDate() {
-  return readCompletionDate(writingGraduationKey);
+export function writingCompletionDate(courseId='writing-3-4') {
+  return readCompletionDate(courseId==='writing-4-5'?writing45GraduationKey:writingGraduationKey);
 }
 
 export function literacyCompletionDate() {
@@ -156,10 +157,10 @@ export function saveCompletion(course, module, lesson, answers) {
       // The completed lessons remain saved if the optional date cannot be stored.
     }
   }
-  if (course.id === 'writing-3-4' && firstCompletion && course.modules.every(entry =>
+  if (['writing-3-4','writing-4-5'].includes(course.id) && firstCompletion && course.modules.every(entry =>
     entry.lessons.every(lesson => practiceIsReady(lesson) && saved.has(keyFor(course, entry, lesson))))) {
     try {
-      if (!writingCompletionDate()) globalThis.localStorage.setItem(writingGraduationKey,new Date().toISOString());
+      if (!writingCompletionDate(course.id)) globalThis.localStorage.setItem(course.id==='writing-4-5'?writing45GraduationKey:writingGraduationKey,new Date().toISOString());
     } catch {
       // Saving the optional date does not affect the completed lesson.
     }

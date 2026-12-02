@@ -14,7 +14,10 @@ function img(src,alt){
   image.src=src;image.alt=alt;
   return image;
 }
-function diploma(course,date){
+export function writingDiploma(course,date){
+  const advanced=course.id==='writing-4-5';
+  const labelAward=advanced?'Юный художник волшебного королевства Академии Луми':reward;
+  const newMedia=new URL('../writing45/media/',import.meta.url);
   const card=el('section','write-diploma ym-hide-content');
   const label=el('label','','Имя на грамоте по желанию');
   const name=el('input','ym-disable-keys');
@@ -22,11 +25,11 @@ function diploma(course,date){
   label.append(name);
   const board=el('canvas','ym-hide-content');
   board.width=1440;board.height=1018;
-  board.setAttribute('aria-label','Игровая грамота «'+reward+'»');
+  board.setAttribute('aria-label','Игровая грамота «'+labelAward+'»');
   const ctx=board.getContext('2d');
-  const lumi=img(new URL('lumi-exhibition.webp',media),'');
-  const medal=img(new URL('artists-medal.webp',media),'');
-  const art=img(new URL('exhibition.webp',media),'');
+  const lumi=img(new URL(advanced?'lumi-world-6.webp':'lumi-exhibition.webp',advanced?newMedia:media),'');
+  const medal=img(new URL(advanced?'world-6-medal.svg':'artists-medal.webp',advanced?newMedia:media),'');
+  const art=img(new URL(advanced?'world-6.webp':'exhibition.webp',advanced?newMedia:media),'');
   const status=el('p','write-feedback');
   status.setAttribute('role','status');
   const dateText=date?new Intl.DateTimeFormat('ru-RU',{dateStyle:'long'}).format(new Date(date)):'';
@@ -48,9 +51,12 @@ function diploma(course,date){
     ctx.lineWidth=2;ctx.strokeRect(42,42,1356,934);
     ctx.textAlign='center';
     words('Игровая грамота',720,133,'bold 62px Georgia');
-    words(reward,720,225,'bold 66px Georgia');
-    words(course.nameForCourse,720,297,'42px Georgia');
-    words('Подготовка руки к письму · 3–4 года',720,354,'28px sans-serif');
+    if(advanced){
+      words('Юный художник волшебного королевства',720,213,'bold 49px Georgia');
+      words('Академии Луми',720,267,'bold 49px Georgia');
+    }else words(reward,720,225,'bold 66px Georgia');
+    words(course.nameForCourse,720,advanced?339:297,advanced?'34px Georgia':'42px Georgia');
+    words('Подготовка руки к письму · '+(advanced?'4–5 лет':'3–4 года'),720,advanced?389:354,'28px sans-serif');
     if(lumi.naturalWidth){
       const scale=Math.min(458/lumi.naturalWidth,505/lumi.naturalHeight);
       ctx.drawImage(lumi,112,385,lumi.naturalWidth*scale,lumi.naturalHeight*scale);
@@ -60,7 +66,7 @@ function diploma(course,date){
       ctx.drawImage(medal,928,657,medal.naturalWidth*scale,medal.naturalHeight*scale);
     }
     words(name.value.trim()||'Юному художнику',1007,500,'bold 48px Georgia',650);
-    words('36 уроков · 6 волшебных красок',1007,573,'30px sans-serif',650);
+    words(advanced?'36 уроков · 6 волшебных кистей':'36 уроков · 6 волшебных красок',1007,573,'30px sans-serif',650);
     if(dateText)words(dateText,1007,627,'28px sans-serif',650);
     words('Памятная игровая награда Академии Луми',720,938,'29px sans-serif');
   }
@@ -75,7 +81,7 @@ function diploma(course,date){
       else downloadImage(blob,'lumi-young-artist.png');
     }catch{status.textContent='Грамота не загрузилась. Попробуй открыть страницу заново.';}
   }
-  card.append(el('h2','',reward),label,board,
+  card.append(el('h2','',labelAward),label,board,
     button('Сохранить грамоту в PNG',()=>void exportAward(false),true),
     button('Распечатать грамоту',()=>void exportAward(true)),
     el('p','','Памятная игровая награда Академии Луми'),status);
@@ -118,6 +124,6 @@ export function mountWritingFinale(panel,course,complete,stars,date){
   const gallery=makeGallery({exhibition:true});
   const nav=el('nav','write-controls');
   nav.append(studioLink,courseLink,link('Вернуться в Академию','age-3-4.html'));
-  panel.replaceChildren(hero,el('h1','',title),starsView,collection,gallery.view,diploma(course,date),nav);
+  panel.replaceChildren(hero,el('h1','',title),starsView,collection,gallery.view,writingDiploma(course,date),nav);
   void gallery.show();
 }

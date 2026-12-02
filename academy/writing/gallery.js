@@ -27,12 +27,14 @@ async function access(mode,operation){
     });
   } finally {db.close();}
 }
-export const pictures=async()=>(await access('readonly',store=>store.getAll())).sort((a,b)=>b.updated-a.updated);
+export const pictures=async(course='writing-3-4')=>(await access('readonly',store=>store.getAll()))
+  .filter(item=>(item.course??'writing-3-4')===course).sort((a,b)=>b.updated-a.updated);
 export const readDrawing=id=>access('readonly',store=>store.get(id));
 export async function saveDrawing({png,...drawing}){
   const id=drawing.id??globalThis.crypto.randomUUID();
   // Store the bytes so the database does not depend on Blob file handles.
-  const record={...drawing,id,pngBytes:await png.arrayBuffer(),updated:Date.now()};
+  const updated=Date.now();
+  const record={...drawing,id,created:drawing.created??updated,pngBytes:await png.arrayBuffer(),updated};
   await access('readwrite',store=>store.put(record));
   return record;
 }
@@ -72,13 +74,13 @@ export async function printDrawing(blob){
   try{window.print();}catch(error){cleanup();throw error;}
 }
 
-export function makeGallery({open,exhibition=false}={}){
+export function makeGallery({open,exhibition=false,course='writing-3-4'}={}){
   const view=el('section','write-gallery ym-hide-content');
   const list=el('div','write-gallery-list');
   const status=el('p','write-feedback');
   status.setAttribute('role','status');
-  view.append(el('h2','',exhibition?'Рисунки на выставке':'Мои рисунки'),status,list);
-  if(!exhibition)view.append(el('p','write-gallery-note','Рисунки хранятся в этом браузере. Очистка его данных может удалить галерею.'));
+  view.append(el('h2','',exhibition?'Рисунки на выставке':course==='writing-4-5'?'Мои шедевры':'Мои рисунки'),status,list);
+  if(!exhibition)view.append(el('p','write-gallery-note','Рисунки хранятся в этом браузере. Очистка его данных может удалить галерею. Важные рисунки можно скачать в PNG.'));
   let urls=[],generation=0;
   function disposeUrls(){
     urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
@@ -87,7 +89,7 @@ export function makeGallery({open,exhibition=false}={}){
     const run=++generation;
     status.textContent='';
     try{
-      const data=await pictures();
+      const data=await pictures(course);
       if(run!==generation||!view.isConnected)return;
       disposeUrls();
       list.replaceChildren();
@@ -96,7 +98,7 @@ export function makeGallery({open,exhibition=false}={}){
         const card=el('article','write-gallery-card');
         const photo=el('img');
         const blob=new Blob([item.pngBytes],{type:'image/png'});
-        const url=URL.createObjectURL(blob);
+        const url=URL.createObjectURL(item.thumbnailBytes?new Blob([item.thumbnailBytes],{type:'image/png'}):blob);
         urls.push(url);
         photo.addEventListener('error',()=>{
           void dataUrl(blob).then(source=>{if(photo.isConnected)photo.src=source;}).catch(()=>{});
@@ -106,6 +108,10 @@ export function makeGallery({open,exhibition=false}={}){
         photo.loading='lazy';
         const tools=el('div','write-controls');
         if(open)tools.append(button('Открыть',()=>open(item.id)));
+        if(course==='writing-4-5'&&!exhibition)tools.append(button('Создать копию',async()=>{
+          try{await saveDrawing({...item,id:undefined,created:undefined,png:blob});await show();}
+          catch{status.textContent='Не удалось создать копию. Рисунок можно скачать в PNG.';}
+        }));
         tools.append(button('PNG',()=>downloadImage(blob,'lumi-drawing.png')),
           button('Печать',()=>void printDrawing(blob).catch(()=>{status.textContent='Не удалось открыть рисунок для печати.';})));
         if(!exhibition){
@@ -118,7 +124,12 @@ export function makeGallery({open,exhibition=false}={}){
           });
           tools.append(del);
         }
-        card.append(photo,tools);
+        card.append(photo);
+        if(course==='writing-4-5'){
+          const date=new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium'}).format(item.created??item.updated);
+          card.append(el('h3','',item.title||'Рисунок'),el('p','write-status',date));
+        }
+        card.append(tools);
         list.append(card);
       }
     }catch{if(run===generation)status.textContent='Хранилище рисунков недоступно в этом браузере.';}

@@ -130,6 +130,7 @@ export function objectsBoard(spec,{finish,example=false}={}){
     else itemButtons[spec.pattern[progress]].classList.add('write-hint');
   }
   let soundToggle;
+  const pairPointers=new Map();
   if(isMusic&&!spec.quiet&&spec.appearance){
     const label=el('label','write-status',' Звук цветов');
     soundToggle=el('input');soundToggle.type='checkbox';soundToggle.checked=true;
@@ -142,6 +143,18 @@ export function objectsBoard(spec,{finish,example=false}={}){
     tile.append(piece(spec.object,colorFor(index),shapeFor(index),false,spec.appearance));
     itemButtons.push(tile);
     row.append(tile);
+    if(!example&&spec.optionalPair){
+      tile.addEventListener('pointerdown',event=>{
+        if(event.pointerType!=='touch'||progress>=spec.pattern.length)return;
+        pairPointers.set(event.pointerId,index);
+        if(new Set(pairPointers.values()).size===2){
+          progress=spec.pattern.length;
+          itemButtons.forEach(node=>node.classList.remove('write-hint'));
+          status.textContent='Два огонька загорелись одновременно!';finish?.();
+        }
+      });
+      for(const name of ['pointerup','pointercancel','lostpointercapture'])tile.addEventListener(name,event=>pairPointers.delete(event.pointerId));
+    }
     if(example||isMusic)continue;
     tile.addEventListener('pointerdown',event=>{
       if(drag||event.button!==0||(event.pointerType==='touch'&&!event.isPrimary))return;
@@ -215,6 +228,7 @@ export function objectsBoard(spec,{finish,example=false}={}){
       }
     }));
     if(isMusic)itemButtons[spec.pattern[0]].classList.add('write-hint');
+    if(spec.optionalPair)status.textContent='Можно касаться по очереди или зажечь оба огонька сразу.';
   }
   view.append(row,bins,status,controls);
   return {view,destroy:()=>clearTimeout(timer)};

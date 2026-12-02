@@ -1,6 +1,6 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'writing-45-module-1', title: 'Развиваем ловкость пальцев', location:'Город маленьких мастеров', cover:'writing45/media/world-1.webp', reward:'Медаль ловких пальчиков', writingMedal:'writing45/media/world-1-medal.svg', writingBrush:'Медовая кисть мастерства' },
+  [{ id: 'writing-45-module-1', title: 'Развиваем ловкость пальцев', location:'Город маленьких мастеров', cover:'writing45/media/world-1.webp', reward:'Медаль ловких пальчиков', writingMedal:'writing45/media/world-1-medal.svg', writingBrush:'Медовая кисть мастерства', writingBrushImage:'writing45/media/world-1-brush.svg', writingPaint:'золотистая' },
     ['writing-45-lesson-1-1', 'Пальчиковые игры'],
     ['writing-45-lesson-1-2', 'Повторяем движения пальцев'],
     ['writing-45-lesson-1-3', 'Движения обеими руками'],
@@ -40,7 +40,7 @@ export default [
     ['writing-45-lesson-5-5', 'Размещаем фигуры на листе'],
     ['writing-45-lesson-5-6', 'Повторяем расположение элементов'],
   ],
-  [{ id: 'writing-45-module-6', title: 'Графическая мастерская' },
+  [{ id: 'writing-45-module-6', title: 'Графическая мастерская', location:'Дворец великих художников', cover:'writing45/media/world-6.webp', reward:'Золотая медаль юного художника', writingMedal:'writing45/media/world-6-medal.svg', writingBrush:'Золотая кисть творчества', writingBrushImage:'writing45/media/world-6-brush.svg', writingPaint:'радужная' },
     ['writing-45-lesson-6-1', 'Дорисуй узор'],
     ['writing-45-lesson-6-2', 'Укрась коврик'],
     ['writing-45-lesson-6-3', 'Помоги Луми пройти дорожку'],

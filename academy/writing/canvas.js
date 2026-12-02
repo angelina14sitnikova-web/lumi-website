@@ -48,18 +48,26 @@ export function paintStroke(ctx,stroke) {
   ctx.restore();
 }
 
-export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false}={}) {
+export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false,beforeStroke=()=>false}={}) {
   const ctx=canvas.getContext('2d');
+  const cache=document.createElement('canvas'),cached=cache.getContext('2d');
+  let cacheDirty=true;
   let committed=structuredClone(strokes), undone=[], active=null, pending=0, resizeFrame=0;
   let style={tool:'brush',color:'#4a8dc4',width:13};
   canvas.style.touchAction='none';
   canvas.style.aspectRatio=BOARD.width+' / '+BOARD.height;
   function render(){
     const sx=canvas.width/BOARD.width, sy=canvas.height/BOARD.height;
-    ctx.setTransform(sx,0,0,sy,0,0);
-    ctx.clearRect(0,0,BOARD.width,BOARD.height);
-    committed.forEach(stroke=>paintStroke(ctx,stroke));
-    if(active) paintStroke(ctx,active.stroke);
+    if(cacheDirty){
+      cached.setTransform(sx,0,0,sy,0,0);
+      cached.clearRect(0,0,BOARD.width,BOARD.height);
+      committed.forEach(stroke=>paintStroke(cached,stroke));
+      cacheDirty=false;
+    }
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(cache,0,0);
+    if(active){ctx.setTransform(sx,0,0,sy,0,0);paintStroke(ctx,active.stroke);}
   }
   function invalidate(){
     if(!pending) pending=requestAnimationFrame(()=>{pending=0;render();});
@@ -71,7 +79,7 @@ export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false}
     const width=Math.max(1,Math.round(rect.width*density)), height=Math.max(1,Math.round(rect.height*density));
     if(width!==canvas.width||height!==canvas.height) {
       if(active) finish({pointerId:active.id},false);
-      canvas.width=width;canvas.height=height;
+      canvas.width=cache.width=width;canvas.height=cache.height=height;cacheDirty=true;
       render();
     }
   }
@@ -92,6 +100,7 @@ export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false}
     active=null;
     if(canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
     committed.push(stroke);
+    if(!cacheDirty)paintStroke(cached,stroke);
     undone=[];
     invalidate();
     change(committed);
@@ -101,6 +110,7 @@ export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false}
     const point=position(event);
     if(!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
     event.preventDefault();
+    if(beforeStroke(point))return;
     const pressure=!fixedWidth&&event.pointerType==='pen'&&event.pressure>0?(.82+Math.min(1,event.pressure)*.36):1;
     active={id:event.pointerId,stroke:{...style,width:style.width*pressure,points:[point]}};
     try{ canvas.setPointerCapture(event.pointerId); }catch{}
@@ -124,7 +134,7 @@ export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false}
   observer.observe(canvas);
   window.addEventListener('resize',scheduleResize);
   resize();
-  function updated(){invalidate();change(committed);}
+  function updated(){cacheDirty=true;invalidate();change(committed);}
   function endActive(){if(active) finish({pointerId:active.id},false);}
   function interrupted(){if(document.hidden)endActive();}
   window.addEventListener('blur',endActive);
@@ -138,6 +148,7 @@ export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false}
     read(){return structuredClone(committed);},
     exportInk(){render();return canvas;},
     destroy(){
+      if(active){const id=active.id;active=null;if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}
       if(pending) cancelAnimationFrame(pending);
       if(resizeFrame) cancelAnimationFrame(resizeFrame);
       observer.disconnect();

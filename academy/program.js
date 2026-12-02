@@ -41,6 +41,7 @@ function updateCatalog() {
     cover.loading = 'lazy';
     const name = element('span', 'course-module-name');
     name.append(element('span', 'course-kicker', 'Модуль ' + (moduleIndex + 1)), element('strong', '', module.title));
+    if(module.location)name.append(element('span','',module.location));
     const count = element('span', 'course-module-count', 'Уроков: ' + module.lessons.length);
     summary.append(cover, name, count);
     const colorModule = module.lessons.some(lesson => lesson.format === 'colors');
@@ -88,6 +89,9 @@ function updateCatalog() {
         medal.src = module.writingMedal;
         medal.alt = module.reward;
         medal.width = medal.height = 80;
+        if(module.writingBrushImage){
+          const brush=element('img','course-module-cover');brush.src=module.writingBrushImage;brush.alt=module.writingBrush;details.append(brush);
+        }
         details.append(medal, element('p', '', module.writingBrush || 'Волшебная краска · ' + module.writingPaint));
       }
       if (module.memoryAlbum && stars === module.lessons.length) {
@@ -145,9 +149,14 @@ function updateCatalog() {
     const lab=element('a','academy-button','Лаборатория воспоминаний');
     lab.href='memory-lab.html';catalog.prepend(lab);
   }
-  if (course.id === 'writing-3-4') {
+  if (['writing-3-4','writing-4-5'].includes(course.id)) {
     const studio = element('a', 'academy-button', 'Свободная мастерская');
-    studio.href = 'writing-studio.html';
+    studio.href = 'writing-studio.html'+(course.id==='writing-4-5'?'?course=writing-4-5':'');
+    if(course.id==='writing-4-5'){
+      const guidance=element('p','','Игры дополняют рисование на бумаге и занятия со взрослым. Можно делать паузы и повторять задания в своём темпе.');
+      const story=element('p','','Волшебная кисть потеряла силу. Помоги Луми собрать шесть кистей, вернуть королевству узоры и открыть выставку своих рисунков.');
+      catalog.prepend(story,guidance);
+    }
     catalog.prepend(studio);
   }
   if (['logic-3-4','logic-4-5'].includes(course.id)) {
@@ -166,7 +175,7 @@ function updateCatalog() {
     workshop.href='crystal-workshop.html';catalog.prepend(workshop);
   }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', course.id === 'writing-3-4' ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', ['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }
