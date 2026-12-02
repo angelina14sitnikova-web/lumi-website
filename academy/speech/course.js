@@ -6,7 +6,7 @@ import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
 import {el,button} from '../writing/ui.js';
 import {feedback} from '../speech45/voice-text.js';
 
-export function startSpeech({root,course,module,lesson,voice,courseHero=hero}){
+export function startSpeech({root,course,module,lesson,voice,courseHero=hero,mountSpecial}){
  style();
  const key='lumi.academy.'+lesson.format+'.lesson.'+lesson.id;
  let data;
@@ -68,7 +68,9 @@ export function startSpeech({root,course,module,lesson,voice,courseHero=hero}){
   const area=el('div');
   if(current.rounds.length>1)n.append(el('p','speech-grown','Этап '+(round+1)+' из '+current.rounds.length));
   n.append(area,button('Сделать паузу',()=>pause(practice)));
-  board=mountRound(area,current.rounds[round],response=>{
+  const material=current.rounds[round];
+  const renderer=mountSpecial&&['creative','branch'].includes(material.responseMode)?mountSpecial:mountRound;
+  board=renderer(area,material,response=>{
    history.push(response);
    if(round+1<current.rounds.length){round++;practice();return;}
    answers.push(history);

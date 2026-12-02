@@ -44,3 +44,4 @@ export function sentence(prompt,model,cards,orders,extra={}){
  const slots=Array.from({length},(_,i)=>['arrow',[...new Set(orders.map(order=>order[i]))],`Часть ${i+1}`]);
  return match('sentenceBuilder',prompt,model,cards,slots,{responseMode:'compose',orders,...extra});
 }
+export const group=(id,label,pairs,extra={})=>({id,label,options:pairs.map(([label,art])=>({label,art})),...extra});
