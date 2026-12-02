@@ -793,5 +793,20 @@
     "offset": 2.567542,
     "objectId": null,
     "semanticCategory": null
+  },
+  "instruction:rail-ball": {
+    "id": "instruction:rail-ball",
+    "name": "Открой коробку и положи в неё мяч.",
+    "category": "instruction",
+    "file": "voice-5-1.mp3",
+    "duration": 1.738167,
+    "source": "https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/dmitri/medium/MODEL_CARD",
+    "rights": "Данные голоса CC0",
+    "author": "Академия Луми, Piper Dmitri",
+    "image": null,
+    "gain": 0.68,
+    "offset": 0.0,
+    "objectId": null,
+    "semanticCategory": null
   }
 }

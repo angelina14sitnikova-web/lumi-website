@@ -20,8 +20,33 @@ const labels={'choice-one':'Первый вариант','choice-two':'Втор�
 const arms={up:'M68 83 47 44m65 39 21-39',down:'M68 83 62 130m50-47 6 47',clap:'M68 83 83 72m29 11-15-11',side:'M68 83H35m77 0h33',shoulders:'M68 83 54 101l17-23m41 5 14 18-17-23'};
 const ownCards=new Set(['circle','square','triangle','rectangle','house','pear','plum','spoon','shirt','scarf','carrot','beet','lamp','plant','box','pot','watering','key','gear','gem','paintbrush','paint','platform','train','umbrella','switch','door','chest']);
 const environmental=new Set(['bell','drum','bird','cat','dog','duck','rain','stream','paper','rattle','leaves','cow']);
-export function title(id){return labels[id]??(ownCards.has(id)?object(id)?.label:artTitle(id));}
+const events={
+ 'event-train-lake':['Остановка у ручья','stream','train'],
+ 'event-train-bell':['Остановка у колокольчика','bell','train'],
+ 'event-train-flower':['Остановка у цветов','flower','train'],
+ 'event-bear-desk':['Мишка у столика','desk','bear'],
+ 'event-bear-shelf':['Мишка на полке','shelf','bear'],
+ 'event-bear-basket':['Мишка у корзинки','basket','bear'],
+ 'event-bear-window':['Мишка у окна','window','bear'],
+ 'train-started':['Паровоз отправился','leaf','train'],
+};
+export function title(id){return events[id]?.[0]??labels[id]??(ownCards.has(id)?object(id)?.label:artTitle(id));}
 export function draw(id){
+ if(events[id]){
+  const [,place,actor]=events[id];
+  const view=image('<rect x="4" y="4" width="172" height="172" rx="18" fill="#e1edf2"/><path d="M4 112q88-14 172 0v56H4z" fill="#cbdfc0"/>');
+  const placeArt=draw(place);
+  const scenery=placeArt.tagName==='IMG'?(() => {
+   const embedded=document.createElementNS('http://www.w3.org/2000/svg','image');
+   embedded.setAttribute('href',placeArt.src);
+   return embedded;
+  })():placeArt;
+  const figure=draw(actor);
+  for(const [node,x,y,w] of [[scenery,14,19,109],[figure,72,69,100]]){
+   node.setAttribute('x',x);node.setAttribute('y',y);node.setAttribute('width',w);node.setAttribute('height',w);view.append(node);
+  }
+  return view;
+ }
  if(arms[id])return image('<circle cx="90" cy="48" r="18" fill="#dbab83"/><path d="M68 83h44v43H68z" fill="#8ab8a7"/><path d="'+arms[id]+'M80 124l-8 37m28-37 8 37" stroke="#526a77" stroke-width="8" fill="none" stroke-linecap="round"/>');
  if(drawings[id])return image(drawings[id]);
  if(id.startsWith('petals-')){

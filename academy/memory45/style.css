@@ -24,3 +24,5 @@
 .memory45-audio label{display:flex;align-items:center;gap:.3rem}
 @keyframes memory45-enter{from{transform:translateX(12%);opacity:.3}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.memory45-traveler{transition:none}.memory45-enter{animation:none}}
+.memory45-motion-practice{width:min(100%,275px);display:flex;align-items:center;justify-content:center;background:#e9f4ee;border-radius:1rem;padding:.35rem}
+.memory45-motion-practice>*{width:46%;height:94px;object-fit:contain}

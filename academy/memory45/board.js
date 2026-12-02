@@ -23,15 +23,16 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  const pool=demo?[...round.options]:shuffleOptions(round.options);
  const want=expected(round);
  let phase='study',done=false,steps=[],pulse=0,selected=null,failed=0,run=0,accent=null,activeTrack=0,trackShown=false,observed=false;
- const timers=new Set();
+ const timers=new Map();
  
- const wait=ms=>new Promise(resolve=>{
-  const timer=setTimeout(()=>{timers.delete(timer);resolve();},reduced()?Math.min(125,ms):ms);
-  timers.add(timer);
+ const wait=(ms,full=false)=>new Promise(resolve=>{
+  const timer=setTimeout(()=>{timers.delete(timer);resolve();},reduced()&&!full?Math.min(125,ms):ms);
+  timers.set(timer,resolve);
  });
  const cancel=()=>{
   run++;audio?.stop();
-
+  for(const [timer,resolve] of timers){clearTimeout(timer);resolve();}
+  timers.clear();
  };
  const answerList=Array.isArray(round.answer)?round.answer:[round.answer];
  const instruction=()=>round.kind==='actionSequence'&&round.clips?'Прослушай поручение. Выполни его после записи.':round.prompt;
@@ -144,7 +145,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   const token=++run;
   phase='moving';activeTrack=0;trackShown=true;render();
   for(let i=1;i<round.paths[0].length;i++){
-   await wait(700);
+   await wait(700,true);
    if(token!==run||!frame.isConnected)return;
    activeTrack=i;
    for(const [index,path] of round.paths.entries()){
@@ -152,7 +153,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
     if(item){item.classList.remove('is-target');item.style.left=position(path[i]);}
    }
   }
-  await wait(720);if(token!==run||!frame.isConnected)return;
+  await wait(720,true);if(token!==run||!frame.isConnected)return;
   phase='answer';render();
  }
  const position=index=>(index+.5)*100/round.options.length+'%';
@@ -211,10 +212,11 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   if(token!==run||!frame.isConnected)return;
   phase=completed?'answer':'study';
   if(completed){observed=true;status.textContent='Теперь можно ответить.';}
+  else if(status.textContent==='Слушаем…')status.textContent=audio?.getVolume()?'Запись остановлена. Её можно повторить.':'Звук выключен. Слуховой образец пока недоступен.';
   render();
  }
  function soundBoard(){
-  if(round.reference&&!observed){
+  if(round.reference&&!observed&&phase!=='listening'){
    const collection=row();
    for(const id of round.reference)collection.append(choices(id,()=>play([id]),draw(id),false,title(id)));
    stage.append(collection);
@@ -245,7 +247,7 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
   for(const id of round.sample){
    if(token!==run||!area.isConnected)return;
    area.replaceChildren(draw(id));area.classList.remove('memory45-enter');void area.offsetWidth;area.classList.add('memory45-enter');
-   await wait(680);
+   await wait(680,true);
   }
   if(token!==run||!area.isConnected)return;
   phase='ready';render();
@@ -253,8 +255,16 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
  function story(){
   if(phase==='answer'){
    if(round.physical){stage.append(button('Повторили',()=>finish('together'),true));return;}
+   if(round.after)stage.append(showCards(round.after));
    options();
-   if(round.kind==='movementImitation'&&steps.length)stage.append(showCards([steps.at(-1)]));
+   if(round.kind==='movementImitation'&&steps.length){
+    const avatar=div('memory45-motion-practice memory45-enter');
+    const lumi=el('img');
+    const pose={up:'reach',down:'point',clap:'clap',side:'wave',shoulders:'point'}[steps.at(-1)];
+    lumi.src=new URL('../memory/media/lumi-'+pose+'.webp',import.meta.url);
+    lumi.alt='Луми повторяет движение лапками';
+    avatar.append(lumi,draw(steps.at(-1)));stage.append(avatar);
+   }
    return;
   }
   const area=div('memory45-frame');
@@ -316,8 +326,8 @@ export function mountBoard(host,round,{audio,next=()=>{},demo=false}={}){
    const serial=run;
    if(!await play(round.clips,options)||serial!==run)return;
    phase='answer';render();
-  }else if(round.kind==='track'){await travel();}
-  else if(['storyMemory','movementImitation'].includes(round.kind)){await frames();phase='answer';render();}
+  }else if(round.kind==='track'){await travel();if(phase!=='answer')return;}
+  else if(['storyMemory','movementImitation'].includes(round.kind)){await frames();if(phase!=='ready')return;phase='answer';render();}
   else if(['visualMemory','spatialMemory'].includes(round.kind)||round.hide){await wait(720);phase='answer';render();}
   const token=run;
   if(!frame.isConnected)return;
