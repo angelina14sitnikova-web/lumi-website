@@ -84,6 +84,6 @@ export function moduleContent(world, rows){
       hint:'Послушай ещё раз. Можно попросить взрослого помочь.',
       difficulty:{step:index+1,rounds:task.rounds.length,maxOptions:Math.max(...task.rounds.map(round=>round.options.length))},
     }));
-    return [id,{format:'literacy56',world,goal,scenes,practice,reviewPending:true}];
+    return [id,{format:'literacy56',world,goal,scenes,practice}];
   }));
 }
