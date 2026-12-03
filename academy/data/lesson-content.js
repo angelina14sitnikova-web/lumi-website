@@ -1,3 +1,4 @@
+import {lab as logic56Lab} from './logic56/lab.js';
 import {castle as logic56Castle} from './logic56/castle.js';
 import {city as logic56City} from './logic56/city.js';
 import {patterns as logic56Patterns} from './logic56/patterns.js';
