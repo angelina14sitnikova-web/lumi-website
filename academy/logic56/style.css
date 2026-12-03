@@ -1,0 +1,26 @@
+.l56-course,.l56-lab{color:#24394d;text-align:center}
+.l56-course button,.l56-lab button,.l56-lab select{min-height:44px;touch-action:manipulation}
+.l56-hero{min-height:170px;height:clamp(170px,29vw,320px);background-size:cover;background-position:center;border-radius:20px;display:flex;align-items:end;padding:14px}
+.l56-hero img{width:clamp(85px,21vw,155px);height:auto;max-height:88%;object-fit:contain;filter:drop-shadow(0 5px 10px #25354f58)}
+.l56-row,.l56-conditions,.l56-samples,.l56-bins,.l56-prizes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem;margin-block:.6rem}
+.l56-card,.l56-bin{display:grid;place-items:center;gap:.18rem;border:1px solid #aeb8bf;border-radius:.75rem;background:#fff9eb;color:#24394d;padding:.42rem;min-width:3rem;cursor:pointer}
+.l56-card[aria-pressed="true"],.l56-card:focus-visible{outline:3px solid #396785;background:#e5f1ee}
+.l56-card svg,.l56-sample svg,.l56-result svg,.l56-reference svg,.l56-track>svg{width:clamp(42px,8vw,88px);height:auto;display:block}
+.l56-reference,.l56-sample{display:grid;place-items:center;background:#faf0dc;padding:.45rem;border-radius:.65rem}
+.l56-result svg{width:112px;margin:auto}
+.l56-conditions button{background:#e8eff2;color:#253a50}
+.l56-bin svg{width:36px;height:auto}
+.l56-table,.l56-grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:.3rem;max-width:620px;margin-inline:auto}
+.l56-grid .l56-card{min-width:0;padding:2px;min-height:clamp(44px,11vw,75px);font-size:0}
+.l56-grid svg{width:min(100%,52px)}
+.l56-grid .l56-glyph{font-size:1.04rem}
+.l56-grid .l56-wall{background:#b4bec0}
+.l56-grid .l56-target{outline:2px solid #b48827}
+.l56-prizes img{width:min(130px,32vw);height:auto}
+.l56-hint .l56-conditions{box-shadow:0 0 0 3px #d6bd78;border-radius:.7rem}
+.l56-status{min-height:1.4em}
+.l56-glyph,.l56-hole{font-size:1.45rem;font-weight:bold}
+.l56-track{background:#eaf1f2;border-radius:.8rem;padding:.38rem}
+.l56-hole{display:grid;place-items:center;border:2px dashed #8294a0;border-radius:.45rem;min-width:40px;height:47px}
+.l56-tree-root{border-bottom:2px solid #8e9ba8;padding-bottom:.5rem}
+@media (prefers-reduced-motion:reduce){.l56-course *,.l56-lab *{animation:none!important;transition:none!important}}

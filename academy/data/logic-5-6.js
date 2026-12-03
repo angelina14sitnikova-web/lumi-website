@@ -1,4 +1,6 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
+import {worlds} from '../logic56/worlds.js';
+
 export default [
   [{ id: 'logic-56-module-1', title: 'Сравнение и признаки' },
     ['logic-56-lesson-1-1', 'Сравниваем по трём признакам'],
@@ -56,4 +58,8 @@ export default [
     ['logic-56-lesson-7-5', 'Планируем путь героя'],
     ['logic-56-lesson-7-6', 'Итоговое логическое испытание'],
   ],
-];
+].map(([module,...lessons],i)=>{
+ const [location,reward,logicKey]=worlds[i],root='logic56/media/';
+ return [{...module,location,reward,logicKey,cover:root+'world-'+(i+1)+'.webp',
+  logicMedal:root+'medal-'+(i+1)+'.webp',logicKeyArt:root+'gear-'+(i+1)+'.webp'},...lessons];
+});

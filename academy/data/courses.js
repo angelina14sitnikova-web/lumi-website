@@ -71,6 +71,7 @@ const ageGroups = [
       {
         ...logic,
         modules: logic56,
+        nameForCourse:'Луми и тайна Королевства загадок',
         room: { image: 'assets/logic-classroom-5-6.webp', alt: 'Мастерская с головоломками, узорами и деревянными фигурами', width: 600, height: 600 },
       },
       {

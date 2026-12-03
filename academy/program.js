@@ -137,7 +137,7 @@ function updateCatalog() {
         const status = complete ? 'Пройден'
           : !canOpen(lesson) ? 'Скоро'
             : ready && lesson.reviewPending ? 'Пробный урок'
-            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'writing34', 'writing45', 'literacy34', 'literacy45', 'literacy56', 'logic34', 'logic45', 'speech34', 'speech45', 'speech56'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
+            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'writing34', 'writing45', 'literacy34', 'literacy45', 'literacy56', 'logic34', 'logic45', 'logic56', 'speech34', 'speech45', 'speech56'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
         row.append(element('span', 'course-status', status));
         const arrow = element('span', 'course-open-arrow', '→');
         arrow.setAttribute('aria-hidden', 'true');
@@ -205,7 +205,7 @@ function openModuleFromHash() {
 }
 
 if (course) {
-  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'writing-3-4', 'writing-4-5', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'logic-3-4', 'logic-4-5', 'speech-3-4', 'speech-4-5', 'speech-5-6'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
+  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'writing-3-4', 'writing-4-5', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'logic-3-4', 'logic-4-5', 'logic-5-6', 'speech-3-4', 'speech-4-5', 'speech-5-6'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
     element('span', 'course-age-label', '· ' + course.age));
   const counts = courseCounts(course);
   const count = document.querySelector('#course-count');
