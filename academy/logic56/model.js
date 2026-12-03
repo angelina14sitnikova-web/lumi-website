@@ -1,3 +1,5 @@
+import {result,machineCheck} from './experiments.js';
+import {fitsComposition,rotationMatches} from './geometry.js';
 import {fitGroups,matchingFields,sameOrder,sameSet,vocabulary} from './attributes.js';
 import {execute,solve} from './grid.js';
 import {experimentAnswer,experimentExample,validExperiment} from '../logic45/experiment-model.js';
@@ -20,6 +22,10 @@ export function answer(round,value){
     value.every((part,i)=>round.options.some(option=>option.id===part)&&part===value[i%round.structure.length])&&
     round.structure.every((type,i)=>round.structure.every((other,j)=>(type===other)===(value[i]===value[j])));
   case 'experiment': return experimentAnswer(round,value);
+  case 'machine':return machineCheck(round,value);
+  case 'puzzle':return sameOrder(value,accepts);
+  case 'composition':return fitsComposition(round,value);
+  case 'rotation':return Boolean(value&&rotationMatches(round.figure,value,(round.initialAngle+round.quarters)%4));
   case 'confirm': return value===true;
   default:return false;
  }
@@ -39,6 +45,13 @@ export function example(round){
   case 'program':return round.solution??solve(round.map).program;
   case 'pattern-build':return (round.structure+round.structure).split('').map(code=>round.options[code.charCodeAt(0)-65].id);
   case 'experiment':return validExperiment(round)?experimentExample(round):undefined;
+  case 'machine':{
+   const inputs={...round.initial,...round.exampleInputs};
+   return {inputs,guess:round.outcomes[0],observed:result(round.world,inputs,round.figure)};
+  }
+  case 'puzzle':return accepts;
+  case 'composition':return round.exampleParts??round.target;
+  case 'rotation':return round.variants.find(part=>answer(round,part));
   case 'confirm':return true;
   default:return undefined;
  }

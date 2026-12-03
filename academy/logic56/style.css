@@ -24,3 +24,11 @@
 .l56-hole{display:grid;place-items:center;border:2px dashed #8294a0;border-radius:.45rem;min-width:40px;height:47px}
 .l56-tree-root{border-bottom:2px solid #8e9ba8;padding-bottom:.5rem}
 @media (prefers-reduced-motion:reduce){.l56-course *,.l56-lab *{animation:none!important;transition:none!important}}
+.l56-puzzle-sample{display:block;width:min(210px,60vw);margin:.5rem auto;border-radius:.5rem}
+.l56-puzzle button{overflow:hidden;padding:0;min-height:60px;background:#fff2dc}
+.l56-puzzle button svg{width:100%;height:auto;max-height:105px;display:block}
+.l56-puzzle-hint{background:var(--puzzle-image) center / 100% 100%}
+.l56-puzzle-hint .l56-hole{background:#ffefd994}
+.l56-compose-field{width:min(350px,92%);height:auto;display:block;margin:auto;background:#faf0db;border:1px solid #bcad99;border-radius:.75rem}
+.l56-machine svg{display:block;width:min(100%,520px);margin:.7rem auto}
+.l56-row button[aria-pressed="true"]{outline:2px solid #477785}

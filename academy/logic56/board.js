@@ -1,9 +1,11 @@
+import {mountMachine} from './machine-board.js';
 import {el,button} from '../writing/ui.js';
 import {mountExperiment} from '../logic45/experiment.js';
 import {features,labels,vocabulary} from './attributes.js';
 import {description,artwork} from './art.js';
 import {answer,example} from './model.js';
 import {commands,marks,coords,point,initial,transition,reached,execute} from './grid.js';
+import {mountMosaic} from './mosaic-board.js';
 import {propertyText} from '../data/logic56/builders.js';
 
 export function card(o,action){
@@ -36,6 +38,7 @@ export function gridView(host,map,state,click=()=>{}){
  host.replaceChildren(...children);
 }
 export function mountBoard(host,r,{onNext=()=>{},demo=false,speak=()=>{},onSave}={}){
+ if(r.validationRule==='machine')return mountMachine(host,r,{demo,next:onNext,speak});
  if(r.validationRule==='experiment'){
   const board=mountExperiment(host,r,{demo,next:onNext});
   return {dispose:()=>board.dispose(),play:()=>board.play()};
@@ -56,6 +59,7 @@ export function mountBoard(host,r,{onNext=()=>{},demo=false,speak=()=>{},onSave}
   const n=el('div','l56-reference');n.append(el('span','','Образец'),artwork(r.reference));condition.prepend(n);
  }
  host.replaceChildren(condition,body,status,controls);
+ const mosaic=['puzzle','composition','rotation'].includes(r.validationRule)?mountMosaic(body,r,onSave):null;
  let selected=[],sequence=r.row?.slice()??[],placement=[],item=r.initial?{...r.initial}:null,rule=0,highlight=-1;
  let program=r.initialProgram?.slice()??[],state=r.map?initial(r.map):null,step=0,running=null,terminal=false,lastError=null;
  const restart=()=>{clearInterval(running);running=null;state=initial(r.map);step=0;lastError=null;};
@@ -69,6 +73,7 @@ export function mountBoard(host,r,{onNext=()=>{},demo=false,speak=()=>{},onSave}
   draw();
  };
  function value(){
+  if(mosaic)return mosaic.value();
   switch(r.validationRule){
    case 'program':return program.slice();
    case 'object':return {...item};
@@ -187,6 +192,7 @@ export function mountBoard(host,r,{onNext=()=>{},demo=false,speak=()=>{},onSave}
   }
  }
  function draw(){
+  if(mosaic)return;
   body.replaceChildren();
   if(r.validationRule==='program'){drawProgram();return;}
   if(r.validationRule==='sort'){drawSort();return;}
@@ -243,6 +249,7 @@ export function mountBoard(host,r,{onNext=()=>{},demo=false,speak=()=>{},onSave}
  }
  function play(){
   const v=example(r);
+  if(mosaic){mosaic.demonstrate(v);return;}
   if(r.validationRule==='program'){
    program=v?.slice()??[];restart();draw();
    if(program.length)running=setInterval(()=>{

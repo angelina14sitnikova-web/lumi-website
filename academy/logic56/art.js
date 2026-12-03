@@ -22,6 +22,11 @@ export function crystalArt(o){
  if(o.pattern==='stripes')for(let x=-45;x<102;x+=15)texture.append(svg('path',{d:'M'+x+' 93l58 -86',stroke:'#fff8e4','stroke-width':5}));
  if(o.pattern==='dots')for(let y=23;y<87;y+=13)for(let x=23;x<87;x+=13)texture.append(svg('circle',{cx:x,cy:y,r:2.4,fill:'#fff8e4'}));
  group.append(texture);
+ if(o.offset!=null){
+  const pos=20+60*o.offset;
+  const cut=o.quarter?'M50 12V88M12 50H88':o.symbol==='│'?'M'+pos+' 10V90':'M10 '+pos+'H90';
+  group.append(svg('path',{d:cut,stroke:'#213a50','stroke-width':4,'clip-path':'url(#'+clip.id+')'}));
+ }
  for(let i=0;i<Number(o.ornaments);i++){
   const x=50+(i-(o.ornaments-1)/2)*15;
   group.append(svg('path',{d:'M'+x+' 63l5 6-5 6-5-6Z',fill:'#fff1ae',stroke:'#453a32'}));
