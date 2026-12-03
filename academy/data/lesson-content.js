@@ -1,3 +1,4 @@
+import {city as logic56City} from './logic56/city.js';
 import {patterns as logic56Patterns} from './logic56/patterns.js';
 import {archive as logic56Archive} from './logic56/archive.js';
 import {academy as logic56Academy} from './logic56/academy.js';
