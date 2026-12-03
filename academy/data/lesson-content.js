@@ -1,3 +1,4 @@
+import {patterns as logic56Patterns} from './logic56/patterns.js';
 import {archive as logic56Archive} from './logic56/archive.js';
 import {academy as logic56Academy} from './logic56/academy.js';
 import { valley as literacy56Valley } from './literacy56/valley.js';
