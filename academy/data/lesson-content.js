@@ -159,10 +159,12 @@ import { palace56 } from './speech56/palace.js';
 
 import { research } from './logic56/research.js';
 import { archive } from './logic56/archive.js';
+import { valley as logic56Valley } from './logic56/valley.js';
 
 export const lessonContent = {
   ...research,
   ...archive,
+  ...logic56Valley,
   ...palace56,
   ...island56,
   ...gallery56,

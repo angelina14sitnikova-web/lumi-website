@@ -69,8 +69,11 @@ export function stageAnswer(stage,value) {
         stage.objects.every((item,index)=>keys[value.groups[index]]===item[value.key]);
     }
     case 'patternBuild': return patternBuildAnswer(stage,value);
-    case 'patternBlock':
-    case 'pattern': return Array.isArray(value) && expected.length===value.length &&
+    case 'pattern': if(stage.correction)return Array.isArray(value)&&value.length===stage.visible.length&&
+      stage.visible.every((id,index)=>value[index]===(stage.positions.includes(index)?stage.block[index%stage.block.length]:id));
+      // Continuation and completion return only the filled positions.
+      return Array.isArray(value)&&value.length===expected.length&&expected.every((part,index)=>part===value[index]);
+    case 'patternBlock': return Array.isArray(value) && expected.length===value.length &&
       expected.every((part,index)=>part===value[index]);
     case 'slots': return Array.isArray(value) && value.length===expected.length &&
       new Set(value).size===value.length && expected.every((entry,index)=>entry.includes(value[index]));

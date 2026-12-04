@@ -62,3 +62,19 @@
 html:has(.relic-lesson){scroll-behavior:auto}
 .relic-lesson .lesson-actions{display:flex;justify-content:center;align-items:center;gap:.45rem;flex-wrap:wrap}
 .relic-cover{width:100%;min-width:0}
+.relic-sequence,.relic-pattern-palette{display:flex;flex-wrap:wrap;justify-content:center;gap:.32rem}
+.relic-sequence .relic-pattern-tile,.relic-pattern-palette .relic-pattern-tile{width:clamp(44px,11vw,70px);min-height:44px}
+.relic-repeat{border:3px solid #d5ab59;background:#ffedc7;padding:.25rem;border-radius:13px}
+.relic-empty{color:#5d5c74;font-size:1.6rem;line-height:1;font-weight:650}
+.relic-pattern-option{display:flex;gap:.25rem;justify-content:center;min-height:48px;border:2px solid #babcad;background:#fdf9ea;border-radius:12px;padding:.18rem}
+.relic-pattern-option svg{height:44px;width:44px}
+.relic-pattern-option[aria-pressed=true]{border-color:#326f60;box-shadow:0 0 0 2px #326f6044}
+.relic-pattern h3{margin:0;font-size:1rem}
+.relic-project-label{display:grid;gap:.3rem;justify-items:center}
+.relic-project-label input{min-height:44px;border:1px solid #829e91;border-radius:8px;font:inherit;width:min(100%,18rem);padding:.35rem}
+.relic-print{display:none}
+@media print{
+ body:has(.relic-print)>:not(.relic-print){display:none!important}
+ .relic-print{display:block}
+ .relic-print img{display:block;width:100%;height:auto}
+}

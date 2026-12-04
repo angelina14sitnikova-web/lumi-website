@@ -12,7 +12,13 @@ function solve(r,previous){
   const valid=solutions(r);
   switch(r.mode){
     case 'choose':case 'compare':return r.all?valid:valid[0];
-    case 'features':case 'group':case 'pattern':return valid;
+    case 'features':case 'group':case 'patternBlock':return valid;
+    case 'pattern':return r.correction?r.visible.map((id,i)=>r.positions.includes(i)?r.block[i%r.block.length]:id):valid;
+    case 'patternBuild': {
+      const available=r.twoTraits?[0,3,4,5]:[0,1,2,3];
+      const block=[...r.signatures[0]].map(digit=>available[Number(digit)]);
+      return {block,row:[...block,...block],saved:true};
+    }
     case 'rule':return valid[0];
     case 'pairs':case 'order':return valid[0];
     case 'slots': {
@@ -74,5 +80,5 @@ for(const module of course.modules){
     assert.equal(moduleStars(course,module),stars+1);
   }
 }
-assert(lessons>=6);
+assert(lessons>=18);
 console.log({lessons,scenes,tasks,rounds});

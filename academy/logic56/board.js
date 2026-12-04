@@ -5,11 +5,15 @@ import {effectArt,gem,illustration,itemLabel,labeled,mark} from './art.js';
 import {base,properties,solutions,stageAnswer,textFor} from './model.js';
 
 const toggle=(array,value)=>array.includes(value)?array.filter(id=>id!==value):[...array,value];
+import {mountPattern} from './pattern-view.js';
 import {conditionText,flagsFor,propertyName as prompt,CORRECT,RETRY} from './audio-text.js';
 const categoryArt={'Одежда':'summer-shirt','Посуда':'cup','Транспорт':'bus','Фрукты':'apple','Мебель':'chair','Животные':'cat'};
 const marker=(key,value)=>categoryArt[key]?illustration({art:categoryArt[key]}):mark(key,value);
 
 export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule=null}={}) {
+  if(['pattern','patternBlock','patternBuild'].includes(r.mode))return mountPattern(host,r,{demo,narrator,next:{
+    check:result=>stageAnswer(r,result),advance:next,
+  }});
   const stage=el('section','relic-board'),board=el('div','relic-play');
   const feedback=el('p','relic-feedback');
   feedback.setAttribute('role','status');
