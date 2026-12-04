@@ -165,7 +165,10 @@ import { mosaics as logic56Mosaics } from './logic56/mosaics.js';
 import { inventions as logic56Inventions } from './logic56/inventions.js';
 import { palace as logic56Palace } from './logic56/palace.js';
 
+import {island as memory56Island} from './memory56/island.js';
+
 export const lessonContent = {
+  ...memory56Island,
   ...research,
   ...archive,
   ...logic56Valley,

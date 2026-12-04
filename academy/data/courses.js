@@ -77,6 +77,7 @@ const ageGroups = [
       {
         ...memory,
         modules: memory56,
+        nameForCourse:'Луми и тайна Хранителей памяти',
         room: { image: 'assets/memory-classroom-5-6.webp', alt: 'Кабинет наблюдений с телескопом, карточками и лупой', width: 600, height: 600 },
       },
       {

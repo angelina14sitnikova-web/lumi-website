@@ -1,6 +1,9 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'memory-56-module-1', title: 'Избирательное внимание' },
+  [{ id: 'memory-56-module-1', title: 'Избирательное внимание',
+    location:'Остров тысячи деталей', guide:'Совёнок Ори', cover:'memory56/media/island-1.webp',
+    guideArt:'memory56/media/keeper-1.webp', reward:'Внимательный исследователь', memoryMedal:'memory56/media/medal-1.png',
+    crystal:'Кристалл наблюдательности', crystalArt:'memory56/media/crystal-1.png' },
     ['memory-56-lesson-1-1', 'Находим нужный объект среди похожих'],
     ['memory-56-lesson-1-2', 'Ищем по двум признакам'],
     ['memory-56-lesson-1-3', 'Ищем по трём признакам'],
