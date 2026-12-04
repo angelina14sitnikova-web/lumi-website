@@ -5,6 +5,7 @@ import {effectArt,gem,illustration,itemLabel,labeled,mark} from './art.js';
 import {base,properties,solutions,stageAnswer,textFor} from './model.js';
 
 const toggle=(array,value)=>array.includes(value)?array.filter(id=>id!==value):[...array,value];
+import {experimentView,solutionView} from './experiment-view.js';
 import {mountGeometry,mountJigsaw,mountVisualChoice} from './geometry-view.js';
 import {mountCommandMatch,mountRobot,mountSequence} from './robot-view.js';
 import {mountPattern} from './pattern-view.js';
@@ -13,6 +14,8 @@ const categoryArt={'Одежда':'summer-shirt','Посуда':'cup','Тран�
 const marker=(key,value)=>categoryArt[key]?illustration({art:categoryArt[key]}):mark(key,value);
 
 export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule=null}={}) {
+  if(r.mode==='solution')return solutionView(host,r,{demo,narrator,next});
+  if(['investigate','cause'].includes(r.mode))return experimentView(host,r,{demo,narrator,next});
   if(r.mode==='geometry')return mountGeometry(host,r,{demo,narrator,next});
   if(r.mode==='jigsaw')return mountJigsaw(host,r,{demo,narrator,next});
   if(['split','rotation'].includes(r.mode))return mountVisualChoice(host,r,{demo,narrator,next});

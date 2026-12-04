@@ -114,3 +114,9 @@ html:has(.relic-lesson){scroll-behavior:auto}
 @keyframes relic-split-left{30%,100%{transform:translateX(-5px)}70%{transform:translateX(12px)}}
 @keyframes relic-split-right{30%,100%{transform:translateX(5px)}70%{transform:translateX(-12px)}}
 @media(prefers-reduced-motion:reduce){.relic-halves-left,.relic-halves-right{animation:none}}
+.relic-experiment-art{margin:0;width:min(100%,372px);border:1px solid #acbaa8;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#f6f7e9,#e7efe4)}
+.relic-experiment-art svg{display:block;width:100%;height:auto}
+.relic-play [aria-pressed=true]:is(.lesson-secondary,.relic-solution){outline:2px solid #568c75;background:#e4eedf}
+.relic-solution{display:grid;align-content:center;justify-items:center;min-height:64px;width:clamp(98px,27vw,170px);gap:.25rem;padding:.4rem;border:1px solid #9fae99;background:#fffcf2;border-radius:11px;color:var(--relic-ink);font:inherit}
+.relic-solution svg{width:100%;height:50px}
+.relic-results{margin:0;text-align:left;padding-left:1.75rem}

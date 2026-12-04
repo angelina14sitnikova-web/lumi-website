@@ -1,3 +1,4 @@
+import {investigationAnswer,solutionAnswers,outcome} from './experiment-model.js';
 import {geometryAnswer,jigsawAnswer,rotationAnswers,splitAnswers} from './geometry-model.js';
 import {robotAnswer,runProgram,sequenceAnswers} from './robot-model.js';
 import {patternAnswers,patternReady,patternBuildAnswer} from './pattern-model.js';
@@ -48,6 +49,11 @@ export function solutions(stage) {
     case 'order': return stage.orders;
     case 'pattern': return patternAnswers(stage)[0]??[];
     case 'patternBlock': return stage.block;
+    case 'solution': return solutionAnswers(stage);
+    case 'cause': return [stage.setting];
+    case 'investigate': return [(stage.change?[0,1]:[stage.goal??stage.setting]).map(setting=>{
+      const observed=outcome(stage.apparatus,setting);return {setting,observed,guess:1-observed,same:false};
+    })];
     case 'jigsaw': return [stage.positions];
     case 'geometry': return [stage.answer];
     case 'split': return splitAnswers(stage);
@@ -66,6 +72,9 @@ export function stageAnswer(stage,value) {
     case 'choose':
     case 'compare': return stage.all ? sameSet(value,expected) : expected.includes(value);
     case 'features': return sameSet(value,expected);
+    case 'solution':
+    case 'cause':return expected.includes(value);
+    case 'investigate':return investigationAnswer(stage,value);
     case 'jigsaw':return jigsawAnswer(stage,value);
     case 'geometry':return stage.free?value?.saved===true&&geometryAnswer(stage,value.layout):geometryAnswer(stage,value);
     case 'split':

@@ -1,3 +1,4 @@
+import {apparatus} from './experiment-model.js';
 import {commands} from './robot-model.js';
 import {properties,clues,textFor} from './model.js';
 export const propertyName=key=>properties[key]?.[0]??key;
@@ -16,6 +17,8 @@ export function flagsFor(r){
 export function spokenLines(lesson){
   const roundLines=r=>[
     ...(['robot','robotPrediction','commandMatch','mapRoute'].includes(r.mode)?Object.values(commands):[]),
+    ...(r.apparatus?[...apparatus[r.apparatus].results,...apparatus[r.apparatus].setting,'Опыт записан.']:[]),
+    ...(r.mode==='solution'?r.objects.map(object=>object.label):[]),
     ...(r.mode==='sequence'?r.objects.map(object=>object.label):[]),
     ...flagsFor(r).map(conditionText),
     ...(r.slots??[]).flatMap(slot=>slot.map(conditionText)),
