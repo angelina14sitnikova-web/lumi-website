@@ -149,3 +149,7 @@ html:has(.relic-lesson){scroll-behavior:auto}
 @keyframes relic-spin{from{transform:rotate(-180deg) scale(.7)}to{transform:rotate(0) scale(1)}}
 @keyframes relic-finale-fade{from{opacity:.55;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.relic-wheel-new,.relic-festive{animation:none}}
+.relic-cover img:nth-child(3){position:absolute;bottom:15px;right:9%;height:72%;width:auto;object-fit:contain;filter:drop-shadow(0 5px 12px #24362a88);z-index:-1}
+.relic-world-spark{object-fit:cover;border-radius:8px;animation:relic-finale-fade .7s ease both}
+@media (max-width:400px){.relic-cover img:nth-child(2){left:5%;height:71%}.relic-cover img:nth-child(3){right:5%;height:65%}}
+@media(prefers-reduced-motion:reduce){.relic-world-spark{animation:none}}

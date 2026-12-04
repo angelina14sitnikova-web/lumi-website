@@ -5,7 +5,7 @@ import {saveProject} from './projects.js';
 import {exportArtwork,printArtwork} from './project-export.js';
 
 const paints=['#65a48d','#bf8ab2','#e1b46c','#6a9bc3','#d8897d'];
-const figures={square:'Квадрат',rectangle:'Прямоугольник',triangle:'Треугольник',roof:'Треугольная крыша'};
+const figures={square:'Квадрат',rectangle:'Прямоугольник',triangle:'Треугольник',roof:'Треугольная крыша',wideRoof:'Широкая треугольная крыша'};
 let unique=0;
 function svgNode(viewBox,html){
   const n=svg('svg',{viewBox,'aria-hidden':'true'});n.innerHTML=html;return n;
@@ -176,7 +176,7 @@ export function mountGeometry(host,r,{demo=false,narrator,next=()=>{},free=false
         const extras=el('div','lesson-actions');
         extras.append(button('Сохранить композицию',async()=>{
           if(!geometryAnswer(r,placed)){f.feedback.textContent='Размести детали внутри поля.';return;}
-          const entry={id:projectId??crypto.randomUUID(),type:'geometry',title:'Геометрическая композиция',width:r.width,height:r.height,
+          const entry={id:projectId??crypto.randomUUID(),type:r.projectType??'geometry',title:r.projectType==='mosaic'?'Мозаика':'Геометрическая композиция',width:r.width,height:r.height,
             pieces:r.pieces,layout:placed.map(value=>value&&[...value]),updated:Date.now()};
           try{await saveProject(entry);projectId=entry.id;localSaved=true;f.feedback.textContent='Композиция сохранена.';onSaved?.(entry);}
           catch{f.feedback.textContent='Сохранение недоступно.';}

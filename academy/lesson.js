@@ -211,7 +211,7 @@ if (lesson?.format === 'speech56' && practiceIsReady(lesson)) {
   startSpeech({root:content,course,module,lesson});
 } else if (lesson?.format==='logic56' && practiceIsReady(lesson)) {
   const {startLogic56}=await import('./logic56/course.js');
-  startLogic56({root:content,course,module,lesson});
+  await startLogic56({root:content,course,module,lesson});
 } else if (['logic34','logic45'].includes(lesson?.format) && practiceIsReady(lesson)) {
   const { startLogic } = await import('./logic/course.js');
   startLogic({root:content,course,module,lesson});

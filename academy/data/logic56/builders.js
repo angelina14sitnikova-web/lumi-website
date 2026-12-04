@@ -13,7 +13,8 @@ export function lesson(module,number,goal,scenes,exercises) {
     practice:exercises.map(([type,...rounds],i)=>({
       kind:'logic56',id:id+'-exercise-'+(i+1),type,goal,
       instructionText:rounds[0].instruction,narrationText:rounds[0].instruction,audioSrc:null,
-      visualAssets:rounds.map(entry=>entry.mode==='builder'?'crystal-builder':'illustrated-board'),
+      visualAssets:rounds.map(entry=>({objects:entry.objects?.map(object=>object.art??'crystal'),
+        picture:entry.picture??null,apparatus:entry.apparatus??null,board:entry.mode})),
       objects:rounds.map(entry=>entry.objects??[]),
       conditions:rounds.map(entry=>entry.conditions??entry.slots??entry.target??[]),
       acceptedAnswers:rounds.map(solutions),validationRule:rounds.map(entry=>entry.mode),

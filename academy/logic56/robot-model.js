@@ -1,6 +1,6 @@
 export const directions={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 export const commands={up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо',take:'Взять предмет',put:'Положить предмет',activate:'Активировать механизм'};
-const stepCap=60;
+export const stepCap=120;
 export function initialState(map){
   return {position:map.start,items:{...map.items},keys:[],doors:[],carrying:null,via:0,activated:[],
     visited:[map.start],steps:0,failure:null};
@@ -13,7 +13,7 @@ export function step(map,state,command){
   if(state.failure)return state;
   const fail=reason=>({...state,failure:reason});
   if(!Object.hasOwn(commands,command))return fail('Неизвестная команда.');
-  if(state.steps>=stepCap)return fail('Программа уже выполнила шестьдесят шагов.');
+  if(state.steps>=stepCap)return fail('Достигнут предел длины программы.');
   const next={...state,steps:state.steps+1,items:{...state.items},keys:[...state.keys],doors:[...state.doors],
     activated:[...state.activated],visited:[...state.visited]};
   const here=state.position;
@@ -59,13 +59,13 @@ export function robotAnswer(r,program){
 }
 export function pathToGoal(map){
   const maxPositions=map.width*map.height;
-  if(maxPositions<1||maxPositions>100||Object.keys(map.keys??{}).length>4||(map.via?.length??0)>6)return null;
+  if(maxPositions<1||maxPositions>100||new Set(Object.values(map.keys??{})).size>4||(map.via?.length??0)>6)return null;
   const start=initialState(map), queue=[[start,[]]], seen=new Set();
   for(let i=0;i<queue.length&&i<12000;i++){
     const [state,path]=queue[i];
     if(atGoal(map,state))return path;
     for(const direction of Object.keys(directions)){
-      const next=step(map,state,direction), hash=[next.position,next.via,next.keys.slice().sort().join(','),next.doors.slice().sort((a,b)=>a-b).join(',')].join('|');
+      const next=step(map,state,direction), hash=[next.position,next.via,next.keys.slice().sort().join(',')].join('|');
       if(!next.failure&&!seen.has(hash)){
         seen.add(hash);queue.push([next,[...path,direction]]);
       }

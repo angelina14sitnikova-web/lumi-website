@@ -160,15 +160,15 @@ import { palace56 } from './speech56/palace.js';
 import { research } from './logic56/research.js';
 import { archive } from './logic56/archive.js';
 import { valley as logic56Valley } from './logic56/valley.js';
-import logic56Audio from './logic56/audio-1-2-3.js';
-import { narrate } from './logic56/narration.js';
 import { mechanisms as logic56Mechanisms } from './logic56/mechanisms.js';
 import { mosaics as logic56Mosaics } from './logic56/mosaics.js';
 import { inventions as logic56Inventions } from './logic56/inventions.js';
 import { palace as logic56Palace } from './logic56/palace.js';
 
 export const lessonContent = {
-  ...narrate({...research,...archive,...logic56Valley},logic56Audio),
+  ...research,
+  ...archive,
+  ...logic56Valley,
   ...logic56Mechanisms,
   ...logic56Mosaics,
   ...logic56Inventions,

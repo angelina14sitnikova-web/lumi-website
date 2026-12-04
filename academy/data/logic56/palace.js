@@ -33,9 +33,9 @@ const rooms=[room('Синий зал с фонарём','lamp:blue','lamp','blue
 const chest=[{...red,label:'Ларец с круглой печатью',art:'container:rose',kind:'chest',position:'left'},
   {...blueBig,label:'Большой синий ларец',art:'container:blue',kind:'chest',position:'center'},
   {...redBig,label:'Красный ларец с полосками',art:'container:rose',kind:'chest',position:'right'}];
-const useful=[{label:'Кисточка справа',art:'paintbrush',purpose:'draw',position:'right',color:'mint'},
-  {label:'Синяя чашка слева',art:'cup:blue',purpose:'drink',position:'left',color:'blue'},
-  {label:'Зелёный карандаш слева',art:'pencil',purpose:'draw',position:'left',color:'mint'}];
+const useful=[{label:'Зелёный карандаш слева',art:'pencil',purpose:'draw',position:'left',color:'mint'},
+  {label:'Синяя чашка посередине',art:'cup:blue',purpose:'drink',position:'center',color:'blue'},
+  {label:'Кисточка справа',art:'paintbrush',purpose:'draw',position:'right',color:'mint'}];
 const easy={width:3,height:3,start:6,goal:2};
 const around={width:4,height:3,start:8,goal:3,walls:[5,9]};
 const keyMap={...around,keys:{4:'gold'},doors:{2:'gold'},needKeys:['gold']};

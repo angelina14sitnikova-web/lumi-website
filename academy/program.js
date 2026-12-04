@@ -190,10 +190,12 @@ function updateCatalog() {
     workshop.href='crystal-workshop.html';catalog.prepend(workshop);
   }
   if (course.id==='logic-5-6') {
-    catalog.prepend(element('p','','Великий механизм мудрости остановился. Помоги Луми найти семь шестерёнок и вернуть порядок в Королевство загадок.'));
+    const lab=element('a','academy-button','Свободная лаборатория');lab.href='logic56-lab.html';
+    const workshop=element('a','academy-button','Мастерская юного изобретателя');workshop.href='logic56-lab.html?view=workshop';
+    catalog.prepend(lab,workshop,element('p','','Великий механизм мудрости остановился. Помоги Луми найти семь шестерёнок и вернуть порядок в Королевство загадок.'));
   }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', ['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', ['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : course.id === 'logic-5-6' ? 'Великий механизм мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }

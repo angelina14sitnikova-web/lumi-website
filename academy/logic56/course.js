@@ -1,12 +1,15 @@
 import {button,el} from '../writing/ui.js';
 import {graphic,link,styles} from '../logic/ui.js';
 import {lessonUrl,moduleStars,programUrl,saveCompletion} from '../course-model.js';
+import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
+import {narratedLesson} from '../data/logic56/narration.js';
 import {stageAnswer} from './model.js';
 import {mountBoard} from './board.js';
 import {createNarrator} from './audio.js';
 
 const lessonKey=id=>'lumi.academy.logic56.draft.'+id;
-export function startLogic56({root,course,module,lesson}) {
+export async function startLogic56({root,course,module,lesson:sourceLesson}) {
+  const lesson=await narratedLesson(sourceLesson,course.modules.indexOf(module)+1);
   styles();
   const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL('./course.css',import.meta.url);
   document.head.append(sheet);
@@ -42,7 +45,11 @@ export function startLogic56({root,course,module,lesson}) {
     const card=el('section','lesson-step relic-lesson');
     if(hero){
       const cover=el('figure','relic-cover');
-      cover.append(graphic(module.cover),graphic(module.lumiArt??'../images/lumi-transparent.png','Луми'));
+      const world=course.modules.indexOf(module)+1;
+      const companion=['Ёжик-исследователь','Белочка из архива','Бабочка из долины узоров','Механический помощник',
+        'Зайчиха-реставратор','Выдра-изобретатель','Совёнок — хранитель дворца'][world-1];
+      cover.append(graphic(module.cover),graphic('logic56/media/lumi-'+world+'.webp','Луми'),
+        graphic('logic56/media/guide-'+world+'.webp',companion));
       cover.append(el('figcaption','',module.location));
       card.append(cover);
     }
@@ -91,8 +98,9 @@ export function startLogic56({root,course,module,lesson}) {
       awards.append(graphic(module.logicMedal,module.reward),graphic(module.logicKeyArt,module.logicKey));
       card.append(awards,el('p','relic-instruction',module.reward+' · '+module.logicKey));
     }else card.append(el('p','relic-instruction',saved?'Звезда в твоей коллекции.':'Браузер не смог сохранить прогресс.'));
-    const following=module.lessons[module.lessons.indexOf(lesson)+1];
+    const following=module.lessons[module.lessons.indexOf(sourceLesson)+1];
     if(following?.scenes.length)nav.append(link('Следующий урок',lessonUrl(course,module,following)));
+    if(courseCompleted(course))nav.append(link('Великий механизм мудрости',celebrationUrl(course)));
     nav.append(link('К урокам',programUrl(course,module)),button('Повторить урок',()=>{
       scene=0;index=0;sub=0;answers=[];roundAnswers=[];explain();
     }));

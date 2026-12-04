@@ -1,7 +1,7 @@
 import {button,el,reduced} from '../writing/ui.js';
 import {image} from '../logic/art.js';
 import {illustration} from './art.js';
-import {atGoal,commands,initialState,moveCommand,runProgram,sequenceAnswers,step} from './robot-model.js';
+import {atGoal,commands,initialState,moveCommand,runProgram,sequenceAnswers,step,stepCap} from './robot-model.js';
 
 const symbols={
   up:'M50 86V17M27 40l23-23 23 23', down:'M50 14v69M27 60l23 23 23-23',
@@ -45,6 +45,7 @@ export function renderMap(map,state,onCell,{chosen=null,trace=[]}={}){
       [map.doors?.[i]&&!state.doors.includes(i),'door','Закрытая дверь'],
       [map.switches?.includes(i),'activate',state.activated.includes(i)?'Механизм работает':'Кнопка механизма'],
       [state.items[i],state.items[i]==='amber'?'amber':'jade','Кристалл'],
+      [map.characters?.includes(i),'robot','Персонаж'],
       [i===state.position,'robot','Помощник'],
     ]){
       if(!active)continue;
@@ -68,7 +69,7 @@ function commandButton(id,action,disabled=false){
   entry.disabled=disabled;entry.dataset.command=id;
   return entry;
 }
-export function mountRobot(host,r,{demo=false,narrator,next=()=>{}}={}){
+export function mountRobot(host,r,{demo=false,narrator,next=()=>{},sandbox=false,onProgram=null}={}){
   const area=el('section','relic-board'),stage=el('div','relic-play');
   const status=el('p','relic-feedback');status.setAttribute('role','status');
   const nav=el('div','lesson-actions');
@@ -85,7 +86,7 @@ export function mountRobot(host,r,{demo=false,narrator,next=()=>{}}={}){
   function change(action){
     if(done||running||r.locked||prediction)return;
     history.push([...program]);
-    action();reset();
+    action();onProgram?.([...program]);reset();
   }
   function tapCell(cell){
     if(done||running)return;
@@ -125,7 +126,7 @@ export function mountRobot(host,r,{demo=false,narrator,next=()=>{}}={}){
           narrator?.speak(commands[id]);
           change(()=>{
             if(selected!==null){program[selected]=id;selected=null;}
-            else if(program.length<60)program.push(id);
+            else if(program.length<stepCap)program.push(id);
           });
         },running||done);
         bank.append(control);
@@ -136,12 +137,12 @@ export function mountRobot(host,r,{demo=false,narrator,next=()=>{}}={}){
         ['Сдвинуть раньше',()=>{[program[selected-1],program[selected]]=[program[selected],program[selected-1]];selected--;},selected===null||selected===0],
         ['Сдвинуть позже',()=>{[program[selected],program[selected+1]]=[program[selected+1],program[selected]];selected++;},selected===null||selected>=program.length-1],
         ['Удалить команду',()=>{program.splice(selected,1);selected=null;},selected===null],
-        ['Вставить перед выбранной',()=>{program.splice(selected,0,program[selected]);},selected===null||program.length>=60],
+        ['Вставить перед выбранной',()=>{program.splice(selected,0,program[selected]);},selected===null||program.length>=stepCap],
       ]){
         const control=button(text,()=>change(func));
         control.disabled=Boolean(disabled||running||done);edits.append(control);
       }
-      const undo=button('Отменить действие',()=>{program=history.pop();selected=null;reset();});
+      const undo=button('Отменить действие',()=>{program=history.pop();selected=null;onProgram?.([...program]);reset();});
       undo.disabled=!history.length||running||done;edits.append(undo);
       stage.append(edits);
     }
@@ -195,8 +196,8 @@ export function mountRobot(host,r,{demo=false,narrator,next=()=>{}}={}){
       if(state.failure||cursor>=program.length)reset();
       runOne();
     }),button('Остановить',()=>{halt();render();}),button('На старт',reset),
-    button('Подсказка',()=>{hint=true;status.textContent=r.hint;narrator?.speak(r.hint);render();}),
-    button('Проверить',()=>{
+    button('Подсказка',()=>{hint=true;status.textContent=r.hint;narrator?.speak(r.hint);render();}));
+    if(!sandbox)nav.append(button('Проверить',()=>{
       if(running)return;
       if(prediction){
         if(cursor!==program.length){status.textContent='Запусти схему, чтобы проверить прогноз.';return;}
