@@ -2,13 +2,12 @@ import {button,el,reduced} from '../writing/ui.js';
 import {drag} from '../logic/board.js';
 import {icon} from '../logic/art.js';
 import {effectArt,gem,illustration,itemLabel,labeled,mark} from './art.js';
-import {base,clues,properties,solutions,stageAnswer,textFor,traits} from './model.js';
+import {base,properties,solutions,stageAnswer,textFor} from './model.js';
 
 const toggle=(array,value)=>array.includes(value)?array.filter(id=>id!==value):[...array,value];
-const prompt=key=>properties[key]?.[0]??key;
+import {conditionText,flagsFor,propertyName as prompt,CORRECT,RETRY} from './audio-text.js';
 const categoryArt={'Одежда':'summer-shirt','Посуда':'cup','Транспорт':'bus','Фрукты':'apple','Мебель':'chair','Животные':'cat'};
 const marker=(key,value)=>categoryArt[key]?illustration({art:categoryArt[key]}):mark(key,value);
-export const conditionText=c=>c.label??(prompt(c.key)+' · '+(c.op==='not'?'Не ':'')+textFor(c.key,c.value));
 
 export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule=null}={}) {
   const stage=el('section','relic-board'),board=el('div','relic-play');
@@ -22,15 +21,6 @@ export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule
   const defaults=Array(r.slots?.length??r.objects?.length??0).fill(null);
   let edits={...(r.start??base)},placements=r.preset?[...r.preset]:[...defaults];
   const renders=[];
-  const flags=()=>{
-    if(r.mode==='compare')return [...clues(r.reference,r.keys),...(r.conditions??[]),
-      ...(r.different??[]).map(key=>({key,label:'Отличается · '+prompt(key)})),
-      ...(r.different?.length?[]:[{key:'count',label:'Совпадений: '+r.count}])];
-    if(r.mode==='builder'&&r.target)return clues(r.target,r.keys);
-    if(r.mode==='pairs')return (r.same??[]).map(key=>({key,label:'Совпадает · '+prompt(key)}))
-      .concat((r.different??[]).map(key=>({key,label:'Отличается · '+prompt(key)})));
-    return r.conditions??[];
-  };
   function conditionList(conditions) {
     const bar=el('div','relic-flags');
     conditions.forEach(c=>{
@@ -76,7 +66,7 @@ export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule
   function place(objectId,target) {
     if(solved||demo)return;
     const updated=[...placements];
-    if(r.mode==='group')updated[objectId]=target;
+    if(r.mode==='group'||r.mode==='openGroup')updated[objectId]=target;
     else {
       const previous=updated.indexOf(objectId);
       if(previous!==-1)updated[previous]=null;
@@ -99,7 +89,7 @@ export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule
     function target(group,index,compact=false){
       const box=el('div','relic-target');box.dataset.slot=index;
       const label=isGroup?group.name:'Место '+(index+1);
-      const dest=button(compact?'Сюда':label,()=>{if(picked!==null)place(picked,index);});
+      const dest=button(compact&&r.table?'Сюда':label,()=>{if(picked!==null)place(picked,index);});
       dest.disabled=demo||solved;
       if(compact)dest.setAttribute('aria-label',label);
       box.append(dest);
@@ -183,7 +173,7 @@ export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule
   function render(){
     board.replaceChildren();
     renders.length=0;
-    const conditions=flags();
+    const conditions=flagsFor(r);
     if(conditions.length)board.append(conditionList(conditions));
     if(r.reference){
       const reference=el('figure','relic-reference');reference.append(illustration(r.reference),el('figcaption','','Образец'));
@@ -232,12 +222,12 @@ export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule
   function check(){
     value=readAnswer();
     if(!stageAnswer(r,value)){
-      feedback.textContent='Попробуй ещё раз. '+r.hint;
+      feedback.textContent=RETRY+' '+r.hint;
       narrator?.speak(feedback.textContent);return;
     }
     solved=true;render();resultEffect();
-    feedback.textContent='Получилось!';
-    narrator?.speak('Получилось!');
+    feedback.textContent=CORRECT;
+    narrator?.speak(CORRECT);
     const proceed=button('Дальше',()=>next(value),true);
     nav.replaceChildren(proceed);proceed.focus();
   }

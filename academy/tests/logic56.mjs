@@ -8,7 +8,7 @@ globalThis.localStorage={getItem:key=>stored.get(key)??null,setItem:(key,value)=
 assert.equal(course.modules.length,7);
 assert.equal(course.modules.flatMap(module=>module.lessons).length,42);
 const ids=new Set();
-function solve(r){
+function solve(r,previous){
   const valid=solutions(r);
   switch(r.mode){
     case 'choose':case 'compare':return r.all?valid:valid[0];
@@ -25,6 +25,11 @@ function solve(r){
       return assign(0,[]);
     }
     case 'builder':return {...(r.target??base),confirmed:true};
+    case 'openGroup': {
+      const key=r.rules.find(key=>!r.distinct||key!==previous?.key);
+      const values=r.objects.map(o=>o[key]), unique=[...new Set(values)];
+      return {key,groups:values.map(value=>unique.indexOf(value)),confirmed:true};
+    }
     case 'ownRule': {
       const key=r.options[0], objects=r.objects;
       for(let i=0;i<objects.length;i++)for(let j=i+1;j<objects.length;j++)if(objects[i][key]===objects[j][key])
@@ -48,9 +53,11 @@ for(const module of course.modules){
     }
     const responses=entry.practice.map(task=>{
       assert(!ids.has(task.id));ids.add(task.id);
+      let previous;
       return task.rounds.map(round=>{
         rounds++;
-        const answer=solve(round);
+        const answer=solve(round,previous);
+        previous=answer;
         assert(stageAnswer(round,answer),task.id+' '+round.instruction);
         assert(!stageAnswer(round,false),task.id);
         if(round.mode==='builder'&&round.target){

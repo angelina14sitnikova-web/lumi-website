@@ -1,3 +1,5 @@
+import {patternAnswers,patternReady,patternBuildAnswer} from './pattern-model.js';
+
 export const properties = {
   color: ['Цвет', {red:'Красный', blue:'Синий', gold:'Жёлтый', mint:'Зелёный'}],
   shape: ['Форма', {circle:'Круг', square:'Квадрат', triangle:'Треугольник'}],
@@ -42,7 +44,8 @@ export function solutions(stage) {
     case 'slots': return stage.slots.map(slot=>selected(stage,item=>where(item,slot)));
     case 'builder': return stage.target ? [clues(stage.target,keys)] : [];
     case 'order': return stage.orders;
-    case 'pattern': return stage.positions.map(index=>stage.block[index % stage.block.length]);
+    case 'pattern': return patternAnswers(stage)[0]??[];
+    case 'patternBlock': return stage.block;
     default: return rule?.answers ?? [];
   }
 }
@@ -58,13 +61,15 @@ export function stageAnswer(stage,value) {
     case 'rule': return expected.includes(value);
     case 'group':
       return Array.isArray(value) && value.length===stage.objects.length &&
-        value.every((group,index)=>stage.groups[group] && where(stage.objects[index],stage.groups[group].conditions));
+        stage.objects.every((item,index)=>stage.groups[value[index]] && where(item,stage.groups[value[index]].conditions));
     case 'openGroup': {
       if(!value || !stage.rules.includes(value.key) || !Array.isArray(value.groups))return false;
       const keys=[...new Set(stage.objects.map(item=>item[value.key]))];
       return (!stage.confirm || value.confirmed===true) && value.groups.length===stage.objects.length &&
-        value.groups.every((group,index)=>keys[group]===stage.objects[index][value.key]);
+        stage.objects.every((item,index)=>keys[value.groups[index]]===item[value.key]);
     }
+    case 'patternBuild': return patternBuildAnswer(stage,value);
+    case 'patternBlock':
     case 'pattern': return Array.isArray(value) && expected.length===value.length &&
       expected.every((part,index)=>part===value[index]);
     case 'slots': return Array.isArray(value) && value.length===expected.length &&
@@ -84,4 +89,4 @@ export const check = (task,answer) => Array.isArray(answer) && answer.length===t
   task.rounds.every((round,index)=>stageAnswer(round,answer[index]) &&
     (!round.distinct || answer[index]?.key!==answer[index-1]?.key));
 export const ready = task => task.kind==='logic56' && Boolean(task.id && task.hint && task.instructionText &&
-  task.rounds?.length && task.rounds.every(round=>round.instruction && round.hint));
+  task.rounds?.length && task.rounds.every(round=>round.instruction && round.hint && patternReady(round)));
