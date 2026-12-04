@@ -10,7 +10,7 @@ export function startLogic56({root,course,module,lesson}) {
   styles();
   const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL('./course.css',import.meta.url);
   document.head.append(sheet);
-  const narrator=createNarrator();
+  const narrator=createNarrator(lesson.narration);
   let scene=0,index=0,sub=0,answers=[],roundAnswers=[],board;
   const key=lessonKey(lesson.id);
   let saved=null;

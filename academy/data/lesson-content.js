@@ -160,11 +160,11 @@ import { palace56 } from './speech56/palace.js';
 import { research } from './logic56/research.js';
 import { archive } from './logic56/archive.js';
 import { valley as logic56Valley } from './logic56/valley.js';
+import logic56Audio from './logic56/audio-1-2-3.js';
+import { narrate } from './logic56/narration.js';
 
 export const lessonContent = {
-  ...research,
-  ...archive,
-  ...logic56Valley,
+  ...narrate({...research,...archive,...logic56Valley},logic56Audio),
   ...palace56,
   ...island56,
   ...gallery56,
