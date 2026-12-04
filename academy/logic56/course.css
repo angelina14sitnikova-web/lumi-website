@@ -78,3 +78,23 @@ html:has(.relic-lesson){scroll-behavior:auto}
  .relic-print{display:block}
  .relic-print img{display:block;width:100%;height:auto}
 }
+.relic-grid{display:grid;grid-template-columns:repeat(var(--relic-columns),minmax(0,1fr));gap:.3rem;width:min(100%,410px)}
+.relic-cell{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1px solid #9fae9e;border-radius:10px;background:#eef0e5;color:var(--relic-ink);padding:.15rem;min-width:0}
+.relic-cell:not(:has(svg)){background:#f9f4e3}
+.relic-cell svg{height:61%;width:61%;grid-area:1/1;pointer-events:none}
+.relic-cell svg:has(+svg){align-self:start;justify-self:start;width:40%;height:40%;opacity:.84}
+.relic-cell button{touch-action:manipulation}
+.relic-cell .relic-step-tag{position:absolute;right:.12rem;bottom:.03rem;font-weight:bold}
+.relic-traced,.relic-power{background:#d6e8d1}
+.relic-power{box-shadow:inset 0 0 0 3px #8ab782}
+.relic-bag{display:flex;align-items:center;gap:.45rem;color:var(--relic-ink);font-weight:600}
+.relic-bag svg{width:37px;height:37px}
+.relic-program,.relic-commands{display:flex;flex-wrap:wrap;justify-content:center;gap:.32rem}
+.relic-program{width:100%;padding:.46rem;border:1px dashed #9aa692;border-radius:12px;background:#f4efe2}
+.relic-command{display:grid;place-items:center;background:#fffcf1;border:1px solid #b6b7a0;border-radius:11px;width:clamp(54px,15vw,86px);min-height:53px;color:var(--relic-ink);font-size:.67rem;padding:.2rem}
+.relic-command svg{width:31px;height:31px}
+.relic-command[aria-pressed=true],.relic-current-command{border-color:#5a9c7d;background:#e2edde}
+.relic-bad-command{outline:2px solid #a55148;background:#f9e3d6}
+.relic-story-card{font-weight:650}
+.relic-story-track{padding:.35rem;background:#edf3e6;border-radius:12px;min-height:52px;width:100%}
+.relic-story-place{min-width:48px;display:grid;place-items:center;color:#5a6c58;border:1px dashed #9dae95;border-radius:7px}

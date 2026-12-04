@@ -28,6 +28,20 @@ export function gem(item,{badge=true}={}) {
     (badge?'<rect x="3" y="95" width="30" height="21" rx="6" fill="#fff7de" stroke="'+dark+'"/><text x="18" y="110" text-anchor="middle" fill="'+dark+'" font-family="system-ui" font-size="12" font-weight="700">'+code+'</text>':''),'0 0 120 120');
 }
 const custom={
+  'wet-hands':'<path d="M48 54h52v15H48zm45 11h20v20H93z" fill="#829aa7"/><path d="M103 89v27m-8-12-5 17m19-17 5 17" stroke="#72b8cd" stroke-width="4" stroke-linecap="round"/><path d="M39 132q37-38 78-3l29 9-57 17q-18 5-49-11z" fill="#e8b890" stroke="#9e684e" stroke-width="4"/>',
+  'soap-hands':'<path d="M39 132q36-46 78-3l29 9-57 17q-18 5-49-11z" fill="#e8b890"/><rect x="38" y="76" width="73" height="31" rx="11" fill="#c995b8"/><g fill="#e0f1ed" stroke="#96c6c1" stroke-width="3"><circle cx="120" cy="75" r="10"/><circle cx="140" cy="52" r="16"/><circle cx="99" cy="49" r="8"/></g>',
+  'rinse-hands':'<path d="M41 54h55v15H41zm46 11h20v20H87z" fill="#829aa7"/><path d="M98 89q18 17 0 27-16-8 0-27z" fill="#8bc6d8"/><path d="M40 143q30-41 64-15l29-15 13 15-51 26z" fill="#e8b890"/><circle cx="121" cy="111" r="7" fill="#d1eee9"/>',
+  'dry-hands':'<path d="M32 61h116v78H32z" fill="#d895a9" stroke="#915d78" stroke-width="4"/><path d="M36 72h109m-109 55h109" stroke="#f4d0ca" stroke-width="7"/><path d="M83 146q-9-33 22-48 38-18 48 10l-38 45z" fill="#e9b38c"/>',
+  'tower-base':'<rect x="38" y="113" width="104" height="45" rx="6" fill="#b2855a" stroke="#896640" stroke-width="4"/>',
+  'tower-mid':'<rect x="38" y="113" width="104" height="45" rx="6" fill="#b2855a"/><rect x="55" y="72" width="70" height="46" rx="6" fill="#78a996"/>',
+  'tower-top':'<rect x="38" y="113" width="104" height="45" rx="6" fill="#b2855a"/><rect x="55" y="72" width="70" height="46" rx="6" fill="#78a996"/><rect x="70" y="39" width="40" height="37" rx="6" fill="#c47d92"/>',
+  'gift-open':'<path d="M36 91h108l-14 56H51z" fill="#c89564"/><path d="M43 86l18-36 93-15-18 41z" fill="#efbc7c"/><circle cx="89" cy="97" r="25" fill="#7cac97"/>',
+  'gift-closed':'<rect x="39" y="69" width="102" height="77" rx="6" fill="#cb9c66"/><rect x="32" y="58" width="116" height="23" rx="5" fill="#f3cb8b"/>',
+  'gift-bow':'<rect x="39" y="69" width="102" height="77" rx="6" fill="#cb9c66"/><rect x="32" y="58" width="116" height="23" rx="5" fill="#f3cb8b"/><path d="M82 61h16v86H82zM83 58q-50-14-26-30 18-9 33 30m1 0q18-39 36-26 20 24-32 26" fill="#b96c86"/>',
+  'paper-frame':'<path d="M47 36h87v111H47z" fill="#fcf1d8" stroke="#b09b7d" stroke-width="4"/>',
+  'paper-fold':'<path d="m27 116 64-59 62 59-19 27H49z" fill="#ead1a0" stroke="#aa8d64" stroke-width="4"/><path d="m27 116 60 9 66-9" fill="none" stroke="#b99b6f" stroke-width="4"/>',
+  'paper-flag':'<path d="m27 116 64-59 62 59-19 27H49z" fill="#ead1a0" stroke="#aa8d64" stroke-width="4"/><path d="M92 76V32l39 10-39 15" fill="#c6828c" stroke="#936176" stroke-width="4"/>',
+
   'winter-hat':'<path d="M37 121q-3-69 53-73 58 2 53 73z" fill="#b77990" stroke="#805263" stroke-width="4"/><circle cx="90" cy="45" r="13" fill="#f2bcce"/><rect x="34" y="106" width="112" height="27" rx="8" fill="#d992a8"/>',
   'summer-shirt':'<path d="M46 51 71 38q18 26 38 0l25 13 24 30-28 17-11-16v61H60V82L50 98 22 81z" fill="#73bfb0" stroke="#4e8c82" stroke-width="4"/><path d="M64 115h50" stroke="#dbf0d7" stroke-width="7"/>',
   'winter-coat':'<path d="M62 50 85 35h13l22 15 27 81-24 8-13-42v57H69V97l-13 42-24-8z" fill="#7293b4" stroke="#426681" stroke-width="4"/><path d="M63 51l27 33 29-34M90 84v70" stroke="#f2dfc0" stroke-width="7" fill="none"/>',

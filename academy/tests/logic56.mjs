@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {findCourse,practiceIsReady,saveCompletion,moduleStars} from '../course-model.js';
 import {base,solutions,stageAnswer} from '../logic56/model.js';
+import {pathToGoal,runProgram,robotAnswer} from '../logic56/robot-model.js';
 
 const course=findCourse('logic-5-6');
 const stored=new Map();
@@ -20,7 +21,8 @@ function solve(r,previous){
       return {block,row:[...block,...block],saved:true};
     }
     case 'rule':return valid[0];
-    case 'pairs':case 'order':return valid[0];
+    case 'pairs':case 'order':case 'sequence':case 'robot':case 'mapRoute':case 'robotPrediction':return valid[0];
+    case 'commandMatch':return valid;
     case 'slots': {
       function assign(index,used) {
         if(index===valid.length)return [...used];
@@ -80,5 +82,12 @@ for(const module of course.modules){
     assert.equal(moduleStars(course,module),stars+1);
   }
 }
-assert(lessons>=18);
+assert(lessons>=24);
+const gate={width:4,height:3,start:8,goal:3,walls:[5,9],keys:{4:'gold'},doors:{2:'gold'},needKeys:['gold']};
+assert(robotAnswer({map:gate},pathToGoal(gate)));
+assert.equal(runProgram(gate,['right']).failure,'На пути препятствие.');
+assert.equal(pathToGoal({...gate,keys:{}}),null);
+const optional={width:3,height:3,start:6,goal:2};
+assert(robotAnswer({map:optional},['right','right','up','up']));
+assert(robotAnswer({map:optional},['up','up','right','right']));
 console.log({lessons,scenes,tasks,rounds});

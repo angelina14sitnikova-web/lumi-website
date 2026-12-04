@@ -1,3 +1,4 @@
+import {commands} from './robot-model.js';
 import {properties,clues,textFor} from './model.js';
 export const propertyName=key=>properties[key]?.[0]??key;
 export const conditionText=c=>c.label??(propertyName(c.key)+' · '+(c.op==='not'?'Не ':'')+textFor(c.key,c.value));
@@ -14,6 +15,8 @@ export function flagsFor(r){
 }
 export function spokenLines(lesson){
   const roundLines=r=>[
+    ...(['robot','robotPrediction','commandMatch','mapRoute'].includes(r.mode)?Object.values(commands):[]),
+    ...(r.mode==='sequence'?r.objects.map(object=>object.label):[]),
     ...flagsFor(r).map(conditionText),
     ...(r.slots??[]).flatMap(slot=>slot.map(conditionText)),
     ...(r.groups??[]).flatMap(group=>group.conditions.map(conditionText)),

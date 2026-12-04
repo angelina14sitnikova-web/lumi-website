@@ -1,3 +1,4 @@
+import {robotAnswer,runProgram,sequenceAnswers} from './robot-model.js';
 import {patternAnswers,patternReady,patternBuildAnswer} from './pattern-model.js';
 
 export const properties = {
@@ -46,6 +47,11 @@ export function solutions(stage) {
     case 'order': return stage.orders;
     case 'pattern': return patternAnswers(stage)[0]??[];
     case 'patternBlock': return stage.block;
+    case 'sequence': return sequenceAnswers(stage);
+    case 'commandMatch': return stage.objects.map(object=>object.id);
+    case 'robotPrediction': return [runProgram(stage.map,stage.example).position];
+    case 'mapRoute':
+    case 'robot': return [stage.example];
     default: return rule?.answers ?? [];
   }
 }
@@ -55,6 +61,11 @@ export function stageAnswer(stage,value) {
     case 'choose':
     case 'compare': return stage.all ? sameSet(value,expected) : expected.includes(value);
     case 'features': return sameSet(value,expected);
+    case 'robot':
+    case 'mapRoute':return robotAnswer(stage,value);
+    case 'robotPrediction':return expected.includes(value);
+    case 'commandMatch':return Array.isArray(value)&&value.length===expected.length&&expected.every((id,i)=>id===value[i]);
+    case 'sequence':
     case 'pairs':
     case 'order': return Array.isArray(value) && expected.some(entry=>entry.length===value.length &&
       (stage.mode==='pairs' ? sameSet(value,entry) : entry.every((part,index)=>part===value[index])));
