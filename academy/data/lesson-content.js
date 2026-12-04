@@ -163,10 +163,12 @@ import { valley as logic56Valley } from './logic56/valley.js';
 import logic56Audio from './logic56/audio-1-2-3.js';
 import { narrate } from './logic56/narration.js';
 import { mechanisms as logic56Mechanisms } from './logic56/mechanisms.js';
+import { mosaics as logic56Mosaics } from './logic56/mosaics.js';
 
 export const lessonContent = {
   ...narrate({...research,...archive,...logic56Valley},logic56Audio),
   ...logic56Mechanisms,
+  ...logic56Mosaics,
   ...palace56,
   ...island56,
   ...gallery56,

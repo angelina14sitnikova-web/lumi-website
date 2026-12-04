@@ -98,3 +98,19 @@ html:has(.relic-lesson){scroll-behavior:auto}
 .relic-story-card{font-weight:650}
 .relic-story-track{padding:.35rem;background:#edf3e6;border-radius:12px;min-height:52px;width:100%}
 .relic-story-place{min-width:48px;display:grid;place-items:center;color:#5a6c58;border:1px dashed #9dae95;border-radius:7px}
+.relic-puzzle,.relic-geometry{width:min(100%,340px);aspect-ratio:1;position:relative;background:#efefdd;border:1px solid #aeb8a1;border-radius:12px;overflow:hidden}
+.relic-puzzle>svg,.relic-geometry>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.relic-ghost-slot{position:absolute;border:0;background:transparent;padding:0;min-height:0!important;cursor:pointer}
+.relic-ghost-slot:hover:not(:disabled){background:#717d7a24}
+.relic-ghost-slot:focus-visible{outline-offset:-3px}
+.relic-jigsaw-sample{width:min(100%,150px);margin:0;border-radius:12px;overflow:hidden}
+.relic-jigsaw-sample svg{display:block;width:100%}
+.relic-piece{width:clamp(54px,13vw,96px);aspect-ratio:1;background:transparent;border:0;padding:0;touch-action:none;cursor:grab}
+.relic-piece svg{display:block;width:100%;height:100%;pointer-events:none}
+.relic-geometry-piece{touch-action:none}
+.relic-geometry-piece.relic-placed{background:#e8f0da}
+.relic-halves-left{animation:relic-split-left 1s ease-in-out both}
+.relic-halves-right{animation:relic-split-right 1s ease-in-out both}
+@keyframes relic-split-left{30%,100%{transform:translateX(-5px)}70%{transform:translateX(12px)}}
+@keyframes relic-split-right{30%,100%{transform:translateX(5px)}70%{transform:translateX(-12px)}}
+@media(prefers-reduced-motion:reduce){.relic-halves-left,.relic-halves-right{animation:none}}

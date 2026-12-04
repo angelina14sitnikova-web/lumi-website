@@ -13,6 +13,8 @@ function solve(r,previous){
   const valid=solutions(r);
   switch(r.mode){
     case 'choose':case 'compare':return r.all?valid:valid[0];
+    case 'split':case 'rotation':case 'jigsaw':return valid[0];
+    case 'geometry':return r.free?{layout:valid[0],saved:true}:valid[0];
     case 'features':case 'group':case 'patternBlock':return valid;
     case 'pattern':return r.correction?r.visible.map((id,i)=>r.positions.includes(i)?r.block[i%r.block.length]:id):valid;
     case 'patternBuild': {
@@ -82,7 +84,7 @@ for(const module of course.modules){
     assert.equal(moduleStars(course,module),stars+1);
   }
 }
-assert(lessons>=24);
+assert(lessons>=30);
 const gate={width:4,height:3,start:8,goal:3,walls:[5,9],keys:{4:'gold'},doors:{2:'gold'},needKeys:['gold']};
 assert(robotAnswer({map:gate},pathToGoal(gate)));
 assert.equal(runProgram(gate,['right']).failure,'На пути препятствие.');

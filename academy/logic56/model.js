@@ -1,3 +1,4 @@
+import {geometryAnswer,jigsawAnswer,rotationAnswers,splitAnswers} from './geometry-model.js';
 import {robotAnswer,runProgram,sequenceAnswers} from './robot-model.js';
 import {patternAnswers,patternReady,patternBuildAnswer} from './pattern-model.js';
 
@@ -47,6 +48,10 @@ export function solutions(stage) {
     case 'order': return stage.orders;
     case 'pattern': return patternAnswers(stage)[0]??[];
     case 'patternBlock': return stage.block;
+    case 'jigsaw': return [stage.positions];
+    case 'geometry': return [stage.answer];
+    case 'split': return splitAnswers(stage);
+    case 'rotation': return rotationAnswers(stage);
     case 'sequence': return sequenceAnswers(stage);
     case 'commandMatch': return stage.objects.map(object=>object.id);
     case 'robotPrediction': return [runProgram(stage.map,stage.example).position];
@@ -61,6 +66,10 @@ export function stageAnswer(stage,value) {
     case 'choose':
     case 'compare': return stage.all ? sameSet(value,expected) : expected.includes(value);
     case 'features': return sameSet(value,expected);
+    case 'jigsaw':return jigsawAnswer(stage,value);
+    case 'geometry':return stage.free?value?.saved===true&&geometryAnswer(stage,value.layout):geometryAnswer(stage,value);
+    case 'split':
+    case 'rotation':return expected.includes(value);
     case 'robot':
     case 'mapRoute':return robotAnswer(stage,value);
     case 'robotPrediction':return expected.includes(value);
