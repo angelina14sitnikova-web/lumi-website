@@ -1,0 +1,64 @@
+.relic-lesson{--relic-ink:#223c3a;--relic-teal:#2c6e60;--relic-paper:#fdf8ed;--relic-border:#d2c8b3;color:var(--relic-ink);text-align:center}
+.relic-lesson :is(button,input,a):focus-visible{outline:3px solid #206a77;outline-offset:3px}
+.relic-lesson button{min-height:44px}
+.relic-cover{position:relative;display:grid;place-items:end center;overflow:hidden;border-radius:20px;isolation:isolate;margin:0 auto 1rem;min-height:156px;aspect-ratio:3.55;background:#d1ddd2}
+.relic-cover img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.relic-cover img:nth-child(2){position:absolute;bottom:15px;left:8%;height:79%;width:auto;object-fit:contain;filter:drop-shadow(0 5px 12px #24362a88);z-index:-1}
+.relic-cover figcaption{width:100%;padding:.35rem 1rem;background:#fff9ecef;font-weight:700}
+.relic-instruction{max-width:57ch;margin:.55rem auto 1rem;font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.55}
+.relic-audio{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center;margin-bottom:.6rem}
+.relic-audio input{width:100px;accent-color:var(--relic-teal);min-height:44px}
+.relic-audio-note{width:100%;margin:0;color:#435b53;font-size:.86rem}
+.relic-audio-note:empty{display:none}
+.relic-board{background:var(--relic-paper);border:1px solid var(--relic-border);padding:clamp(.65rem,2vw,1.4rem);margin:.65rem auto 1rem;border-radius:22px;max-width:900px}
+.relic-play{display:grid;justify-items:center;gap:.8rem}
+.relic-flags,.relic-options{display:flex;flex-wrap:wrap;justify-content:center;gap:.48rem}
+.relic-flags{padding:.32rem;background:#e8f0e9;border-radius:13px}
+.relic-label{display:grid;place-items:center;gap:.06rem}
+.relic-tile,.relic-flag{border:2px solid #c8c0ab;border-radius:13px;background:#fffdfa;color:var(--relic-ink);font:inherit;cursor:pointer}
+.relic-tile{padding:.28rem;min-width:0;width:clamp(59px,16vw,115px);font-size:.77rem;line-height:1.16;touch-action:manipulation}
+.relic-flag{padding:.22rem .45rem;font-size:.78rem}
+.relic-flag svg{width:28px;height:28px;display:block}
+.relic-tile svg,.relic-example svg,.relic-reference svg,.relic-object svg{display:block;width:100%;height:auto;max-height:88px;pointer-events:none}
+.relic-tile[aria-pressed=true],.relic-flag[aria-pressed=true]{border-color:#3a826e;background:#e3f2e7;box-shadow:0 0 0 2px #3a826e42}
+.relic-tile:disabled,.relic-flag:disabled{opacity:1;cursor:default}
+.relic-example,.relic-reference,.relic-object{width:clamp(71px,17vw,136px);margin:0;background:#fffdf6;border-radius:15px;padding:.2rem;border:1px solid #dfcfb3}
+.relic-reference figcaption{font-size:.86rem}
+.relic-object svg{max-height:125px}
+.relic-targets{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:.5rem}
+.relic-target{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.4rem;border:2px dashed #99b5a4;border-radius:14px;background:#edf3e7;min-height:108px}
+.relic-target .relic-tile,.relic-targets~.relic-options .relic-tile{touch-action:none}
+.relic-options:has(+.relic-targets) .relic-tile{touch-action:none}
+.relic-target .relic-flags{padding:.15rem;gap:.22rem}
+.relic-target .relic-flag{padding:.18rem}
+.relic-tip{outline:3px solid #b47c21;outline-offset:2px}
+.relic-customize{width:100%;display:grid;gap:.4rem}
+.relic-customize fieldset{margin:0;min-width:0;padding:.3rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.32rem;border:1px solid #c4d2c5;border-radius:13px}
+.relic-customize legend{margin:auto;padding:0 .45rem;font-weight:700}
+.relic-confirm{display:flex;align-items:center;gap:.4rem}
+.relic-confirm input{width:24px;height:24px;accent-color:var(--relic-teal)}
+.relic-feedback{min-height:1.5em;margin:.55rem 0;color:#305d51;font-weight:650}
+.relic-effect{max-width:230px;width:100%;margin:0}
+.relic-effect svg{width:100%;height:auto;display:block;border-radius:14px;background:#eff3e8}
+.relic-drive{animation:relic-drive .95s ease both}
+.relic-drop,.relic-rain{animation:relic-drop .9s ease both}
+.relic-stroke{animation:relic-stroke .85s ease both}
+@keyframes relic-drive{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+@keyframes relic-drop{from{transform:translateY(-13px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes relic-stroke{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.relic-drive,.relic-drop,.relic-rain,.relic-stroke{animation:none}}
+.relic-table{width:100%;table-layout:fixed;border-spacing:.18rem}
+.relic-table th{border-radius:8px;background:#edf3e8;padding:.15rem;font-size:.73rem;line-height:1.13}
+.relic-table th svg{width:27px;height:27px}
+.relic-table td{vertical-align:top}
+.relic-table .relic-target,.relic-tree .relic-target{padding:.24rem;min-height:84px}
+.relic-table .relic-tile{width:min(100%,75px)}
+.relic-table .relic-target button,.relic-tree .relic-target button{overflow-wrap:anywhere;max-width:100%;padding:.28rem;font-size:.8rem}
+.relic-table .relic-tile,.relic-tree .relic-tile,.relic-options:has(~.relic-table,.relic-tree) .relic-tile{touch-action:none}
+.relic-tree{width:100%;display:grid;gap:.45rem}
+.relic-tree-branch{border:1px solid #b5c5b7;border-radius:12px;padding:.44rem;background:#fff7e2}
+.relic-tree-branch h3{margin:.25rem auto .5rem;font-size:.98rem}
+.relic-previous{margin:0;color:#58685d}
+html:has(.relic-lesson){scroll-behavior:auto}
+.relic-lesson .lesson-actions{display:flex;justify-content:center;align-items:center;gap:.45rem;flex-wrap:wrap}
+.relic-cover{width:100%;min-width:0}

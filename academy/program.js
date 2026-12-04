@@ -137,7 +137,7 @@ function updateCatalog() {
         const status = complete ? 'Пройден'
           : !canOpen(lesson) ? 'Скоро'
             : ready && lesson.reviewPending ? 'Пробный урок'
-            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'writing34', 'writing45', 'literacy34', 'literacy45', 'literacy56', 'logic34', 'logic45', 'speech34', 'speech45', 'speech56'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
+            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'writing34', 'writing45', 'literacy34', 'literacy45', 'literacy56', 'logic34', 'logic45', 'logic56', 'speech34', 'speech45', 'speech56'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
         row.append(element('span', 'course-status', status));
         const arrow = element('span', 'course-open-arrow', '→');
         arrow.setAttribute('aria-hidden', 'true');
@@ -188,6 +188,9 @@ function updateCatalog() {
   if (course.id==='literacy-4-5'){
     const workshop=element('a','academy-button','Свободная звуковая мастерская');
     workshop.href='crystal-workshop.html';catalog.prepend(workshop);
+  }
+  if (course.id==='logic-5-6') {
+    catalog.prepend(element('p','','Великий механизм мудрости остановился. Помоги Луми найти семь шестерёнок и вернуть порядок в Королевство загадок.'));
   }
   if (courseCompleted(course)) {
     const celebration = element('a', 'academy-button', ['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : 'Праздник открытий ✨');

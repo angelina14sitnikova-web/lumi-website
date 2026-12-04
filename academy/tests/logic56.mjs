@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import {findCourse,practiceIsReady,saveCompletion,moduleStars} from '../course-model.js';
+import {base,solutions,stageAnswer} from '../logic56/model.js';
+
+const course=findCourse('logic-5-6');
+const stored=new Map();
+globalThis.localStorage={getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,value)};
+assert.equal(course.modules.length,7);
+assert.equal(course.modules.flatMap(module=>module.lessons).length,42);
+const ids=new Set();
+function solve(r){
+  const valid=solutions(r);
+  switch(r.mode){
+    case 'choose':case 'compare':return r.all?valid:valid[0];
+    case 'features':case 'group':case 'pattern':return valid;
+    case 'rule':return valid[0];
+    case 'pairs':case 'order':return valid[0];
+    case 'slots': {
+      function assign(index,used) {
+        if(index===valid.length)return [...used];
+        for(const candidate of valid[index]) if(!used.includes(candidate)){
+          const result=assign(index+1,[...used,candidate]);if(result)return result;
+        }
+      }
+      return assign(0,[]);
+    }
+    case 'builder':return {...(r.target??base),confirmed:true};
+    case 'ownRule': {
+      const key=r.options[0], objects=r.objects;
+      for(let i=0;i<objects.length;i++)for(let j=i+1;j<objects.length;j++)if(objects[i][key]===objects[j][key])
+        return {key,pair:[i,j],confirmed:true};
+    }
+  }
+}
+let lessons=0,scenes=0,tasks=0,rounds=0;
+for(const module of course.modules){
+  for(const entry of module.lessons){
+    if(!practiceIsReady(entry))continue;
+    lessons++;
+    assert.equal(entry.scenes.length,3,entry.id);
+    assert.equal(entry.practice.length,5,entry.id);
+    scenes+=entry.scenes.length;
+    tasks+=entry.practice.length;
+    for(const scene of entry.scenes){
+      assert(!ids.has(scene.id));
+      ids.add(scene.id);
+      assert(stageAnswer(scene.example,solve(scene.example)),scene.id);
+    }
+    const responses=entry.practice.map(task=>{
+      assert(!ids.has(task.id));ids.add(task.id);
+      return task.rounds.map(round=>{
+        rounds++;
+        const answer=solve(round);
+        assert(stageAnswer(round,answer),task.id+' '+round.instruction);
+        assert(!stageAnswer(round,false),task.id);
+        if(round.mode==='builder'&&round.target){
+          for(const key of round.keys)assert(!stageAnswer(round,{...answer,[key]:'invalid'}));
+        }
+        if(round.mode==='choose'&&round.all)assert(!stageAnswer(round,answer.concat(answer[0])));
+        return answer;
+      });
+    });
+    const stars=moduleStars(course,module);
+    assert(!saveCompletion(course,module,entry,[]));
+    assert(saveCompletion(course,module,entry,responses));
+    assert(saveCompletion(course,module,entry,responses));
+    assert.equal(moduleStars(course,module),stars+1);
+  }
+}
+assert(lessons>=6);
+console.log({lessons,scenes,tasks,rounds});

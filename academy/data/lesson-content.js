@@ -157,7 +157,10 @@ import { island56 } from './speech56/island.js';
 
 import { palace56 } from './speech56/palace.js';
 
+import { research } from './logic56/research.js';
+
 export const lessonContent = {
+  ...research,
   ...palace56,
   ...island56,
   ...gallery56,

@@ -1,6 +1,9 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'logic-56-module-1', title: 'Сравнение и признаки' },
+  [{ id: 'logic-56-module-1', title: 'Сравнение и признаки',
+    location: 'Академия волшебных исследователей', cover: 'logic56/media/academy.webp',
+    reward: 'Великий исследователь', logicMedal: 'logic56/media/medal-1.png',
+    logicKey: 'Шестерёнка наблюдательности', logicKeyArt: 'logic56/media/gear-1.png' },
     ['logic-56-lesson-1-1', 'Сравниваем по трём признакам'],
     ['logic-56-lesson-1-2', 'Сравниваем по четырём признакам'],
     ['logic-56-lesson-1-3', 'Сравниваем по пяти признакам'],
