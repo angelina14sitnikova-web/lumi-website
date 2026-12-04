@@ -28,6 +28,8 @@ export function gem(item,{badge=true}={}) {
     (badge?'<rect x="3" y="95" width="30" height="21" rx="6" fill="#fff7de" stroke="'+dark+'"/><text x="18" y="110" text-anchor="middle" fill="'+dark+'" font-family="system-ui" font-size="12" font-weight="700">'+code+'</text>':''),'0 0 120 120');
 }
 const custom={
+  lumi56:'<image href="../images/lumi-transparent.png" x="9" y="13" width="162" height="154" preserveAspectRatio="xMidYMid meet"/>',
+  owl56:'<path d="M37 45l38 10h32l36-10-11 38q18 48-38 64-61-12-47-62z" fill="#aa91ba" stroke="#76648b" stroke-width="4"/><circle cx="71" cy="92" r="20" fill="#f3e8cc"/><circle cx="112" cy="92" r="20" fill="#f3e8cc"/><circle cx="72" cy="91" r="8" fill="#52678a"/><circle cx="110" cy="91" r="8" fill="#52678a"/><path d="m88 97 12 0-5 13z" fill="#c68e4e"/>',
   'wet-hands':'<path d="M48 54h52v15H48zm45 11h20v20H93z" fill="#829aa7"/><path d="M103 89v27m-8-12-5 17m19-17 5 17" stroke="#72b8cd" stroke-width="4" stroke-linecap="round"/><path d="M39 132q37-38 78-3l29 9-57 17q-18 5-49-11z" fill="#e8b890" stroke="#9e684e" stroke-width="4"/>',
   'soap-hands':'<path d="M39 132q36-46 78-3l29 9-57 17q-18 5-49-11z" fill="#e8b890"/><rect x="38" y="76" width="73" height="31" rx="11" fill="#c995b8"/><g fill="#e0f1ed" stroke="#96c6c1" stroke-width="3"><circle cx="120" cy="75" r="10"/><circle cx="140" cy="52" r="16"/><circle cx="99" cy="49" r="8"/></g>',
   'rinse-hands':'<path d="M41 54h55v15H41zm46 11h20v20H87z" fill="#829aa7"/><path d="M98 89q18 17 0 27-16-8 0-27z" fill="#8bc6d8"/><path d="M40 143q30-41 64-15l29-15 13 15-51 26z" fill="#e8b890"/><circle cx="121" cy="111" r="7" fill="#d1eee9"/>',

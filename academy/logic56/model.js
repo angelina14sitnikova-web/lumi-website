@@ -1,3 +1,4 @@
+import {spatialAnswers} from './riddles-model.js';
 import {investigationAnswer,solutionAnswers,outcome} from './experiment-model.js';
 import {geometryAnswer,jigsawAnswer,rotationAnswers,splitAnswers} from './geometry-model.js';
 import {robotAnswer,runProgram,sequenceAnswers} from './robot-model.js';
@@ -59,6 +60,7 @@ export function solutions(stage) {
     case 'split': return splitAnswers(stage);
     case 'rotation': return rotationAnswers(stage);
     case 'sequence': return sequenceAnswers(stage);
+    case 'spatial': return spatialAnswers(stage);
     case 'commandMatch': return stage.objects.map(object=>object.id);
     case 'robotPrediction': return [runProgram(stage.map,stage.example).position];
     case 'mapRoute':
@@ -84,6 +86,7 @@ export function stageAnswer(stage,value) {
     case 'robotPrediction':return expected.includes(value);
     case 'commandMatch':return Array.isArray(value)&&value.length===expected.length&&expected.every((id,i)=>id===value[i]);
     case 'sequence':
+    case 'spatial':
     case 'pairs':
     case 'order': return Array.isArray(value) && expected.some(entry=>entry.length===value.length &&
       (stage.mode==='pairs' ? sameSet(value,entry) : entry.every((part,index)=>part===value[index])));

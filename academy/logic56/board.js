@@ -5,6 +5,7 @@ import {effectArt,gem,illustration,itemLabel,labeled,mark} from './art.js';
 import {base,properties,solutions,stageAnswer,textFor} from './model.js';
 
 const toggle=(array,value)=>array.includes(value)?array.filter(id=>id!==value):[...array,value];
+import {mountSpatial} from './spatial-view.js';
 import {experimentView,solutionView} from './experiment-view.js';
 import {mountGeometry,mountJigsaw,mountVisualChoice} from './geometry-view.js';
 import {mountCommandMatch,mountRobot,mountSequence} from './robot-view.js';
@@ -13,7 +14,8 @@ import {conditionText,flagsFor,propertyName as prompt,CORRECT,RETRY} from './aud
 const categoryArt={'Одежда':'summer-shirt','Посуда':'cup','Транспорт':'bus','Фрукты':'apple','Мебель':'chair','Животные':'cat'};
 const marker=(key,value)=>categoryArt[key]?illustration({art:categoryArt[key]}):mark(key,value);
 
-export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule=null}={}) {
+export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule=null,free=false}={}) {
+  if(r.mode==='spatial')return mountSpatial(host,r,{demo,narrator,next});
   if(r.mode==='solution')return solutionView(host,r,{demo,narrator,next});
   if(['investigate','cause'].includes(r.mode))return experimentView(host,r,{demo,narrator,next});
   if(r.mode==='geometry')return mountGeometry(host,r,{demo,narrator,next});
@@ -291,7 +293,7 @@ export function mountBoard(host,r,{next=()=>{},narrator,demo=false,forbiddenRule
     }
     show(0);
   }
-  if(!demo)nav.append(button('Подсказка',()=>{showHint=true;render();feedback.textContent=r.hint;narrator?.speak(r.hint);}),
+  if(!demo&&!free)nav.append(button('Подсказка',()=>{showHint=true;render();feedback.textContent=r.hint;narrator?.speak(r.hint);}),
     button('Проверить',check,true));
   render();
   return {dispose,play};

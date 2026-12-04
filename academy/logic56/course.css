@@ -120,3 +120,32 @@ html:has(.relic-lesson){scroll-behavior:auto}
 .relic-solution{display:grid;align-content:center;justify-items:center;min-height:64px;width:clamp(98px,27vw,170px);gap:.25rem;padding:.4rem;border:1px solid #9fae99;background:#fffcf2;border-radius:11px;color:var(--relic-ink);font:inherit}
 .relic-solution svg{width:100%;height:50px}
 .relic-results{margin:0;text-align:left;padding-left:1.75rem}
+.relic-spatial-grid{display:grid;grid-template-columns:repeat(var(--relic-columns),minmax(0,1fr));gap:.35rem;width:100%}
+.relic-spatial-grid .relic-tile{width:min(100%,85px)}
+.relic-spatial-character{touch-action:none}
+.relic-miniatures{display:flex;justify-content:center;gap:.22rem}
+.relic-miniatures svg{width:26px;height:26px}
+#logic56-lab{padding:1rem}
+#logic56-lab .relic-cover{max-width:980px}
+.relic-projects{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem}
+.relic-project,.relic-maze-editor select{background:#f9f4e4;border:1px solid #b5c1a8;border-radius:10px;padding:.5rem}
+.relic-project h3{margin:.25rem}
+.relic-mechanism{max-width:980px}
+.relic-mechanism .relic-cover img{width:auto;margin:0}
+.relic-mechanism .relic-cover img:first-child{width:100%}
+.relic-mechanism-tray,.relic-mechanism-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin:1rem auto}
+.relic-mechanism-slots{padding:.75rem;border-radius:20px;background:#dce7dc;border:1px solid #aebdae}
+.relic-mechanism-slot{display:grid;align-content:start;justify-items:center;gap:.3rem;flex:0 1 118px;background:#fff9e8;border-radius:12px;padding:.4rem;font-size:.81rem}
+.relic-mechanism-slot p{margin:0}
+.relic-mechanism-slot .academy-button{font-size:.77rem;padding:.24rem .4rem}
+.relic-install{display:grid;justify-items:center;align-content:center;max-width:113px;min-height:84px;border:1px solid #a4b199;background:#fff9e8;border-radius:12px;color:#294c45;font:inherit;font-size:.79rem}
+.relic-install[aria-pressed=true]{outline:3px solid #3c9279}
+.relic-mechanism-slot img,.relic-install img{width:64px;height:64px;display:block;margin:auto}
+.relic-wheel-new{animation:relic-spin 1.15s ease both}
+.relic-festive{padding:1rem;border-radius:20px;background:linear-gradient(150deg,#fff1ce,#eaf0dc);animation:relic-finale-fade .7s ease both}
+.relic-stars{display:flex;gap:.2rem;justify-content:center;flex-wrap:wrap;max-width:490px;margin:1rem auto}
+.relic-stars svg{width:19px;height:19px}
+.relic-diploma-preview svg{width:min(100%,700px);height:auto;display:block;margin:auto;border-radius:9px}
+@keyframes relic-spin{from{transform:rotate(-180deg) scale(.7)}to{transform:rotate(0) scale(1)}}
+@keyframes relic-finale-fade{from{opacity:.55;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.relic-wheel-new,.relic-festive{animation:none}}
