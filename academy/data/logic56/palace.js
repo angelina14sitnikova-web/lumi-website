@@ -1,6 +1,6 @@
 import {clues,crystal as c} from '../../logic56/model.js';
 import {generateRiddle,randomMaze,spatialClueText} from '../../logic56/riddles-model.js';
-import {pathToGoal} from '../../logic56/robot-model.js';
+import {pathToGoal,runProgram} from '../../logic56/robot-model.js';
 import {lesson,round as r} from './builders.js';
 import {research} from './research.js';
 import {archive} from './archive.js';
@@ -42,8 +42,12 @@ const keyMap={...around,keys:{4:'gold'},doors:{2:'gold'},needKeys:['gold']};
 const midway={width:4,height:4,start:12,goal:3,walls:[5,6,9],via:[8,2]};
 const finalMap={width:5,height:4,start:15,goal:4,walls:[6,8,12,13],keys:{10:'gold'},
   doors:{4:'gold'},via:[10,2],needKeys:['gold']};
-const route=(instruction,map)=>r('mapRoute',instruction,
-  'Коснись соседних клеток, чтобы провести линию. Проверь обязательные точки и ключи.',{map,example:pathToGoal(map)});
+const route=(instruction,map,example=pathToGoal(map))=>r('mapRoute',instruction,
+  'Коснись соседних клеток, чтобы провести линию. Проверь обязательные точки и ключи.',{map,example});
+const finalPath=pathToGoal(finalMap);
+const gearStep=runProgram(finalMap,finalPath).visited.indexOf(2);
+const finalDelivery={...finalMap,items:{2:'gear'},needCarrying:'gear'};
+const carryGear=[...finalPath.slice(0,gearStep),'take',...finalPath.slice(gearStep)];
 const reuse=(content,m,l,t,k=0)=>content['logic-56-lesson-'+m+'-'+l].practice[t-1].rounds[k];
 export const palace=Object.fromEntries([
  lesson(7,1,'Одновременно применять два наглядных условия.',[
@@ -117,7 +121,7 @@ export const palace=Object.fromEntries([
   task('patternCorrection',reuse(valley,3,4,3),reuse(valley,3,5,4)),
   task('algorithmBuilder',reuse(mechanisms,4,5,5)),
   task('shapeComposition',reuse(mosaics,5,6,3)),
-  task('constraintPuzzle',generateRiddle(760,3),reuse(inventions,6,6,1),route('Доставь последнюю шестерёнку в центральный зал.',finalMap)),
+  task('constraintPuzzle',generateRiddle(760,3),reuse(inventions,6,6,1),route('Доставь последнюю шестерёнку в центральный зал.',finalDelivery,carryGear)),
  ]),
 ]);
 export const mazeRiddle=(seed,level)=>r('mapRoute','Проложи путь по карте.',

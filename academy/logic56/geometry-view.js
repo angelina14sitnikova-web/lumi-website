@@ -60,7 +60,7 @@ function pass(ui,result,next,narrator){
 }
 export function mountJigsaw(host,r,{demo=false,narrator,next=()=>{}}={}){
   const f=frame(host);let placed=Array(r.positions.length).fill(null),selected=null,show=r.support,
-    done=false,timer=null,separate=false;
+    done=false,timer=null,separate=false,animations=[];
   const fragments=[...r.cut].reverse();
   function place(piece,slot){
     if(demo||done||!r.positions.includes(slot))return;
@@ -101,10 +101,22 @@ export function mountJigsaw(host,r,{demo=false,narrator,next=()=>{}}={}){
     if(!r.whole)f.stage.append(field);
     if(!r.whole&&(!demo||r.separate||separate))f.stage.append(tray);
   }
-  const dispose=()=>{clearTimeout(timer);timer=null;};
+  const dispose=()=>{
+    clearTimeout(timer);timer=null;
+    for(const animation of animations)animation.cancel();
+    animations=[];
+  };
   function play(){
     dispose();placed=placed.map(()=>null);separate=true;show=true;render();
-    if(r.whole||r.separate)return;
+    if(r.whole||r.separate){
+      if(!reduced()){
+        const elements=r.whole?f.stage.querySelectorAll('.relic-jigsaw-sample svg'):f.stage.querySelectorAll('.relic-piece');
+        elements.forEach((element,index)=>animations.push(element.animate(
+          [{transform:r.whole?'scale(.85)':'translateY(-28px) scale(.8)',opacity:.25},
+            {transform:'none',opacity:1}],{duration:480,delay:index*110,fill:'backwards'})));
+      }
+      return;
+    }
     const animate=index=>{
       if(index===r.positions.length)return;
       placed[index]=r.positions[index];render();
@@ -216,10 +228,13 @@ function shapeImage(r,i,played=false){
   const position=14+72*pos, yp=y0+(y1-y0)*pos;
   const cut=(axis==='vertical'||axis==='cross'?'M'+position+' '+y0+'V'+y1+' ':'')+
     (axis==='horizontal'||axis==='cross'?'M14 '+yp+'H86':'');
-  if(played&&pos===.5&&axis==='vertical'){
+  if(played&&pos===.5){
+    const cuts=axis==='cross'?[[0,0,50,50,-1,-1],[50,0,50,50,1,-1],[0,50,50,50,-1,1],[50,50,50,50,1,1]]:
+      axis==='vertical'?[[0,0,50,100,-1,0],[50,0,50,100,1,0]]:[[0,0,100,50,0,-1],[0,50,100,50,0,1]];
     const id='part-'+(++unique);
-    return svgNode('0 0 100 100','<defs><clipPath id="'+id+'a"><rect width="50" height="100"/></clipPath><clipPath id="'+id+'b"><rect x="50" width="50" height="100"/></clipPath></defs>'+
-      '<g class="relic-halves-left" clip-path="url(#'+id+'a)">'+body+'</g><g class="relic-halves-right" clip-path="url(#'+id+'b)">'+body+'</g>');
+    const defs=cuts.map(([x,y,w,h],i)=>'<clipPath id="'+id+'-'+i+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath>').join('');
+    const layers=cuts.map(([, , , ,dx,dy],i)=>'<g class="relic-split-piece" style="--dx:'+(dx*7)+'px;--dy:'+(dy*7)+'px" clip-path="url(#'+id+'-'+i+')">'+body+'</g>').join('');
+    return svgNode('0 0 100 100','<defs>'+defs+'</defs>'+layers);
   }
   return svgNode('0 0 100 100',body+'<path d="'+cut+'" fill="none" stroke="#6e5346" stroke-width="3" stroke-dasharray="'+(played?'0':'5 3')+'"/>');
 }

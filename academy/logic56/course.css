@@ -153,3 +153,6 @@ html:has(.relic-lesson){scroll-behavior:auto}
 .relic-world-spark{object-fit:cover;border-radius:8px;animation:relic-finale-fade .7s ease both}
 @media (max-width:400px){.relic-cover img:nth-child(2){left:5%;height:71%}.relic-cover img:nth-child(3){right:5%;height:65%}}
 @media(prefers-reduced-motion:reduce){.relic-world-spark{animation:none}}
+.relic-split-piece{animation:relic-split 1.15s ease both}
+@keyframes relic-split{32%,100%{transform:translate(var(--dx),var(--dy))}65%{transform:translate(calc(var(--dx) * -1),calc(var(--dy) * -1))}}
+@media(prefers-reduced-motion:reduce){.relic-split-piece{animation:none}}

@@ -9,6 +9,7 @@ const symbols={
   take:'M23 70h54v18H23zM50 66V21M32 38l18-17 18 17',
   put:'M23 70h54v18H23zM50 14v50M32 46l18 18 18-18',
   activate:'M18 86h64V69H18zm13-23V47q0-12 19-12t19 12v16M50 22V10m-21 17-11-9m53 9 11-9',
+  gear:'M45 10h10l4 14 12 5 13-7 7 8-8 12 4 14 12 5-2 10-15 1-9 10 2 14-10 4-7-12-14-2-9 11-9-5 5-14-8-12-15-1-2-10 13-6 3-13-8-11 7-8 13 7 12-5zm-9 43a15 15 0 1 0 30 0 15 15 0 1 0-30 0z',
   home:'M20 52 50 21l31 31v32H20zM43 83V61h15v23',
   goal:'M28 89V17m0 7h51L66 43l13 17H28',
   wall:'M10 28h80v53H10zm0 26h80M34 28v26m33 0v27',
@@ -19,10 +20,10 @@ const symbols={
   jade:'M50 15 83 40 73 74 50 88 27 74 17 40zM17 40h66m-33 48-13-48 13-25 13 25z',
 };
 const machine='<rect x="17" y="23" width="66" height="51" rx="14" fill="#7293a6" stroke="#435c6e" stroke-width="4"/><path d="M50 24V10" stroke="#435c6e" stroke-width="5"/><circle cx="50" cy="11" r="6" fill="#e1ae61"/><rect x="24" y="37" width="52" height="25" rx="9" fill="#dbe9e2"/><circle cx="39" cy="49" r="4" fill="#416878"/><circle cx="61" cy="49" r="4" fill="#416878"/><rect x="22" y="71" width="18" height="10" rx="4" fill="#435c6e"/><rect x="60" y="71" width="18" height="10" rx="4" fill="#435c6e"/>';
-const tints={goal:'#d6a354',home:'#96baa8',wall:'#ad9b89',key:'#edca6d',door:'#a78362',visit:'#d7aa72',amber:'#ecc274',jade:'#89c1a8'};
+const tints={gear:'#d7aa62',goal:'#d6a354',home:'#96baa8',wall:'#ad9b89',key:'#edca6d',door:'#a78362',visit:'#d7aa72',amber:'#ecc274',jade:'#89c1a8'};
 export function robotIcon(id){
   if(id==='robot')return image(machine,'0 0 100 100');
-  return image('<path d="'+symbols[id]+'" fill="'+(tints[id]??'none')+'" stroke="#354d5c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>','0 0 100 100');
+  return image('<path fill-rule="evenodd" d="'+symbols[id]+'" fill="'+(tints[id]??'none')+'" stroke="#354d5c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>','0 0 100 100');
 }
 const lessonFeedback='Получилось!';
 function finish(nav,feedback,result,next,narrator){
@@ -44,7 +45,7 @@ export function renderMap(map,state,onCell,{chosen=null,trace=[]}={}){
       [map.keys?.[i]&&!state.keys.includes(map.keys[i]),'key','Ключ'],
       [map.doors?.[i]&&!state.doors.includes(i),'door','Закрытая дверь'],
       [map.switches?.includes(i),'activate',state.activated.includes(i)?'Механизм работает':'Кнопка механизма'],
-      [state.items[i],state.items[i]==='amber'?'amber':'jade','Кристалл'],
+      [state.items[i],state.items[i],state.items[i]==='gear'?'Шестерёнка':'Кристалл'],
       [map.characters?.includes(i),'robot','Персонаж'],
       [i===state.position,'robot','Помощник'],
     ]){
@@ -104,7 +105,7 @@ export function mountRobot(host,r,{demo=false,narrator,next=()=>{},sandbox=false
     });
     stage.append(map);
     if(state.carrying){
-      const bag=el('div','relic-bag');bag.append(robotIcon(state.carrying==='amber'?'amber':'jade'),el('span','','Кристалл у помощника'));stage.append(bag);
+      const bag=el('div','relic-bag');bag.append(robotIcon(state.carrying),el('span','',state.carrying==='gear'?'Шестерёнка у помощника':'Кристалл у помощника'));stage.append(bag);
     }
     const track=el('div','relic-program');
     program.forEach((id,index)=>{

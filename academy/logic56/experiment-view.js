@@ -77,7 +77,7 @@ function diagram(kind,setting,result){
 export function solutionView(host,r,{demo=false,narrator,next=()=>{}}={}){
   const board=el('section','relic-board'), bank=el('div','relic-options'),status=el('p','relic-feedback'),nav=el('div','lesson-actions');
   status.setAttribute('role','status');board.append(bank,status,nav);host.append(board);
-  let picked=null,done=false;
+  let picked=null,done=false,animations=[];
   const valid=solutionAnswers(r);
   function paint(){
     bank.replaceChildren();
@@ -91,13 +91,21 @@ export function solutionView(host,r,{demo=false,narrator,next=()=>{}}={}){
       bank.append(b);
     });
   }
-  function play(){picked=valid[0];paint();}
+  function dispose(){for(const item of animations)item.cancel();animations=[];}
+  function play(){
+    dispose();picked=valid[0];paint();
+    if(reduced())return;
+    for(const option of bank.children){
+      option.querySelectorAll('rect').forEach((detail,index)=>animations.push(detail.animate(
+        [{opacity:.18},{opacity:1}],{duration:320,delay:index*190,fill:'backwards'})));
+    }
+  }
   if(!demo)nav.append(button('Подсказка',()=>{status.textContent=r.hint;narrator?.speak(r.hint);}),button('Проверить',()=>{
     if(!valid.includes(picked)){status.textContent=r.hint;return;}
     done=true;paint();status.textContent='Получилось!';narrator?.speak('Получилось!');
     nav.replaceChildren(button('Дальше',()=>next(picked),true));
   },true));
-  paint();return {play,dispose(){}};
+  paint();return {play,dispose};
 }
 export function experimentView(host,r,{demo=false,narrator,next=()=>{},free=false}={}){
   const board=el('section','relic-board'),stage=el('div','relic-play');

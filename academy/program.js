@@ -210,7 +210,7 @@ function openModuleFromHash() {
 }
 
 if (course) {
-  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'writing-3-4', 'writing-4-5', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'logic-3-4', 'logic-4-5', 'speech-3-4', 'speech-4-5', 'speech-5-6'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
+  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'writing-3-4', 'writing-4-5', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'logic-3-4', 'logic-4-5', 'logic-5-6', 'speech-3-4', 'speech-4-5', 'speech-5-6'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
     element('span', 'course-age-label', '· ' + course.age));
   const counts = courseCounts(course);
   const count = document.querySelector('#course-count');
@@ -235,10 +235,14 @@ if (course) {
     main.dataset.speechCourse = '';
     document.querySelector('#course-room .academy-age-lumi').src = '../images/lumi-transparent.png';
   }
-  if (['logic-3-4','logic-4-5'].includes(course.id)) {
+  if (['logic-3-4','logic-4-5','logic-5-6'].includes(course.id)) {
     main.dataset.logicCourse = '';
-    document.querySelector('#course-room .academy-age-lumi').src =
-      course.id==='logic-4-5'?'logic45/media/lumi-1.webp':'../images/lumi-transparent.png';
+    const portraits={
+      'logic-3-4':'../images/lumi-transparent.png',
+      'logic-4-5':'logic45/media/lumi-1.webp',
+      'logic-5-6':'logic56/media/lumi-1.webp',
+    };
+    document.querySelector('#course-room .academy-age-lumi').src=portraits[course.id];
   }
   const art = document.querySelector('#course-room-art');
   art.alt = course.room.alt;

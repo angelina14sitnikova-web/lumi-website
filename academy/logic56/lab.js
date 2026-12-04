@@ -20,7 +20,7 @@ const root=document.querySelector('#logic56-lab'),course=findCourse('logic-5-6')
 const params=new URLSearchParams(location.search);
 const narrator=createNarrator();
 const pattern=course.modules[2].lessons[5].practice[0].rounds[0];
-let view=params.get('view')==='workshop'?'workshop':'lab',selected=Math.min(7,Math.max(1,Number(params.get('mode'))||1)),
+let view=params.get('view')==='workshop'?'workshop':'lab',selected=Math.min(7,Math.max(1,Number.parseInt(params.get('mode'),10)||1)),
   active=null, authored=0, generation=0, seed=Date.now()>>>0,level=1;
 function dispose(){active?.dispose();active=null;narrator.stop();}
 addEventListener('pagehide',dispose);
