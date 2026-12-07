@@ -19,7 +19,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
  let expected=answerFor(r);
  const clock=makeClock(), slotHistory=[];
  const pool=r.options??[];
- const defaultSample=r.sample;
+ const defaultSample=r.sample,defaultClips=r.clips,defaultSolution=r.solution;
  let phase=r.study?'study':'ready',response=[],selected=null,slots=r.preset?[...r.preset]:Array(r.sample?.length??0).fill(null),
   frame=0,display=0,operation=0,done=false,zoom=false,slow=false,paused=false,delay=r.delay??0,
   hint=false,disposed=false,modelPaused=false,seen=false,choiceSide=0,layoutVariant=false;
@@ -32,6 +32,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
  };
  const visibility=()=>{
   clock.resetTimestamp();
+  if(document.hidden)audio?.stop();
   if(document.hidden&&phase==='listening'){
    operation++;audio?.stop();phase='study';status.textContent='Показ приостановлен. Можно воспроизвести его снова.';render();
   }
@@ -67,7 +68,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
  function select(id,ordered=false){
   if(done||demo)return;
   response=ordered?[...response,id]:toggle(response,id);
-  if(ordered&&response.length>expected.length)response.shift();
+  if(ordered&&response.length>expected.length){response.pop();announce('Убери последнюю карточку, если хочешь её заменить.');return;}
   onEdit({response});render();
  }
  function check(answer){
@@ -99,9 +100,12 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
    rules.append(b);
   }
   if(r.signal)addText(stage,r.signal);
-  if(r.type==='modalitySwitching')addText(stage,'Смотрим');
+  if(r.type==='modalitySwitching')signal('eye','Смотрим');
   if(rules.children.length)stage.append(rules);
   if(r.sampleObjects)row(r.sampleObjects);
+ }
+ function signal(icon,text){
+  const badge=el('div','harbor-signal');badge.append(picture(icon),el('strong','',text));stage.append(badge);
  }
  function searchBoard(){
   conditions();
@@ -202,11 +206,14 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
    response.push(candidate);selected=null;onEdit({response});
    announce('Выполнено '+response.length+' из '+expected.length+'.');render();
   }
+  const placements=new Map();
+  for(const recorded of r.steps.slice(0,response.length)){
+   if(recorded.destination)placements.set(recorded.object,recorded.destination);
+   else if(recorded.verb==='return')placements.delete(recorded.object);
+  }
   for(const destination of r.destinations??[]){
    const container=el('div','harbor-destination');container.append(itemTile(destination,null,{mode:'sample'}));
-   for(const recorded of r.steps.slice(0,response.length).filter(step=>step.destination===destination)){
-    container.append(itemTile(recorded.object,null,{mode:'sample'}));
-   }
+   for(const [object,current] of placements)if(current===destination)container.append(itemTile(object,null,{mode:'sample'}));
    sceneLayout.append(container);
    const item=button(name(destination),()=>move(r.placementVerb??'put',destination));item.dataset.destination=destination;
    destinationBank.append(item);
@@ -232,7 +239,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   }else optionBank();
  }
  function audioBoard(){
-  if(r.type==='modalitySwitching')addText(stage,'Слушаем');
+  if(r.type==='modalitySwitching')signal('ear','Слушаем');
   if(phase==='study'||phase==='listening')return;
   optionBank({play:r.type==='soundSequenceMemory'});
  }
@@ -322,10 +329,10 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
    board.append(b);
   }
   movingNodes=[];
-  if(!route&&(!seen||phase!=='answer')){
+  if(!route){
    for(const actor of r.actors){
     const node=el('span','harbor-actor');node.append(picture(actor.art));
-    if(phase!=='running'&&actor.id===r.target&&!seen)node.classList.add('harbor-mark');
+    if((phase!=='running'&&!seen||demo&&seen)&&actor.id===r.target)node.classList.add('harbor-mark');
     board.append(node);movingNodes.push(node);
    }
   }
@@ -420,7 +427,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   if(r.mode==='track'||r.mode==='observe'||r.mode==='route'&&phase==='study'||r.sequential&&phase==='study'||
       r.mode==='actions'&&r.study&&!r.clips?.length&&phase==='study'){
    actions.append(button(seen?'Посмотреть ещё раз':'Начать показ',()=>{void playVisual();},true));
-   actions.append(button(slow?'Обычная скорость':'Медленнее',()=>{slow=!slow;render();}));
+   actions.append(button(slow?'Обычная скорость':'Медленнее',()=>{slow=!slow;if(phase==='running')void playVisual();else render();}));
   }
   if(r.mode==='track'||r.mode==='observe'||r.mode==='route'||r.sequential||phase==='waiting'){
    actions.append(button(paused?'Продолжить показ':'Пауза',()=>{paused=!paused;clock.setPaused(paused);render();}));
@@ -440,6 +447,12 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
     picker.value=delay;picker.addEventListener('change',()=>{delay=Number(picker.value);});actions.append(picker);
    }
    actions.append(button('Готово, скрыть образец',()=>{void hide();},true));return;
+  }
+  if(r.type==='soundSequenceMemory'&&phase==='study'&&defaultClips.length>2){
+   actions.append(button(r.clips.length===2?'Вернуть всю последовательность':'Начать с двух звуков',()=>{
+    const full=r.clips.length===2,clips=full?defaultClips:defaultClips.slice(0,2);
+    r={...r,clips,solution:full?defaultSolution:defaultSolution.slice(0,2)};expected=answerFor(r);render();
+   }));
   }
   if(r.clips?.length||r.mode==='rhythm'){
    actions.append(button(r.mode==='actions'?'Прослушать поручение':'Прослушать образец',()=>{

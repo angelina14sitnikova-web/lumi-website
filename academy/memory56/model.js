@@ -53,6 +53,7 @@ export function correct(round,value){
  const expected=answerFor(round);
  if(!Array.isArray(value)||!Array.isArray(expected))return false;
  if(round.mode==='rhythm'&&!round.options)return rhythmMatches(round.intervals,value);
+ if(round.type==='soundSequenceMemory'&&!round.supportDisabled&&expected.length>2&&value.length===2)return sameOrder(value,expected.slice(0,2));
  if(round.ordered||['place','track','route','rhythm','actions'].includes(round.mode))return sameOrder(value,expected);
  if(round.type==='visualSetMemory'&&!round.supportDisabled&&expected.length>3&&value.length===3)return sameGroup(value,expected.slice(0,3));
  return sameGroup(value,expected);

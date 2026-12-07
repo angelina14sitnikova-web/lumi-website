@@ -1,24 +1,13 @@
 import {button,el} from '../writing/ui.js';
-import {graphic,link,styles} from '../logic/ui.js';
+import {graphic,link} from '../logic/ui.js';
 import {lessonUrl,moduleStars,programUrl,saveCompletion} from '../course-model.js';
 import {celebrationUrl,courseCompleted} from '../activities/celebration.js';
 import {mountBoard} from './board.js';
 import {makeAudio} from './audio.js';
 import {correct,check} from './model.js';
 
-export const adult='Если озвучка недоступна, попроси взрослого прочитать инструкцию. Для музыкальных заданий понадобится звук.';
-export function harborStyle(){
- styles();
- if(document.querySelector('[data-harbor-style]'))return;
- const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL('./course.css',import.meta.url);sheet.dataset.harborStyle='';
- document.head.append(sheet);
-}
-export function cover(module,world){
- const hero=el('figure','harbor-hero');
- hero.append(graphic(module.cover),graphic('memory56/media/lumi-'+world+'.webp','Луми'),
-  graphic(module.guideArt,module.guide),el('figcaption','',module.location+' · '+module.guide));
- return hero;
-}
+import {adult,cover,harborStyle} from './ui.js';
+
 export async function startMemory56({root,course,module,lesson}){
  harborStyle();
  const audio=await makeAudio(lesson,lesson.world);
@@ -67,7 +56,15 @@ export async function startMemory56({root,course,module,lesson}){
   board=mountBoard(host,current.example,{demo:true,audio});
   if(!current.example.clips?.length&&current.example.mode!=='rhythm')board.play();
   if(scene>0)menu.append(button('Предыдущая сцена',()=>{scene--;explain();}));
-  menu.append(button('Повторить показ',()=>board.play()),button(scene===2?'Перейти к практике':'Следующая сцена',()=>{
+  let paused=false;
+  const pause=button('Пауза',()=>{
+   paused=!paused;pause.textContent=paused?'Продолжить показ':'Пауза';
+   if(paused)board.pause();else board.resume();
+  });
+  const repeat=button('Повторить показ',()=>{paused=false;pause.textContent='Пауза';board.play();});
+  menu.append(repeat);
+  if(!current.example.clips?.length&&current.example.mode!=='rhythm')menu.append(pause);
+  menu.append(button(scene===2?'Перейти к практике':'Следующая сцена',()=>{
    if(scene===2)practice();else{scene++;explain();}
   },true));
  }

@@ -62,3 +62,42 @@ html:has(.harbor-lesson){scroll-behavior:auto}
  .harbor-controls button{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.harbor-decorative svg,.harbor-decorative img,.harbor-witness{animation:none}}
+.harbor-lesson :is(h1,h2){color:#204963}
+.harbor-editor,.harbor-lab,.harbor-lighthouse{margin:1rem auto;padding:clamp(.65rem,2vw,1.4rem);max-width:950px;background:#fff9ed;border:1px solid #d5cfb6;border-radius:20px}
+.harbor-editor .harbor-cells{margin:.8rem auto}
+.harbor-lesson :is(input[type=text],input:not([type]),select){min-height:44px;padding:.6rem;max-width:95%;border:1px solid #809f9d;border-radius:10px;background:#fffdf6;color:#264e60;font:inherit}
+.harbor-archipelago{position:relative;max-width:1030px;margin:1rem auto;background:#34697e;border-radius:24px;min-height:560px;overflow:hidden}
+.harbor-archipelago>svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.harbor-islands{position:relative;min-height:560px}
+.harbor-island{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:clamp(135px,20vw,200px);padding:.6rem;border:2px solid #abc8cb;border-radius:18px;background:#fff8e4;color:#204963;line-height:1.28;text-decoration:none}
+.harbor-island :is(strong,span){display:block;font-size:.81rem}
+.harbor-island img{width:55px;height:40px;border-radius:10px;object-fit:cover}
+.harbor-island img:not(:first-child){width:28px;height:28px;object-fit:contain}
+.harbor-lighted{box-shadow:0 0 19px #fff3ad7d;background:#fff0c1;border-color:#f5d477}
+.harbor-sockets,.harbor-party{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin:1rem 0}
+.harbor-socket{width:112px;min-height:110px!important;padding:.35rem;border:2px solid #aac2c6;border-radius:20px;background:#eef0e1;color:#294c60;font:inherit;line-height:1.2;font-size:.82rem}
+.harbor-socket img,.harbor-party img{width:50px;height:50px;object-fit:contain;display:block;margin:auto}
+.harbor-socket:not(:disabled) img{opacity:.52}
+.harbor-socket:disabled{background:#ffefb5;border-color:#dbb66a;color:#294c60}
+.harbor-socket:disabled img{animation:harbor-glow .8s ease-out}
+.harbor-lit{background:radial-gradient(ellipse,#ffeeb7,transparent 71%)}
+.harbor-restored .harbor-hero:after{content:'';position:absolute;left:50%;top:33%;width:48%;height:37%;background:conic-gradient(from 89deg at 0% 50%,transparent 0deg,#ffeeb37d 17deg,transparent 37deg);animation:harbor-glow 2s ease-out both;pointer-events:none}
+.harbor-party img{width:75px;height:75px;margin:0;animation:harbor-glow .8s ease-out}
+.harbor-diploma{margin:1rem auto;width:min(100%,660px)}
+.harbor-diploma svg{width:100%;height:auto}
+.harbor-print,.relic-print{display:none}
+@keyframes harbor-glow{0%{opacity:.2;filter:brightness(.7)}100%{opacity:1;filter:brightness(1)}}
+@media(max-width:650px){
+ .harbor-islands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:.7rem;min-height:0}
+ .harbor-archipelago{min-height:0}
+ .harbor-island{position:relative;inset:auto;transform:none;width:auto}
+}
+@media(prefers-reduced-motion:reduce){.harbor-restored .harbor-hero:after,.harbor-party img,.harbor-socket:disabled img{animation:none}}
+@media print{
+ body:has(.harbor-print,.relic-print)>:not(.harbor-print,.relic-print){display:none!important}
+ .harbor-print,.relic-print{display:block!important}
+ .harbor-print svg,.relic-print img{display:block;width:100%;max-height:92vh}
+ .harbor-print svg+svg{break-before:page}
+}
+.harbor-signal{display:flex;align-items:center;gap:.45rem;background:#e5efdf;border-radius:12px;padding:.18rem .6rem}
+.harbor-signal svg{display:block;width:40px;height:40px}
