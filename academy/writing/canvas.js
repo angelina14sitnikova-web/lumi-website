@@ -4,6 +4,7 @@ const brushes = {
   pencil: {opacity:1, size:.72},
   brush: {opacity:.88, size:1.35},
   wax: {opacity:.81, size:1.05},
+  marker: {opacity:.57,size:1.6},
   eraser: {opacity:1, size:1.6},
 };
 const midpoint = (a,b) => ({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -13,6 +14,11 @@ export function boardPoint(rect, x, y) {
 }
 
 export function paintStroke(ctx,stroke) {
+  if(stroke.tool==='fill'){
+    ctx.save();ctx.fillStyle=stroke.color;
+    for(const [x,y,width] of stroke.runs)ctx.fillRect(x*2,y*2,width*2,2);
+    ctx.restore();return;
+  }
   const [first,...rest]=stroke.points;
   if(!first) return;
   const brush=brushes[stroke.tool]??brushes.brush;
@@ -37,18 +43,19 @@ export function paintStroke(ctx,stroke) {
     ctx.moveTo(first.x,first.y);
     rest.forEach((point,i)=>{
       const next=rest[i+1];
-      if(!next) ctx.lineTo(point.x,point.y);
+      if(!next||stroke.object) ctx.lineTo(point.x,point.y);
       else {
         const middle=midpoint(point,next);
         ctx.quadraticCurveTo(point.x,point.y,middle.x,middle.y);
       }
     });
-    ctx.stroke();
+    if(stroke.object){ctx.closePath();ctx.fill();}
+    else ctx.stroke();
   }
   ctx.restore();
 }
 
-export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false,beforeStroke=()=>false}={}) {
+export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false,beforeStroke=()=>false,sampleDistance=.45}={}) {
   const ctx=canvas.getContext('2d');
   const cache=document.createElement('canvas'),cached=cache.getContext('2d');
   let cacheDirty=true;
@@ -90,7 +97,7 @@ export function createDrawing(canvas,{strokes=[],change=()=>{},fixedWidth=false,
   function add(event){
     const point=position(event), points=active.stroke.points;
     if(point.x<0||point.y<0||point.x>BOARD.width||point.y>BOARD.height) return false;
-    if(distance(points.at(-1),point)>.45) points.push(point);
+    if(distance(points.at(-1),point)>sampleDistance) points.push(point);
     return true;
   }
   function finish(event,addEnd){

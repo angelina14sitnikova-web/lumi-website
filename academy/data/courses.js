@@ -83,6 +83,7 @@ const ageGroups = [
       {
         ...writing,
         modules: writing56,
+        nameForCourse:'Луми и тайна золотого пера',
         room: { image: 'assets/writing-classroom-5-6.webp', alt: 'Творческая мастерская с бумагой, карандашами и альбомом', width: 600, height: 600 },
       },
     ],

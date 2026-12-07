@@ -173,7 +173,23 @@ import {wind as memory56Wind} from './memory56/wind.js';
 import {library as memory56Library} from './memory56/library.js';
 import {lighthouse as memory56Lighthouse} from './memory56/lighthouse.js';
 
+import {hands as writing56Hands} from './writing56/hands.js';
+import {roads as writing56Roads} from './writing56/roads.js';
+import {curves as writing56Curves} from './writing56/curves.js';
+import {shapes as writing56Shapes} from './writing56/shapes.js';
+import {maps as writing56Maps} from './writing56/maps.js';
+import {ornaments as writing56Ornaments} from './writing56/ornaments.js';
+import {academy as writing56Academy} from './writing56/academy.js';
+
 export const lessonContent = {
+  ...writing56Hands,
+  ...writing56Roads,
+  ...writing56Curves,
+  ...writing56Shapes,
+  ...writing56Maps,
+  ...writing56Ornaments,
+  ...writing56Academy,
+
   ...memory56Island,
   ...memory56Valley,
   ...memory56Station,

@@ -79,7 +79,7 @@ export function makeGallery({open,exhibition=false,course='writing-3-4'}={}){
   const list=el('div','write-gallery-list');
   const status=el('p','write-feedback');
   status.setAttribute('role','status');
-  view.append(el('h2','',exhibition?'Рисунки на выставке':course==='writing-4-5'?'Мои шедевры':'Мои рисунки'),status,list);
+  view.append(el('h2','',exhibition?'Рисунки на выставке':['writing-4-5','writing-5-6'].includes(course)?'Мои шедевры':'Мои рисунки'),status,list);
   if(!exhibition)view.append(el('p','write-gallery-note','Рисунки хранятся в этом браузере. Очистка его данных может удалить галерею. Важные рисунки можно скачать в PNG.'));
   let urls=[],generation=0;
   function disposeUrls(){
@@ -108,7 +108,7 @@ export function makeGallery({open,exhibition=false,course='writing-3-4'}={}){
         photo.loading='lazy';
         const tools=el('div','write-controls');
         if(open)tools.append(button('Открыть',()=>open(item.id)));
-        if(course==='writing-4-5'&&!exhibition)tools.append(button('Создать копию',async()=>{
+        if(['writing-4-5','writing-5-6'].includes(course)&&!exhibition)tools.append(button('Создать копию',async()=>{
           try{await saveDrawing({...item,id:undefined,created:undefined,png:blob});await show();}
           catch{status.textContent='Не удалось создать копию. Рисунок можно скачать в PNG.';}
         }));
@@ -125,7 +125,7 @@ export function makeGallery({open,exhibition=false,course='writing-3-4'}={}){
           tools.append(del);
         }
         card.append(photo);
-        if(course==='writing-4-5'){
+        if(['writing-4-5','writing-5-6'].includes(course)){
           const date=new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium'}).format(item.created??item.updated);
           card.append(el('h3','',item.title||'Рисунок'),el('p','write-status',date));
         }

@@ -142,7 +142,7 @@ function updateCatalog() {
         const status = complete ? 'Пройден'
           : !canOpen(lesson) ? 'Скоро'
             : ready && lesson.reviewPending ? 'Пробный урок'
-            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'memory56', 'writing34', 'writing45', 'literacy34', 'literacy45', 'literacy56', 'logic34', 'logic45', 'logic56', 'speech34', 'speech45', 'speech56'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
+            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'memory56', 'writing34', 'writing45', 'writing56', 'literacy34', 'literacy45', 'literacy56', 'logic34', 'logic45', 'logic56', 'speech34', 'speech45', 'speech56'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
         row.append(element('span', 'course-status', status));
         const arrow = element('span', 'course-open-arrow', '→');
         arrow.setAttribute('aria-hidden', 'true');
@@ -164,6 +164,12 @@ function updateCatalog() {
   if(course.id==='memory-4-5'){
     const lab=element('a','academy-button','Лаборатория воспоминаний');
     lab.href='memory-lab.html';catalog.prepend(lab);
+  }
+  if(course.id==='writing-5-6'){
+    const links=[['Карта мастерских',celebrationUrl(course)],['Свободная графическая лаборатория','writing56-hall.html'],
+      ['Художественная студия','writing56-hall.html?view=studio'],['Печатные задания A4','writing56-hall.html?view=print']];
+    catalog.prepend(...links.map(([title,url])=>{const action=element('a','academy-button',title);action.href=url;return action;}),
+      element('p','','Помоги Луми и семи Хранителям вернуть свет Золотому перу. Дополняй игры рисованием карандашом на бумаге.'));
   }
   if (['writing-3-4','writing-4-5'].includes(course.id)) {
     const studio = element('a', 'academy-button', 'Свободная мастерская');
@@ -206,7 +212,7 @@ function updateCatalog() {
     catalog.prepend(lab,workshop,element('p','','Великий механизм мудрости остановился. Помоги Луми найти семь шестерёнок и вернуть порядок в Королевство загадок.'));
   }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', ['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-5-6' ? 'Великий маяк воспоминаний' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : course.id === 'logic-5-6' ? 'Великий механизм мудрости' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', course.id==='writing-5-6'?'Академия Золотого пера':['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-5-6' ? 'Великий маяк воспоминаний' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : course.id === 'logic-5-6' ? 'Великий механизм мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }
@@ -221,7 +227,7 @@ function openModuleFromHash() {
 }
 
 if (course) {
-  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'memory-5-6', 'writing-3-4', 'writing-4-5', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'logic-3-4', 'logic-4-5', 'logic-5-6', 'speech-3-4', 'speech-4-5', 'speech-5-6'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
+  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'memory-5-6', 'writing-3-4', 'writing-4-5', 'writing-5-6', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'logic-3-4', 'logic-4-5', 'logic-5-6', 'speech-3-4', 'speech-4-5', 'speech-5-6'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
     element('span', 'course-age-label', '· ' + course.age));
   const counts = courseCounts(course);
   const count = document.querySelector('#course-count');

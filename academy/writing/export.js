@@ -32,7 +32,7 @@ export async function picturePng({backdrop,ink,readPaper},scale=2){
 export function installDrawingExport(context,{id,items,onSave,course,created,title,outlines,finalWork,baseItems}={}){
   const status=el('p','write-feedback');
   status.setAttribute('role','status');
-  const advanced=course==='writing-4-5';
+  const advanced=['writing-4-5','writing-5-6'].includes(course);
   let active=false,current=id,createdAt=created;
   const field=el('input','write-drawing-title ym-disable-keys');
   field.type='text';field.maxLength=80;field.value=title??'';

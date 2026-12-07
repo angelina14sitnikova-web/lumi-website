@@ -4,7 +4,7 @@ import {BOARD,drawnRoute,pathPosition,samplePath,traceProgress} from './geometry
 import {mark,polyline} from './pictures.js';
 import {button,el,reduced,svg} from './ui.js';
 
-export const paperColors={plain:'#fffdf6',garden:'#f3fbec',clouds:'#f4f2ff',sunshine:'#fff1d8',grid:'#fffdf7',frame:'#fff5ed',rug:'#f7eef8'};
+export const paperColors={plain:'#fffdf6',garden:'#f3fbec',clouds:'#f4f2ff',sunshine:'#fff1d8',grid:'#fffdf7',frame:'#fff5ed',rug:'#f7eef8',white:'#ffffff',cream:'#fff2d6',dots:'#fffdf7',stripes:'#fffdf5'};
 const colors=[['#437eb5','Синий'],['#bd6885','Розовый'],['#538b73','Зелёный'],['#b96a48','Оранжевый'],['#8664ad','Фиолетовый'],['#a47a20','Жёлтый']];
 const tools=[['pencil','Карандаш'],['brush','Кисть'],['wax','Мелок'],['eraser','Ластик']];
 const viewBox=`0 0 ${BOARD.width} ${BOARD.height}`;
@@ -47,6 +47,7 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
   const studioTools=spec.type&&drawingMode;
   let sticker=null;
   const corridors=spec.corridors??[];
+  const traceCheck=spec.traceCheck,routeCheck=spec.routeCheck??drawnRoute,nextPoint=spec.nextPoint??continuation45;
   const targets=spec.targets??[];
   const templates=routeMode?corridors:targets.map(t=>t.points);
   const styles={tool:'brush',color:spec.color??colors[0][0],width:18};
@@ -86,6 +87,12 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
   function drawItems(){added.replaceChildren(...landmarks.map(({name,x,y,size})=>mark(name,x,y,size)));}
   drawItems();
   for(const outline of spec.outlines??[])border.append(polyline(outline,{'stroke':spec.outlineColor??'#d7aebd','stroke-width':spec.area?14:9}));
+  if(spec.reference?.length){
+    const sample=svg('svg',{viewBox,class:'pen-reference','aria-label':'Образец'});
+    sample.append(...spec.reference.map(path=>polyline(path,{stroke:'#775d97','stroke-width':12})));
+    const ref=el('figure','pen-reference-pane');ref.append(sample,el('figcaption','','Образец'));
+    scene.prepend(ref);
+  }
   if(spec.sampleDivider)border.append(polyline(spec.sampleDivider,{stroke:'#d6c2c0','stroke-width':3,'stroke-dasharray':'9 11'}));
   for(const sample of spec.samples??[])border.append(polyline(sample,{stroke:'#a66e90','stroke-width':13}));
   function guide(active=[],lines=[]){
@@ -97,20 +104,20 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
       }
       if(spec.type==='connectDots'){
         const dots=targets[index].dots??targets[index].checkpoints;
-        const next=continuation45(lines,targets[index],assist);
+        const next=nextPoint(lines,targets[index],assist);
         const nearest=dots.findIndex(point=>Math.hypot(point.x-next.x,point.y-next.y)<30);
         dots.forEach((point,i)=>guides.append(circle(point,i===nearest?12:9,i===nearest?'#c3789d':'#83a8b2')));
       }else if(style==='wide'||style==='dots'||style==='points'||assist){
         addMarkers(guides,path,style==='wide'?'wide':style);
       }
-      if(spec.type&&['straightLine','diagonalLine','continuousPath','wave','arc','spiral','loop'].includes(spec.type)&&(style==='wide'||assist)){
+      if(spec.type&&(['straightLine','diagonalLine','continuousPath','wave','arc','spiral','loop'].includes(spec.type)||targets[index]?.direction)&&(style==='wide'||assist)){
         const initial=samplePath(path,12);
         const start=path[0], toward=initial[Math.min(3,initial.length-1)];
         const angle=Math.atan2(toward.y-start.y,toward.x-start.x)*180/Math.PI;
         guides.append(svg('path',{d:'M-5-7L5 0L-5 7',transform:`translate(${toward.x} ${toward.y}) rotate(${angle})`,stroke:'#a8796f','stroke-width':4,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}));
       }
       if(!active[index]&&spec.type==='continuousPath'&&lines.length){
-        guides.append(circle(continuation45(lines,targets[index],assist),14,'#68bb9d'));
+        guides.append(circle(nextPoint(lines,targets[index],assist),14,'#68bb9d'));
       }
     });
     if(routeMode&&spec.branches)for(const path of spec.branches)
@@ -139,7 +146,7 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
     if(routeMode){
       actorMark.removeAttribute('visibility');
       moving.replaceChildren();
-      routed=drawnRoute(lines,{...spec,width:spec.width*(assist?1.22:1)});
+      routed=spec.routeCheck?routeCheck(lines,spec,assist):drawnRoute(lines,{...spec,width:spec.width*(assist?1.22:1)});
       go.hidden=!routed;
       instructions.textContent=routed?'Путь готов. Запусти героя.':lines.length?'Можно продолжить дорожку.':'';
       return;
@@ -165,7 +172,7 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
       }
       return;
     }
-    const completed=targets.map(target=>target.region?spatialDrawing45(lines,target,assist):target.type?traceWriting45(lines,target,assist).done:traceProgress(lines,target,assist));
+    const completed=targets.map(target=>target.region?spatialDrawing45(lines,target,assist):traceCheck?traceCheck(lines,target,assist):target.type?traceWriting45(lines,target,assist).done:traceProgress(lines,target,assist));
     if(spec.ordered){
       let start=0;
       targets.forEach((target,i)=>{
@@ -205,7 +212,7 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
     step=0;
     moving.replaceChildren();
     if(routeMode)actorMark.setAttribute('visibility','hidden');
-    const start=performance.now();
+    let elapsed=0,previous=null;
     function update(t){
       const location=pathPosition(points,t);
       atPosition(routeMode?actor:traveler?'lumi':'pencil',moving,location,routeMode||traveler?69:57);
@@ -215,11 +222,12 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
       }
     }
     playing.update=update;
-    if(reduced()){update(traveler?1:0);return;}
+    if(reduced()){update(spec.pen56?1:traveler?1:0);if(spec.pen56&&success&&!traveler)completeRoute();return;}
     const duration=success?2300:2250;
     function draw(now){
       if(!scene.isConnected||!playing)return;
-      const t=Math.min(1,(now-start)/duration);
+      if(!document.hidden){if(previous!==null)elapsed+=Math.min(65,now-previous);previous=now;}else previous=null;
+      const t=Math.min(1,elapsed/duration);
       update(t);
       if(t<1)frame=requestAnimationFrame(draw);
       else {
@@ -263,6 +271,7 @@ export function inkBoard(spec,{finish,resetResult=()=>{},example=false,strokes=[
       if(!drawingMode)show();
     }),button('Вернуть штрих',()=>ink.undo()),button('Очистить',()=>{if(!spec.type||window.confirm('Очистить лист?')){ink.clear();if(studioTools){landmarks.splice((spec.items?.length??0)-(spec.insertedCount??0));drawItems();}}}));
     if(routeMode)toolbar.append(go);
+    if(spec.pen56&&!drawingMode)toolbar.append(button('Повторить штрих',()=>ink.redo()));
     if(drawingMode){
       scene.insertBefore(palette,pad);
       function select(group,node,settings) {
