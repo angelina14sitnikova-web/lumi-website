@@ -177,5 +177,7 @@ export function createLessonAudio(manifest, {
     if (context && context.state !== 'closed') return context.close();
   }
 
-  return { play, preload, stop, setVolume, getVolume: () => volume, dispose };
+  const pause = () => context?.state === 'running' ? context.suspend() : Promise.resolve();
+  const resume = () => context?.state === 'suspended' ? context.resume() : Promise.resolve();
+  return { play, preload, stop, pause, resume, setVolume, getVolume: () => volume, dispose };
 }

@@ -181,7 +181,10 @@ import {maps as writing56Maps} from './writing56/maps.js';
 import {ornaments as writing56Ornaments} from './writing56/ornaments.js';
 import {academy as writing56Academy} from './writing56/academy.js';
 
+import {kingdom as speech67Kingdom} from './speech67/words.js';
+
 export const lessonContent = {
+  ...speech67Kingdom,
   ...writing56Hands,
   ...writing56Roads,
   ...writing56Curves,

@@ -1,6 +1,6 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'speech-67-module-1', title: 'Богатый словарный запас' },
+  [{ id: 'speech-67-module-1', title: 'Богатый словарный запас', location: 'Королевство тысячи слов', reward: 'Хранитель богатого словаря', speechLanternName: 'Печать слова', speechMedal: 'speech67/media/medal-1.webp', speechLantern: 'speech67/media/seal-1.webp' },
     ['speech-67-lesson-1-1', 'Обобщающие слова и категории'],
     ['speech-67-lesson-1-2', 'Многозначные слова'],
     ['speech-67-lesson-1-3', 'Слова с близким значением'],

@@ -100,6 +100,7 @@ const ageGroups = [
       {
         ...speech,
         modules: speech67,
+        nameForCourse: 'Луми и тайна Великой книги историй',
         room: { image: 'assets/speech-classroom-6-7.webp', alt: 'Сказочный театр с кукольной сценой и иллюстрированной книгой', width: 600, height: 600 },
       },
       {

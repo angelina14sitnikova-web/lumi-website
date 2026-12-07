@@ -53,6 +53,7 @@ export function canOpen(lesson) {
 }
 
 const practiceTypes = new Map([
+  ['speech67', {isReady:speechReady,check:speechAnswer}],
   ['speech56', {isReady:speechReady,check:speechAnswer}],
   ['speech34', {isReady:speechReady,check:speechAnswer}],
   ['logic34', {isReady:logicReady,check:logicAnswer}],

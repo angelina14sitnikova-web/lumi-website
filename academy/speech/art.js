@@ -1,3 +1,4 @@
+import {art67} from '../speech67/art.js';
 import {drawing,image} from '../logic/art.js';
 import {colors,object} from '../logic/model.js';
 import {art56} from '../speech56/art.js';
@@ -88,7 +89,7 @@ const aliases={kitten:'cat::small',puppy:'dog::small',duckling:'duck::small',cal
  read:'book',eat:'spoon',drink:'cup',sleep:'bed',wash:'soap',dry:'towel',write:'book',choose:'question',rest:'sofa'};
 export function caption(id){
  if(typeof id!=='string')return 'Сюжетная картинка';
- return art45[id.split(':')[0]]?.[0]??art56[id.split(':')[0]]?.[0]??sensoryArt[id.split(':')[0]]?.[0]??words[id.split(':')[0]]?.lemma??object(id)?.label??({
+ return art67[id]?.[0]??art45[id.split(':')[0]]?.[0]??art56[id.split(':')[0]]?.[0]??sensoryArt[id.split(':')[0]]?.[0]??words[id.split(':')[0]]?.lemma??object(id)?.label??({
   girl:'Девочка',boy:'Мальчик',adult:'Взрослый',arrow:'Следующее место',pocket:'Карман',sleeve:'Рукав',collar:'Воротник',lamp:'Фонарик',
  })[id]??id;
 }
@@ -106,6 +107,7 @@ export function render(id){
   const src=new URL('../../images/lumi-transparent.png',import.meta.url).href;
   return '<image href="'+src+'" x="12" y="12" width="156" height="156" preserveAspectRatio="xMidYMid meet"/>';
  }
+ if(art67[original])return art67[original][1];
  const target=aliases[original]??original;
  const [type,tone,size]=target.split(':');
  if(type==='lumi')return '';
