@@ -16,8 +16,10 @@ const changes={missing:'Предмет исчез',added:'Предмет поя�
 export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},saved=null}={}){
  const area=el('section','harbor-board'),stage=el('div','harbor-stage'),status=el('p','harbor-status'),actions=el('div','harbor-controls');
  status.setAttribute('role','status');area.append(stage,status,actions);host.append(area);
- const expected=answerFor(r), clock=makeClock();
+ let expected=answerFor(r);
+ const clock=makeClock(), slotHistory=[];
  const pool=r.options??[];
+ const defaultSample=r.sample;
  let phase=r.study?'study':'ready',response=[],selected=null,slots=r.preset?[...r.preset]:Array(r.sample?.length??0).fill(null),
   frame=0,display=0,operation=0,done=false,zoom=false,slow=false,paused=false,delay=r.delay??0,
   hint=false,disposed=false,modelPaused=false,seen=false,choiceSide=0,layoutVariant=false;
@@ -69,7 +71,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   onEdit({response});render();
  }
  function check(answer){
-  if(done||!correct(r,answer)){announce(r.hint);void audio?.play(r.hint);return;}
+  if(done||!correct({...r,supportDisabled:true},answer)){announce(r.hint);void audio?.play(r.hint);return;}
   done=true;phase='done';response=[...answer];
   announce(good);void audio?.play(good);render();
  }
@@ -127,7 +129,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
    const board=el('div','harbor-cells');board.style.setProperty('--columns',r.columns??3);
    for(let pos=0;pos<(r.cells??9);pos++){
     const item=objects.find(item=>item.position===pos);
-    const change=edits.find(edit=>(side===0?edit.origin:edit.modified)?.position===pos||
+    const change=edits.find(edit=>(r.mode==='observe'||side===1?edit.modified:edit.origin)?.position===pos||
      (!item&&(edit.origin??edit.modified)?.position===pos));
     const b=button('',()=>chooseRegion(change,pos));
     b.className='harbor-slot';b.dataset.position=pos;
@@ -160,7 +162,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   const board=el('div','harbor-cells');board.style.setProperty('--columns',r.columns);
   function put(id,index){
    if(done||demo||index<0||index>=slots.length)return;
-   slots[index]=id;selected=null;onEdit({slots});render();
+   slotHistory.push([...slots]);slots[index]=id;selected=null;onEdit({slots});render();
   }
   slots.forEach((id,index)=>{
    const b=button('',()=>put(selected,index));
@@ -181,13 +183,13 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
  function actionBoard(){
   const guided=r.type==='commandSwitching'||r.type==='taskCompletion';
   const step=r.steps[response.length];
-  if(guided&&step){
+  if(guided&&step&&!demo){
    addText(stage,(verbNames[step.verb]??step.verb)+' · '+name(step.object)+(step.destination?' → '+name(step.destination):''));
    row([step.object,...(step.destination?[step.destination]:[])]);
   }
   if(r.mode==='actions'&&r.clips?.length&&['study','listening'].includes(phase))return;
-  if(r.mode==='actions'&&r.study&&phase==='study'&&!r.clips?.length){
-   const event=r.steps[display%r.steps.length];addText(stage,verbNames[event.verb]+' · '+name(event.object));
+  if(r.mode==='actions'&&(r.study||demo)&&phase==='study'&&!r.clips?.length){
+   const event=r.steps[display%r.steps.length];addText(stage,verbNames[event.verb]+' · '+name(event.object)+(event.destination?' → '+name(event.destination):''));
    row([event.object,...(event.destination?[event.destination]:[])]);return;
   }
   const bank=el('div','harbor-grid'), destinationBank=el('div','harbor-grid'), tools=el('div','harbor-controls');
@@ -219,6 +221,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   addText(stage,'Выполнено '+response.length+' из '+expected.length);
  }
  function storyBoard(){
+  if(phase==='listening')return;
   if(phase==='study'||phase==='help'){
    if(!r.clips?.length||demo)row([r.sample[display%r.sample.length]]);
    return;
@@ -275,7 +278,10 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   if(phase==='study'||phase==='help'){
    const shown=r.sequential&&!phase.startsWith('help')?[r.sample[display%r.sample.length]]:r.sample;
    row(shown);if(r.sequential)addText(stage,'Картинка '+(display%r.sample.length+1)+' из '+r.sample.length);
-  }else optionBank();
+  }else {
+   if(r.changedOrder){addText(stage,'Как теперь лежат карточки');row(r.changedOrder);}
+   optionBank();
+  }
  }
  function changeBoard(){
   if(phase==='waiting'){addText(stage,'Сцена закрыта. Скоро появится новая картинка.');stage.append(el('div','harbor-veil'));return;}
@@ -343,28 +349,33 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   const op=++operation;
   frame=0;seen=false;display=0;paused=false;
   if(r.mode==='track')phase='running';
+  else if(demo)phase='study';
   if(r.mode==='observe')modelPaused=false;
   render();
   let time;
   if(r.mode==='track'||r.mode==='route'){
    const steps=r.mode==='route'?r.route.length-1:Math.max(...r.actors.map(actor=>actor.path.length-1));
    time=(slow?950:560)*steps;
-  }else if(r.mode==='observe')time=(slow?960:680)*difference(r.before,r.after).length;
+  }else if(r.mode==='observe'||r.mode==='compare')time=(slow?960:680)*difference(r.before,r.after).length;
   else if(r.mode==='search')time=Math.min(2700,Math.max(700,r.objects.length*135));
   else time=(slow?1150:720)*(r.sample?.length??r.steps?.length??3);
   let prev=-1;
   const ok=await clock.play(time,progress=>{
    if(r.mode==='track'||r.mode==='route'){frame=progress;drawMotion(progress);return;}
-   const length=r.mode==='observe'?difference(r.before,r.after).length+1:r.mode==='search'?r.objects.length:r.sample?.length??r.steps?.length??3;
+   const length=(r.mode==='observe'||r.mode==='compare')?difference(r.before,r.after).length+1:r.mode==='search'?r.objects.length:r.sample?.length??r.steps?.length??3;
    const index=Math.min(length-1,Math.floor(progress*length));
-   if(prev!==index){prev=index;display=index;frame=index;render();}
+   if(prev!==index){
+    prev=index;display=index;frame=index;
+    if(demo&&r.mode==='compare')response=expected.slice(0,index);
+    render();
+   }
   });
   if(!ok||op!==operation||disposed)return;
   seen=true;
   if(r.mode==='search')response=[...expected];
   if(r.mode==='track'){phase='answer';announce(demo?'Вот конечная остановка.':'Выбери конечную остановку.');if(demo)response=[...expected];}
   if(r.mode==='observe'){modelPaused=true;if(demo)response=[...expected];}
-  if(demo&&['recall','actions'].includes(r.mode)){phase='answer';response=[...expected];}
+  if(demo&&['recall','actions','route'].includes(r.mode)){phase='answer';response=[...expected];}
   render();
  }
  async function listen(after=true){
@@ -414,6 +425,12 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
   if(r.mode==='track'||r.mode==='observe'||r.mode==='route'||r.sequential||phase==='waiting'){
    actions.append(button(paused?'Продолжить показ':'Пауза',()=>{paused=!paused;clock.setPaused(paused);render();}));
   }
+  if(r.type==='visualSetMemory'&&phase==='study'&&defaultSample.length>3){
+   actions.append(button(r.sample.length===3?'Вернуть весь набор':'Запомнить три предмета',()=>{
+    const sample=r.sample.length===3?defaultSample:defaultSample.slice(0,3);
+    r={...r,sample,solution:sample};expected=answerFor(r);render();
+   }));
+  }
   if(r.study&&(phase==='study'||phase==='help')&&!r.clips?.length&&r.mode!=='rhythm'){
    if(r.delay){
     const picker=el('select');picker.setAttribute('aria-label','Пауза между картинками');
@@ -430,6 +447,12 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
     void listen();
    },phase==='study'));
   }
+  if(phase==='study'&&r.clips?.length&&!r.clips.every(id=>audio?.has(id))&&['wordSetMemory','wordOrderMemory','auditoryInstruction','storyMemory'].includes(r.type)){
+   const aid=el('details','harbor-adult');
+   aid.append(el('summary','','Помощь взрослого'),el('p','','Прочитайте это вслух и передайте устройство ребёнку.'),el('p','',r.clips.join(' · ')),
+    button('Прочитано, можно ответить',()=>{phase='answer';seen=true;render();}));
+   actions.append(aid);
+  }
   if(phase==='study'||phase==='waiting'||phase==='listening')return;
   if(r.study&&!r.clips?.length&&r.mode!=='rhythm'){
    actions.append(button('Обучающий режим · посмотреть образец',()=>{
@@ -437,8 +460,8 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
    }));
   }
   const undo=button('Отменить последнее',()=>{
-   if(r.mode==='place'&&selected!==null){const index=slots.lastIndexOf(selected);if(index>=0)slots[index]=null;onEdit({slots});}
-   else response=response.slice(0,-1);
+   if(r.mode==='place'){if(slotHistory.length){slots=slotHistory.pop();onEdit({slots});}}
+   else {response=response.slice(0,-1);onEdit({response});}
    render();
   });actions.append(undo);
   actions.append(button('Подсказка',()=>{hint=true;announce(r.hint);void audio?.play(r.hint);render();}));
@@ -447,8 +470,7 @@ export function mountBoard(host,r,{next=()=>{},demo=false,audio,onEdit=()=>{},sa
  function play(){
   disposed=false;operation++;clock.stop();audio?.stop();response=[];
   if(r.clips?.length||r.mode==='rhythm'){void listen();return;}
-  if(['search','route','track','observe'].includes(r.mode)||r.sequential||r.mode==='actions'&&r.study){void playVisual();return;}
-  if(r.mode==='compare'){response=[...expected];render();return;}
+  if(['search','route','track','observe','compare','actions'].includes(r.mode)||r.sequential){void playVisual();return;}
   if(r.mode==='place'&&!r.study){slots=[...expected];render();return;}
   render();
   void clock.play(reduced()?230:920).then(ok=>{

@@ -54,10 +54,13 @@ export function correct(round,value){
  if(!Array.isArray(value)||!Array.isArray(expected))return false;
  if(round.mode==='rhythm'&&!round.options)return rhythmMatches(round.intervals,value);
  if(round.ordered||['place','track','route','rhythm','actions'].includes(round.mode))return sameOrder(value,expected);
+ if(round.type==='visualSetMemory'&&!round.supportDisabled&&expected.length>3&&value.length===3)return sameGroup(value,expected.slice(0,3));
  return sameGroup(value,expected);
 }
+const variants={taskCompletion:['actions','search'],modalitySwitching:['search']};
 export function valid(round){
  if(!Object.hasOwn(permitted,round.type)||!round.prompt||!round.hint)return false;
+ if(permitted[round.type]!==round.mode&&!variants[round.type]?.includes(round.mode))return false;
  const mode=round.mode;
  if(mode==='search'&&(!round.rules?.length||new Set(round.objects.map(item=>item.id)).size!==round.objects.length))return false;
  if(mode==='route'&&(!round.route?.length||!round.route.slice(1).every((cell,i)=>neighbors(round.route[i],cell,round.width,round.height))))return false;

@@ -166,9 +166,21 @@ import { inventions as logic56Inventions } from './logic56/inventions.js';
 import { palace as logic56Palace } from './logic56/palace.js';
 
 import {island as memory56Island} from './memory56/island.js';
+import {valley as memory56Valley} from './memory56/valley.js';
+import {station as memory56Station} from './memory56/station.js';
+import {vault as memory56Vault} from './memory56/vault.js';
+import {wind as memory56Wind} from './memory56/wind.js';
+import {library as memory56Library} from './memory56/library.js';
+import {lighthouse as memory56Lighthouse} from './memory56/lighthouse.js';
 
 export const lessonContent = {
   ...memory56Island,
+  ...memory56Valley,
+  ...memory56Station,
+  ...memory56Vault,
+  ...memory56Wind,
+  ...memory56Library,
+  ...memory56Lighthouse,
   ...research,
   ...archive,
   ...logic56Valley,
