@@ -121,12 +121,29 @@ export function mountRound(host,round,next,{voice}={}){
  const proceed=button('Продолжить',()=>next(value),true);proceed.hidden=true;
  const stopAudio=audioControl(round,controls,voice);
  const playFeedback=text=>{if(voice?.getVolume())void voice.play(text).catch(()=>{});};
- let listeningReady=!round.samples?.length||!voice;
+ const needsListening=Boolean(round.samples?.length&&round.id?.startsWith('speech-67-'));
+ let listeningReady=!round.samples?.length||(!voice&&!needsListening);
+ function adultListening(){
+  notes.open=true;
+  status.textContent='Взрослый может прочитать образец из подсказки.';
+  adultPlayback.hidden=false;
+ }
+ const adultPlayback=button('Образцы прозвучали',()=>{
+  listeningReady=true;
+  adultPlayback.hidden=true;
+  status.textContent='Можно выполнить задание.';
+  draw();
+ });
+ adultPlayback.hidden=true;
+ if(needsListening){
+  controls.append(button('Попросить взрослого прочитать',adultListening),adultPlayback);
+  if(!voice)adultListening();
+ }
  const audition=round.samples?.length&&voice?button('Послушать образцы',async()=>{
   try{
    const result=await voice.play(...round.samples);
-   if(result.status==='finished'){listeningReady=true;status.textContent=isSpoken(round)?'Можно продолжать.':'Теперь выбери картинку.';draw();}
-  }catch{listeningReady=true;notes.open=true;status.textContent='Прочитайте образцы вместе со взрослым.';draw();}
+   if(result.status==='finished'){listeningReady=true;status.textContent=isSpoken(round)?'Можно продолжать.':'Теперь выбери ответ.';draw();}
+  }catch{if(needsListening){adultListening();return;}listeningReady=true;notes.open=true;status.textContent='Прочитайте образцы вместе со взрослым.';draw();}
  }):null;
  if(audition)controls.append(audition);
  if(showWordCards&&voice&&!round.hideHint&&round.cards.some(item=>item.label)){
@@ -156,7 +173,7 @@ export function mountRound(host,round,next,{voice}={}){
  }
  function miss(){
   attempts++;
-  status.textContent=attempts>=2?'Посмотри на подсветку и попробуй снова.':'Давай попробуем ещё раз.';
+  status.textContent=round.hideHint?'Послушай ещё раз и сравни.':attempts>=2?'Посмотри на подсветку и попробуй снова.':'Давай попробуем ещё раз.';
   playFeedback(attempts>=2?feedback.hint:feedback.retry);
   draw();
  }
@@ -267,7 +284,7 @@ export function mountRound(host,round,next,{voice}={}){
    if(round.chooseVisual&&selected==null){status.textContent='Выбери картинку, чтобы показать свой вариант.';return;}
    spoken=true;spokenCue.hidden=true;finish('continue');
   },true);
-  if(!voice&&!round.result&&!round.partner&&!round.chooseVisual){
+  if(!voice&&!needsListening&&!round.result&&!round.partner&&!round.chooseVisual){
    controls.append(button(mode==='listen'?'Прочитали вместе':'Рассказали вместе',()=>next('continue'),true));
   }else controls.append(spokenCue);
  }else{

@@ -24,7 +24,7 @@ export default [
     ['speech-67-lesson-3-5', 'Предложения с причиной и следствием'],
     ['speech-67-lesson-3-6', 'Исправляем речевые ошибки'],
   ],
-  [{ id: 'speech-67-module-4', title: 'Культура звучащей речи' },
+  [{ id: 'speech-67-module-4', title: 'Культура звучащей речи', location: 'Театр живых голосов', guardian: 'Соловей Ария', cover: './media/theatre.webp', guardianPortrait: './media/aria.webp', reward: 'Мастер живого голоса', speechLanternName: 'Печать выразительности', speechMedal: 'speech67/media/medal-4.webp', speechLantern: 'speech67/media/seal-4.webp' },
     ['speech-67-lesson-4-1', 'Говорим отчётливо'],
     ['speech-67-lesson-4-2', 'Выбираем темп речи'],
     ['speech-67-lesson-4-3', 'Сила голоса и паузы'],

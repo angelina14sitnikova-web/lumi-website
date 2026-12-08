@@ -63,10 +63,21 @@ const mapBackdrop=path('M0 128q76-15 180 0v52H0Z','#e7e7c9')
  +path('M33 59v78','none',wood,10)+oval(32,60,27,19,moss)+oval(19,80,15,12,jade)+oval(42,78,18,16,moss)
  +path('M68 83h49m-38 0v44m28-44v44','none',wood,9)
  +path('M131 118h31l-4 19h-24Z',copper)+path('M131 118h31l-5-7h-22Z',gold);
+const burgundy='#96556d', honey='#e9b46b';
+const aria=oval(98,117,43,33,burgundy)+path('M121 113l51-36-14 40-30 20Z','#976d97')
+ +oval(69,78,43,42,'#ba826e')+oval(65,91,29,25,cream)
+ +path('M33 76 9 87l27 10Z',gold)+oval(57,74,14,17,cream)+dot(54,73,9,blue)+dot(53,73,5,dark)+dot(56,69,3,pale)
+ +path('M84 101q35-2 46 23-38 27-48 5Z','#865f85')+path('M84 148v12m27-14v14','none',copper,6);
 export const art67 = {
   owl67: ['Совёнок Лекс', owl],
   morph67: ['Бобр Морф',beaver],
   gramma67: ['Кошечка Грамма',gramm],
+  aria67: ['Соловей Ария',aria],
+  ticket67: ['Театральный билет',path('M29 56h122v26q-17 8 0 16v26H29V98q17-8 0-16Z',honey)+path('M62 65v49','none',burgundy,4)+star(106,90)],
+  turtle67: ['Черепаха',oval(85,104,54,30,moss)+oval(139,106,18,16,jade)+dot(145,102,3,dark)
+    +oval(50,127,11,8,copper)+oval(107,128,12,8,copper)+path('M53 109q14-31 45-16m-30 11 22 17','none',cream,4)],
+  friends67: ['Друзья',dot(64,72,23,honey)+dot(115,72,23,lilac)+path('M36 139q4-37 28-37t28 37m-4 0q4-37 27-37t28 37','none',jade,9)],
+
   spatialBackdrop67: ['Дерево, стол и открытая коробка',mapBackdrop],
   ribbon67: ['Красная лента',path('M34 65q27-29 57 16 32-52 57-30 20 24-27 44l22 36-32-3-15 22-13-46-34 40-20-19 41-29q-51-6-36-31z',coral)
    +path('M88 87q-32-37-49-18 17 20 37 19m19-2q35-39 49-28-15 27-36 29','none',cream,4)],
@@ -133,4 +144,10 @@ export const grammarRewardArt = {
   +dot(90,113,46,gold)+dot(90,113,35,slate)+path('M67 122v-18h46v18m-23-17v17','none',cream,7),
  seal: dot(90,90,66,lilac)+dot(90,90,54,gold)+dot(90,90,44,slate)
   +path('M62 105h56M66 103V76q24-18 48 0v27M90 69v35','none',cream,7),
+};
+
+export const theatreRewardArt={
+ medal:box(67,14,47,83,burgundy,7)+dot(90,113,47,gold)+dot(90,113,35,burgundy)+path('M65 107h10l23-12v30l-23-12H65Zm45-13q16 13 0 26','none',cream,6),
+ seal:dot(90,90,66,copper)+dot(90,90,54,gold)+dot(90,90,44,burgundy)
+  +path('M67 71q23 7 46 0v15q-4 29-23 32-19-3-23-32Z',cream)+path('M77 92q13 13 26 0','none',burgundy,5),
 };

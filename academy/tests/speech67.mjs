@@ -74,7 +74,7 @@ test('each lesson has a real voice file with the exact written lines indexed',as
     assert.ok(audio.size > 20000);
     for (const scene of lesson.scenes) {
       assert.ok(clips[scene.instructionText]);
-      for (const frame of scene.frames) assert.ok(clips[frame.says]);
+      for (const frame of scene.frames) assert.ok(clips[frame.voice??frame.says]);
     }
     for (const round of lesson.practice.flatMap(exercise => exercise.rounds)) {
       assert.ok(clips[round.instructionText]);
@@ -176,4 +176,24 @@ test('grammar lessons preserve routes and accept whole sentence variants and spa
   const causal=module.lessons[4].practice[3].rounds[0];
   assert.ok(accepted(causal,['её полили','поэтому земля стала влажной']));
   assert.ok(!accepted(causal,['её полили','потому что её полили']));
+});
+
+test('theatre samples are present and referenced, and digital feedback has no oral assessment',async()=>{
+  for(const [index,lesson] of course.modules[3].lessons.entries()){
+    assert.equal(lesson.id,'speech-67-lesson-4-'+(index+1));
+    assert.ok(practiceIsReady(lesson));
+    assert.equal(lesson.scenes.length,3);
+    assert.equal(lesson.practice.length,5);
+    const clips=JSON.parse(await readFile(file('voice-4-'+(index+1)+'.json'),'utf8'));
+    for(const frame of lesson.scenes.flatMap(scene=>scene.frames)){
+      verifyArt(frame.art);
+      assert.ok(clips[frame.voice??frame.says]);
+    }
+    for(const round of lesson.practice.flatMap(exercise=>exercise.rounds)){
+      assert.ok(accepted(round,example(round)));
+      for(const src of round.samples??[])assert.ok(clips[src],src);
+      if(round.hideHint)assert.ok(round.adultPrompt);
+      if(isSpoken(round))assert.ok(!round.correct);
+    }
+  }
 });
