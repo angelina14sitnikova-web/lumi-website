@@ -6,7 +6,7 @@ import {courseCompleted,celebrationUrl} from '../activities/celebration.js';
 import {el,button} from '../writing/ui.js';
 import {feedback} from '../speech45/voice-text.js';
 
-export function startSpeech({root,course,module,lesson,voice,courseHero=hero,mountSpecial}){
+export function startSpeech({root,course,module,lesson,voice,courseHero=hero,mountSpecial,mountMotion}){
  style();
  const bookCourse=['speech56','speech67'].includes(lesson.format);
  const key='lumi.academy.'+lesson.format+'.lesson.'+lesson.id;
@@ -75,7 +75,8 @@ export function startSpeech({root,course,module,lesson,voice,courseHero=hero,mou
    practice();
   }));
   const material=current.rounds[round];
-  const renderer=mountSpecial&&['creative','branch'].includes(material.responseMode)?mountSpecial:mountRound;
+  const renderer=material.motion&&mountMotion ? mountMotion
+   : mountSpecial&&['creative','branch'].includes(material.responseMode) ? mountSpecial : mountRound;
   board=renderer(area,material,response=>{
    history.push(response);
    if(round+1<current.rounds.length){round++;practice();return;}

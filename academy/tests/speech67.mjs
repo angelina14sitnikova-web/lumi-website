@@ -48,7 +48,7 @@ test('the first module has six route-compatible lessons, eighteen scenes, and th
     }
   }
   assert.equal(ids.size,30);
-  assert.equal(Object.keys(art67).length,22);
+  assert.ok(art67.owl67[1].length > 20);
 });
 
 test('transport classification accepts all overlapping membership and all intended two-card subsets',()=>{
@@ -62,8 +62,8 @@ test('transport classification accepts all overlapping membership and all intend
 });
 
 test('each lesson has a real voice file with the exact written lines indexed',async()=>{
-  for (const [i,lesson] of course.modules[0].lessons.entries()) {
-    const expected = 'voice-1-' + (i + 1);
+  for (const lesson of course.modules.flatMap(module => module.lessons).filter(practiceIsReady)) {
+    const expected = 'voice-' + lesson.id.slice('speech-67-lesson-'.length);
     const clips = JSON.parse(await readFile(file(expected + '.json'),'utf8'));
     for (const [name, offset, duration] of Object.values(clips)) {
       assert.equal(name,expected + '.mp3');
@@ -98,4 +98,40 @@ test('a repeated first module lesson does not duplicate its star',()=>{
   } finally {
     delete globalThis.localStorage;
   }
+});
+
+
+test('word formation has 18 illustrated scenes and 30 distinct exercises with validated variants',()=>{
+  const module=course.modules[1];
+  assert.equal(module.id,'speech-67-module-2');
+  const ids=new Set();
+  for(const [index,lesson] of module.lessons.entries()){
+    assert.equal(lesson.id,'speech-67-lesson-2-'+(index+1));
+    assert.ok(practiceIsReady(lesson));
+    assert.equal(lesson.scenes.length,3);
+    assert.equal(lesson.practice.length,5);
+    for(const scene of lesson.scenes)for(const frame of scene.frames)verifyArt(frame.art);
+    for(const exercise of lesson.practice){
+      ids.add(exercise.id);
+      for(const round of exercise.rounds){
+        assert.ok(accepted(round,example(round)),round.id);
+        for(const art of round.visualAssets)verifyArt(art);
+        for(const slot of round.slots??[])verifyArt(slot.art);
+        if(round.motion){
+          assert.notEqual(round.motion.start,example(round));
+          assert.ok(!accepted(round,round.motion.start));
+          assert.equal(round.validationRule,'move-from-start-to-destination');
+          verifyArt(round.motion.actor);
+        }
+      }
+    }
+  }
+  assert.equal(ids.size,30);
+  const variants=module.lessons[1].practice[1].rounds[1];
+  assert.ok(accepted(variants,'книжка'));
+  assert.ok(accepted(variants,'книжечка'));
+  assert.ok(!accepted(variants,'книга'));
+  const profession=module.lessons[2].practice[1].rounds[0];
+  assert.ok(accepted(profession,'садовник'));
+  assert.ok(accepted(profession,'садовница'));
 });

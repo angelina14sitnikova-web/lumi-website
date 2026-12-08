@@ -52,7 +52,7 @@ export function define(world, lessons) {
           semanticRelations: round.semanticRelations ?? [round.type],
           acceptedAnswers: round.correct ?? round.slots?.map(slot => slot.accept) ?? [],
           acceptedVariants: round.orders ?? [],
-          validationRule: round.correct ? 'accepted-cards' : round.slots ? 'card-placement' : 'self-confirmation',
+          validationRule: round.motion ? 'move-from-start-to-destination' : round.correct ? 'accepted-cards' : round.slots ? 'card-placement' : 'self-confirmation',
           hint: round.hint ?? round.adultPrompt,
         }));
         return {...rounds[0], ...activity, id: exerciseId, kind: 'speech67', audioSrc, rounds};

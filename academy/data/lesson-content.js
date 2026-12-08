@@ -182,9 +182,11 @@ import {ornaments as writing56Ornaments} from './writing56/ornaments.js';
 import {academy as writing56Academy} from './writing56/academy.js';
 
 import {kingdom as speech67Kingdom} from './speech67/words.js';
+import {factory as speech67Factory} from './speech67/formation.js';
 
 export const lessonContent = {
   ...speech67Kingdom,
+  ...speech67Factory,
   ...writing56Hands,
   ...writing56Roads,
   ...writing56Curves,

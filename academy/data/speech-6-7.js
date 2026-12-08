@@ -8,7 +8,7 @@ export default [
     ['speech-67-lesson-1-5', 'Точные слова для описания'],
     ['speech-67-lesson-1-6', 'Выбираем подходящее слово по смыслу'],
   ],
-  [{ id: 'speech-67-module-2', title: 'Словообразование' },
+  [{ id: 'speech-67-module-2', title: 'Словообразование', location: 'Фабрика волшебных слов', guardian: 'Бобр Морф', cover: './media/factory.webp', guardianPortrait: './media/morph.webp', reward: 'Мастер словесных превращений', speechLanternName: 'Печать превращений', speechMedal: 'speech67/media/medal-2.webp', speechLantern: 'speech67/media/seal-2.webp' },
     ['speech-67-lesson-2-1', 'Родственные слова'],
     ['speech-67-lesson-2-2', 'Уменьшительно-ласкательные формы'],
     ['speech-67-lesson-2-3', 'Названия профессий и действий'],

@@ -1,3 +1,4 @@
+import {mountMovement} from './movement.js';
 import {startSpeech} from '../speech/course.js';
 import {hero} from '../speech/ui.js';
 import {createLessonAudio} from '../literacy/audio.js';
@@ -47,14 +48,15 @@ export async function startSpeech67(options) {
   return startSpeech({
     ...options,
     voice,
+    mountMotion:mountMovement,
     courseHero: world => {
       const header = hero(world, {
         name: options.module.location,
-        cover: new URL('./media/kingdom.webp', import.meta.url),
+        cover: new URL(options.module.cover ?? './media/kingdom.webp', import.meta.url),
       });
       const lex = document.createElement('img');
-      lex.src = new URL('./media/lex.webp', import.meta.url);
-      lex.alt = 'Совёнок Лекс';
+      lex.src = new URL(options.module.guardianPortrait ?? './media/lex.webp', import.meta.url);
+      lex.alt = options.module.guardian ?? 'Совёнок Лекс';
       lex.className = 'great-book-guardian';
       header.append(lex);
       return header;

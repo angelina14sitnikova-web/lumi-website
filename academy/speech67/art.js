@@ -32,8 +32,41 @@ const owl = oval(90,115,44,40,'#b48676') + oval(90,119,30,32,'#e6c6a9')
 const lantern = path('M73 40q0-26 17-26t17 26','none',wood,6) + box(56,43,68,99,gold,16)
   + box(67,56,46,73,blue,9) + star(83,79) + star(98,104) + path('M52 142h76l6 10H46Z',wood);
 
+const moss='#72a58c', copper='#c28755';
+const chalkboard=box(31,35,118,77,wood)+box(39,44,102,58,'#458776',4)
+  +path('M62 145l11-35m47 35-12-35','none',wood,8);
+const train=box(27,88,123,36,blue)+box(39,50,53,55,copper)
+  +box(47,58,33,26,pale)+box(104,75,35,24,blue)+box(119,56,9,24,wood)
+  +wheel(52)+wheel(126);
+const beaver=path('M58 123q-49-33-46-2 12 35 45 18Z',wood,dark)
+  +oval(90,119,42,37,copper)+oval(92,126,29,25,cream)
+  +oval(58,146,17,8,wood)+oval(121,146,17,8,wood)
+  +dot(54,44,18,copper)+dot(122,43,18,copper)+dot(54,44,10,wood)+dot(122,43,10,wood)
+  +oval(88,68,49,39,copper)+oval(90,83,27,19,cream)
+  +dot(71,66,8,dark)+dot(108,66,8,dark)+dot(73,64,3,pale)+dot(110,64,3,pale)
+  +oval(90,79,8,5,dark)+box(82,91,16,14,pale,3)+path('M90 93v10','none',wood,2)
+  +path('M44 97q44 18 88-1l-6 12q-38 13-75 1ZM110 108h15l5 23-19-3Z',moss);
+const workshop=box(33,50,116,94,wood,5)+path('M21 57 90 18l69 39Z',blue)
+ +box(43,65,21,32,cream,4)+box(101,83,38,61,dark,5)
+ +path('M98 82 75 91v63l23-10z',copper)+path('M81 118h10','none',gold,4)
+ +path('M25 146h133','none',moss,6);
 export const art67 = {
   owl67: ['Совёнок Лекс', owl],
+  morph67: ['Бобр Морф',beaver],
+  workshopDoor67: ['Открытая дверь мастерской',workshop],
+  engine67: ['Поезд',train],
+  board67: ['Школьная доска',chalkboard],
+  brick67: ['Кирпич',box(33,56,114,70,coral)+path('M34 79h112m-68-22v22m35 0v45','none',wood,4)],
+  glassy67: ['Стеклянная ваза',path('M64 34h54l-14 40q29 23 23 66-39 16-75 0-5-42 24-66Z','#a2d0db',blue)+path('M78 83q-17 22-13 48','none',pale,5)],
+  helmet67: ['Строительная каска',path('M34 113q6-65 57-65t57 65Z',gold)+box(21,105,141,16,copper,5)+path('M83 47q-16 24-14 56','none',cream,5)],
+  shovel67: ['Лопата',path('M106 36 83 105','none',wood,10)+path('M99 35l8-15 17 7-10 15Z',copper)+path('M61 91l34 11-2 27q-11 20-30 20-15-16-9-33z',blue)],
+  sapling67: ['Молодое дерево',path('M90 150V56','none',wood,8)+oval(75,70,23,16,moss)+oval(105,50,23,16,jade)+oval(115,86,24,13,moss)],
+  snowball67: ['Снежинка',path('M90 26v126m-54-94 108 62M37 121l107-62m-67-36 13 14 14-14m-27 123 13-14 14 14','none',blue,7)],
+  driver67: ['Руль автомобиля',dot(90,90,52,dark)+dot(90,90,39,pale)+path('M47 64l43 27 42-27M90 91v50','none',dark,12)+dot(90,90,13,blue)],
+  squeezed67: ['Стакан сока',path('M50 52h80l-9 93H59z','#b5dbe2',blue)+path('M58 81h64l-7 54H65Z',gold)+path('M101 90l15-60 25-11','none',coral,6)],
+  river67: ['Река',path('M-3 115q62-58 105-33t82-26v71q-53 54-91 22t-94 8Z',blue)
+    +path('M15 128q61-42 84-24t61-2','none',pale,5)],
+
   lantern67: ['Фонарь со звёздами', lantern],
   hammer67: ['Молоток', path('M74 144l32-81','none',wood,17)+box(63,38,86,36,dark)],
   saw67: ['Пила', path('M27 106 120 58l16 31-86 48 1-9-9 2 1-9-9 2 1-9-7 1Z',blue)+path('M113 61l25-13q24-9 25 14-1 18-27 28z',gold)],
@@ -63,4 +96,11 @@ export const rewardArt = {
   seal: dot(90,90,66,'#c38c41') + dot(90,90,54,gold) + dot(90,90,44,blue)
     + path('M57 71q18-8 33 4 15-12 33-4v34q-18-5-33 5-15-11-33-5Z',cream)
     +path('M90 75v35','none',wood,3),
+};
+
+export const factoryRewardArt = {
+  medal: box(67,14,47,83,moss,7)+path('M72 57 48 109l25-9 17 11 19-52m5 0 20 50-26-8-17 10-17-52',moss)
+    +dot(90,113,46,gold)+dot(90,113,35,copper)+path('M69 114l15 15 28-31','none',cream,8),
+  seal: dot(90,90,66,copper)+dot(90,90,55,gold)+dot(90,90,44,moss)
+    +path('M65 104h50M90 67v38m-16-23 16-16 16 16','none',cream,9),
 };
