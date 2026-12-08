@@ -123,3 +123,34 @@ test('the nebula uses explicit sound positions, valid contrasts and complete exe
   }
   assert.equal(ids.size, 30);
 });
+
+test('syllable routes, repeated syllables and authored stress contrasts', async () => {
+  const { syllableWords } = await import('../data/literacy67/rhythm.js');
+  const rhythm = course.modules[2];
+  assert.equal(rhythm.lessons.length,6);
+  assert.deepEqual(syllableWords['ма́ма'].syllableModel,['ма','ма']);
+  assert.equal(syllableWords['черепа́ха'].syllableCount,4);
+  for(const [first,second] of [['за́мок','замо́к'],['му́ка','мука́']]) {
+    assert.equal(syllableWords[first].spelling,syllableWords[second].spelling);
+    assert.deepEqual(syllableWords[first].syllableModel,syllableWords[second].syllableModel);
+    assert.equal(syllableWords[first].stressIndex,0);
+    assert.equal(syllableWords[second].stressIndex,1);
+  }
+  for(const [index,lesson] of rhythm.lessons.entries()) {
+    assert.equal(lesson.id,'literacy-67-lesson-3-'+(index+1));
+    assert.ok(practiceIsReady(lesson));
+    assert.equal(lesson.scenes.length,3);
+    assert.equal(lesson.practice.length,5);
+    const manifest=JSON.parse(await readFile(file(lesson.audioSrc.replace(/\.mp3$/,'.json')),'utf8'));
+    for(const frame of lesson.scenes.flatMap(x=>x.frames))
+      for(const line of [frame.text,...frame.audioExamples]) assert.ok(manifest[line],line);
+    for(const round of lesson.practice.flatMap(x=>x.rounds)) {
+      for(const line of [...round.transcript,round.hint]) assert.ok(manifest[line],line);
+      for(const value of round.acceptedAnswers) assert.ok(acceptsRound(round,value),round.id);
+      assert.ok(!acceptsRound(round,'missing-card'),round.id);
+    }
+  }
+  const comparison=rhythm.lessons[3].practice[3].rounds[0];
+  assert.ok(acceptsRound(comparison,'norm'));
+  assert.ok(!acceptsRound(comparison,'altered'));
+});

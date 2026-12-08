@@ -1,7 +1,7 @@
 import {el, button} from '../writing/ui.js';
 import {isComplete, lessonUrl, moduleStars, programUrl, saveCompletion} from '../course-model.js';
 import {acceptsRound} from './model.js';
-import {art, header, soundTokens, wordBlocks} from './art.js';
+import {art, header, soundTokens, syllableTokens, wordBlocks} from './art.js';
 import {feedback, openVoice} from './voice.js';
 import {sounds} from '../data/literacy67/words.js';
 
@@ -9,6 +9,8 @@ function visibleSample(line) {
   if (line.startsWith('@sound:')) return 'Звук [' + sounds[line.slice(7)].label + ']';
   if (line === '@environment:footsteps') return 'Запись шагов';
   if (line === '@environment:rain') return 'Запись дождя';
+  if (line.startsWith('@syllable:')) return 'Слог «' + line.slice(10) + '»';
+  if (line.startsWith('@contrast:')) return line.slice(10) + ' (контрольный вариант с изменённым ударением)';
   return line;
 }
 
@@ -141,7 +143,10 @@ export async function startLiteracy67({root, course, module, lesson}) {
       stage.replaceChildren();
       showArt(stage, item.art);
       if (item.blocks) stage.append(wordBlocks(item.blocks, {showText: true}));
-      if (item.tokens?.length && revealed !== 0) stage.append(soundTokens(revealed == null ? item.tokens : item.tokens.slice(0, revealed)));
+      if (revealed !== 0) {
+        if (item.tokens?.length) stage.append(soundTokens(revealed == null ? item.tokens : item.tokens.slice(0, revealed)));
+        if (item.syllables?.length) stage.append(syllableTokens(revealed == null ? item.syllables : item.syllables.slice(0, revealed)));
+      }
     }
     frame(0);
 
@@ -149,7 +154,7 @@ export async function startLiteracy67({root, course, module, lesson}) {
       frame(0);
       const playback = scene.frames.flatMap((item, i) => {
         const samples = item.audioExamples ?? [];
-        const tracksTokens = item.tokens?.length === samples.length && samples.length > 0;
+        const tracksTokens = (item.tokens ?? item.syllables)?.length === samples.length && samples.length > 0;
         return [{line:item.text,i,revealed:tracksTokens ? 0 : null},
           ...samples.map((line, sampleIndex) => ({line,i,revealed:tracksTokens ? sampleIndex + 1 : null}))];
       });
@@ -336,7 +341,7 @@ export async function startLiteracy67({root, course, module, lesson}) {
   function showResult() {
     const completed = isComplete(course, module, lesson);
     const saved = saveCompletion(course, module, lesson, answers);
-    show(lesson.world === 1 ? 'Послание доставлено' : 'Кристалл восстановлен');
+    show(['Послание доставлено', 'Кристалл восстановлен', 'Ритм восстановлен'][lesson.world - 1] ?? 'Урок завершён');
     panel.append(el('p', '', saved ? (completed ? 'Урок пройден снова.' : 'Получена звезда за урок.') :
       'Урок завершён. Браузер не смог сохранить прогресс.'));
     if (moduleStars(course, module) === 6) {

@@ -16,7 +16,7 @@ export default [
     ['literacy-67-lesson-2-5', 'Позиция звука в слове'],
     ['literacy-67-lesson-2-6', 'Звуковая схема слова'],
   ],
-  [{ id: 'literacy-67-module-3', title: 'Слоги и ударение' },
+  [{ id: 'literacy-67-module-3', title: 'Слоги и ударение', location: 'Галактика слоговых ритмов', reward: 'Мастер слоговых ритмов', crystal: 'Созвездие ударения', literacyMedal: 'literacy67/media/medal-3.webp', literacyCrystal: 'literacy67/media/constellation-3.webp', literacyGuardian: 'Зайчонок Ритм', literacyGuardianPicture: 'ritm.webp' },
     ['literacy-67-lesson-3-1', 'Делим слова на слоги'],
     ['literacy-67-lesson-3-2', 'Односложные и многосложные слова'],
     ['literacy-67-lesson-3-3', 'Слоговая схема'],

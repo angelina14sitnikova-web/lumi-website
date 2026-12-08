@@ -195,7 +195,10 @@ import {firstWorld as literacy67Messages} from './literacy67/messages.js';
 
 import {secondWorld as literacy67Nebula} from './literacy67/nebula.js';
 
+import {thirdWorld as literacy67Rhythm} from './literacy67/rhythm.js';
+
 export const lessonContent = {
+  ...literacy67Rhythm,
   ...literacy67Nebula,
   ...literacy67Messages,
   ...speech67Kingdom,

@@ -18,10 +18,27 @@ export function soundTokens(ids) {
   return box;
 }
 
+export function syllableTokens(ids) {
+  const box = el('div', 'literacy67-syllable-row');
+  box.setAttribute('aria-label', ids.length + ' слогов' +
+    (ids.includes('stress') ? '. Ударный слог: ' + (ids.indexOf('stress') + 1) : ''));
+  for (const id of ids) {
+    const chip = el('span', 'literacy67-syllable');
+    if (id === 'stress') {
+      const star = el('span', 'literacy67-accent-star');
+      star.setAttribute('aria-hidden', 'true');
+      chip.append(star);
+    }
+    chip.setAttribute('aria-hidden', 'true');
+    box.append(chip);
+  }
+  return box;
+}
+
 const illustration = {
   rocket: 'rocket', landing: 'landing', letter: 'letter', phone: 'phone', voice: 'voice',
   vesta: 'vesta', flight: 'rocket', poppy:'poppy', crab:'crab', onion:'onion', air:'air',
-  barrel:'barrel', bud:'bud', fire:'fire', juice:'juice', hatch:'hatch',
+  barrel:'barrel', bud:'bud', fire:'fire', juice:'juice', hatch:'hatch', lock:'lock',
 };
 const labels = {
   'conversation': 'Луми и Веста разговаривают',
@@ -38,7 +55,7 @@ const labels = {
   'voice': 'Звуковая запись',
   'vesta': 'Совёнок Веста', poppy:'Мак', crab:'Рак с клешнями', onion:'Репчатый лук',
   air:'Воздушная струя', barrel:'Бочка', bud:'Почка на веточке', fire:'Жар от огня',
-  juice:'Стакан сока', hatch:'Люк',
+  juice:'Стакан сока', hatch:'Люк', lock:'Навесной замок',
 };
 
 function image(src, alt) {
@@ -70,10 +87,18 @@ const scenes = {
 function objectArt(id) {
   if (id === 'lumi') return image(lumi, 'Луми');
   if (illustration[id]) return image(asset(illustration[id] + '.webp'), labels[id] ?? '');
+  if (id === 'moon' || id === 'raspberry') return image(new URL('../literacy56/media/' + id + '.webp', import.meta.url), id === 'moon' ? 'Луна' : 'Малина');
+  if (id === 'turtle') return picture('turtle67');
+  if (id === 'pain') return picture({props:[['lumi',2,27,.73],['sad',76,26,.42]]});
   return id === 'footsteps' ? earlierArt(id) : picture(id);
 }
 export function art(id) {
   if (!id) return null;
+  if (id.startsWith('syllable-row:')) return syllableTokens(Array(Number(id.slice(13))).fill('syllable'));
+  if (id.startsWith('stress-row:')) {
+    const [count, stress] = id.slice(11).split('-').map(Number);
+    return syllableTokens(Array.from({length:count}, (_, index) => index === stress ? 'stress' : 'syllable'));
+  }
   if (id.startsWith('chip:')) return soundTokens([id.slice(5)]);
   if (id.startsWith('sound-row:')) return soundTokens(id.slice(10).split('-'));
   if (id==='mark') return soundTokens(['mark']);

@@ -39,3 +39,6 @@
 .literacy67-chip[data-chip=soft] { transform: rotate(45deg) scale(.8); border-color: #236942; background: #65b889; animation: none; }
 .literacy67-chip:is([data-chip=mark],[data-chip=marked]) { border-radius: 50%; border-style: dashed; background: #f9f4ff; }
 .literacy67-chip[data-chip=marked] { border-style: solid; border-width: 4px; background: #ffd68f; }
+.literacy67-syllable-row { display: flex; justify-content: center; flex-wrap: wrap; align-items: end; gap: 7px; padding: 18px 4px 4px; }
+.literacy67-syllable { display: block; position: relative; min-width: 24px; min-height: 21px; border: 2px solid #6f5495; border-radius: 6px; background: #e2d5f7; animation: literacy67-arrive .2s ease-out both; }
+.literacy67-accent-star { position: absolute; top: -16px; left: 50%; width: 15px; height: 15px; transform: translateX(-50%); clip-path: polygon(50% 0,64% 32%,98% 38%,74% 62%,80% 98%,50% 82%,20% 98%,26% 62%,2% 38%,36% 32%); background: #ab691b; }
