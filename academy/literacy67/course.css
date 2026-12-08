@@ -42,3 +42,6 @@
 .literacy67-syllable-row { display: flex; justify-content: center; flex-wrap: wrap; align-items: end; gap: 7px; padding: 18px 4px 4px; }
 .literacy67-syllable { display: block; position: relative; min-width: 24px; min-height: 21px; border: 2px solid #6f5495; border-radius: 6px; background: #e2d5f7; animation: literacy67-arrive .2s ease-out both; }
 .literacy67-accent-star { position: absolute; top: -16px; left: 50%; width: 15px; height: 15px; transform: translateX(-50%); clip-path: polygon(50% 0,64% 32%,98% 38%,74% 62%,80% 98%,50% 82%,20% 98%,26% 62%,2% 38%,36% 32%); background: #ab691b; }
+
+.literacy67-letter-sample { display: block; padding: 8px; text-align: center; font: 700 clamp(20px, 4vw, 42px)/1.25 Arial, sans-serif; overflow-wrap: anywhere; }
+.literacy67-letter-strokes path { fill: none; stroke: #536cb9; stroke-width: 7; stroke-linecap: round; }

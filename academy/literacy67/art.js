@@ -92,8 +92,51 @@ function objectArt(id) {
   if (id === 'pain') return picture({props:[['lumi',2,27,.73],['sad',76,26,.42]]});
   return id === 'footsteps' ? earlierArt(id) : picture(id);
 }
+const letterStrokes = {
+  'a-left': 'M16 83 L50 16', 'a-right': 'M50 16 L84 83', 'a-cross': 'M31 55 H69',
+  top: 'M16 16 H84', 'o-left': 'M50 16 A34 34 0 0 0 50 84',
+  'o-right': 'M50 16 A34 34 0 0 1 50 84', 'u-left': 'M16 16 L50 51',
+  'u-right': 'M84 16 L20 84', 'side-left': 'M18 16 V84', 'side-right': 'M82 16 V84',
+  'i-diagonal': 'M18 84 L82 16',
+};
+const letterAssemblies = {
+  'А': ['a-left', 'a-right', 'a-cross'],
+  'О': ['o-left', 'o-right'],
+  'У': ['u-left', 'u-right'],
+  'И': ['side-left', 'side-right', 'i-diagonal'],
+};
+
+function drawLetterStrokes(strokes, label) {
+  const box = el('div', 'literacy67-illustration literacy67-letter-strokes');
+  const namespace = 'http://www.w3.org/2000/svg';
+  const graphic = document.createElementNS(namespace, 'svg');
+  graphic.setAttribute('viewBox', '0 0 100 100');
+  graphic.setAttribute('aria-hidden', 'true');
+  if (label) {
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', label);
+  }
+  for (const stroke of strokes) {
+    const path = document.createElementNS(namespace, 'path');
+    path.setAttribute('d', letterStrokes[stroke]);
+    graphic.append(path);
+  }
+  box.append(graphic);
+  return box;
+}
+
+export function assembledLetter(strokes) {
+  return drawLetterStrokes(strokes, 'Выбранные детали буквы');
+}
+
 export function art(id) {
   if (!id) return null;
+  if (id.startsWith('letters:')) return el('span', 'literacy67-letter-sample', id.slice(8));
+  if (id.startsWith('letter-part:')) return drawLetterStrokes([id.slice(12)]);
+  if (id.startsWith('letter-assembly:')) {
+    const glyph = id.slice(16);
+    return drawLetterStrokes(letterAssemblies[glyph], 'Образец буквы ' + glyph);
+  }
   if (id.startsWith('syllable-row:')) return syllableTokens(Array(Number(id.slice(13))).fill('syllable'));
   if (id.startsWith('stress-row:')) {
     const [count, stress] = id.slice(11).split('-').map(Number);

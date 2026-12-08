@@ -1,11 +1,12 @@
 import {el, button} from '../writing/ui.js';
 import {isComplete, lessonUrl, moduleStars, programUrl, saveCompletion} from '../course-model.js';
 import {acceptsRound} from './model.js';
-import {art, header, soundTokens, syllableTokens, wordBlocks} from './art.js';
+import {art, assembledLetter, header, soundTokens, syllableTokens, wordBlocks} from './art.js';
 import {feedback, openVoice} from './voice.js';
 import {sounds} from '../data/literacy67/words.js';
 
 function visibleSample(line) {
+  if (line.startsWith('@letter:')) return 'Название буквы «' + line.slice(8) + '»';
   if (line.startsWith('@sound:')) return 'Звук [' + sounds[line.slice(7)].label + ']';
   if (line === '@environment:footsteps') return 'Запись шагов';
   if (line === '@environment:rain') return 'Запись дождя';
@@ -229,6 +230,7 @@ export async function startLiteracy67({root, course, module, lesson}) {
     }
 
     function redraw() {
+      if (round.type === 'letterConstruction') build.replaceChildren(assembledLetter(chosen));
       if (round.mechanic === 'order') {
         build.replaceChildren();
         build.classList.toggle('literacy67-train', !!round.train);
@@ -295,7 +297,8 @@ export async function startLiteracy67({root, course, module, lesson}) {
         if (cardById.has(id)) pick(id);
       });
       panel.append(choices, build);
-    } else if (round.mechanic !== 'oral') panel.append(choices);
+    } else if (round.type === 'letterConstruction') panel.append(choices, build);
+    else if (round.mechanic !== 'oral') panel.append(choices);
 
     if (round.mechanic === 'oral' && round.type === 'sentenceScheme') {
       let example = wordBlocks(['', '']);

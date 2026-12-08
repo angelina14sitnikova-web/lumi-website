@@ -154,3 +154,28 @@ test('syllable routes, repeated syllables and authored stress contrasts', async 
   assert.ok(acceptsRound(comparison,'norm'));
   assert.ok(!acceptsRound(comparison,'altered'));
 });
+
+test('the symbols draft matches catalog IDs and has three scenes and five valid exercises per lesson', async () => {
+  const {symbolsDraft} = await import('../data/literacy67/symbols.js');
+  const {ready} = await import('../literacy67/model.js');
+  const module = course.modules[3];
+  assert.deepEqual(Object.keys(symbolsDraft), module.lessons.map(lesson => lesson.id));
+  for (const lesson of Object.values(symbolsDraft)) {
+    assert.equal(lesson.scenes.length, 3);
+    assert.equal(lesson.practice.length, 5);
+    for (const exercise of lesson.practice) {
+      assert.ok(ready(exercise), exercise.id);
+      for (const round of exercise.rounds) {
+        assert.ok(acceptsRound(round, round.acceptedAnswers[0]), round.id);
+        assert.equal(acceptsRound(round, 'missing-card'), false, round.id);
+      }
+    }
+  }
+  const construction = symbolsDraft['literacy-67-lesson-4-2'].practice[2].rounds[0];
+  assert.ok(acceptsRound(construction, ['a-cross', 'a-right', 'a-left']));
+  assert.ok(!acceptsRound(construction, ['a-cross', 'top', 'a-left']));
+  const comparison = symbolsDraft['literacy-67-lesson-4-6'].practice[3].rounds.at(-1);
+  assert.ok(acceptsRound(comparison, '4/3'));
+  assert.ok(!acceptsRound(comparison, '4/4'));
+  assert.ok(module.lessons.every(lesson => !practiceIsReady(lesson)));
+});
