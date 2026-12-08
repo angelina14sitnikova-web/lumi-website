@@ -68,11 +68,49 @@ const aria=oval(98,117,43,33,burgundy)+path('M121 113l51-36-14 40-30 20Z','#976d
  +oval(69,78,43,42,'#ba826e')+oval(65,91,29,25,cream)
  +path('M33 76 9 87l27 10Z',gold)+oval(57,74,14,17,cream)+dot(54,73,9,blue)+dot(53,73,5,dark)+dot(56,69,3,pale)
  +path('M84 101q35-2 46 23-38 27-48 5Z','#865f85')+path('M84 148v12m27-14v14','none',copper,6);
+const sage='#70a492', peach='#e6a184', amber='#bc8b52';
+const mira=oval(90,119,38,38,peach)+oval(63,147,15,8,peach)+oval(110,147,16,8,peach)
+ +oval(69,43,13,35,peach)+oval(114,43,13,35,peach)+oval(69,42,7,24,cream)+oval(114,43,7,24,cream)
+ +oval(90,82,43,33,peach)+oval(89,96,26,13,cream)+dot(74,82,7,dark)+dot(104,82,7,dark)
+ +dot(75,81,2,pale)+dot(106,81,2,pale)+oval(90,93,6,4,burgundy)+path('M61 111q28 10 54 1l9 15h-17l2 15-15-9-18 2-1-12Z',sage);
+const oscar=path('M31 118 16 103l15-11-3-18 16 4 5-24 15 11 15-22 13 13 18-12 5 17 20 1-3 16 21 3-10 15 18 10-17 19q-62 26-113-7Z',wood)
+ +oval(96,105,47,37,cream)+oval(64,135,13,12,amber)+oval(113,137,13,12,amber)
+ +dot(113,94,5,dark)+dot(137,97,5,dark)+oval(144,105,7,5,dark)+oval(74,91,9,10,peach)
+ +path('M73 122q32 9 55-1v9q-26 13-55 1Z',sage);
+const stori=path('M110 135q46-1 48-38 17 2 17 21-4 36-54 32Z',coral)+oval(87,122,38,33,coral)
+ +path('M39 64 43 23l31 26q18-6 34 1l31-25 1 43q12 32-35 45H75q-44-13-36-49Z',coral)
+ +path('M47 64q20 13 43 22 22-12 42-22 8 44-42 51-52-7-43-51Z',cream)+dot(68,73,6,dark)+dot(110,73,6,dark)
+ +oval(90,91,7,5,dark)+path('M58 110q31 10 69-2v11q-33 10-66 1Z',blue);
+const keeper=oval(90,111,51,43,wood)+path('M42 56 39 27l28 13q20-9 43 0l28-13-4 31q9 42-45 44-52-4-47-46Z',amber)
+ +oval(70,66,21,21,cream)+oval(109,66,21,21,cream)+dot(73,66,8,dark)+dot(107,66,8,dark)
+ +path('M83 76h15l-8 13Z',gold)+path('M42 105q24-9 48 4 22-13 48-4v37q-25-3-48 8-24-11-48-8Z',blue)+path('M90 110v36','none',pale,4);
+const fab=oval(92,119,40,36,'#9180ae')+path('M114 126q33-6 43-34 25 39-35 50Z',lilac)
+ +path('M64 110 38 93l-14 40 42-6m49-17 26-21 17 42-38-6',blue)
+ +oval(87,71,49,39,lilac)+path('M48 51 35 33 54 28l16 21m37-3 15-22 18 12-10 23Z',gold)
+ +oval(84,91,35,17,cream)+dot(67,69,8,dark)+dot(105,69,8,dark)+dot(69,68,3,pale)+dot(107,68,3,pale)
+ +path('M72 91q13 10 25-2','none',burgundy,4)+path('M59 113q31 9 63 0v11q-31 13-65 0z',gold);
 export const art67 = {
   owl67: ['Совёнок Лекс', owl],
   morph67: ['Бобр Морф',beaver],
   gramma67: ['Кошечка Грамма',gramm],
   aria67: ['Соловей Ария',aria],
+  mira67: ['Зайчиха Мира',mira],
+  stori67: ['Лисёнок Стори',stori],
+  archiveKeeper67: ['Филин Архивариус',keeper],
+  fabul67: ['Дракончик Фабул',fab],
+  airship67: ['Воздушный корабль',oval(89,61,65,33,coral)+path('M35 64h109M86 29v62M55 86l14 36m58-36-17 36','none',gold,5)
+   +path('M59 120h64l-12 24H72Z',blue)+path('M75 132h30','none',cream,4)],
+  pier67: ['Причал',path('M15 131q25-13 57 0t52 0 42 0v29H15Z',jade)+path('M30 90h119v21H30Zm11 21v40m93-40v40','none',wood,10)+path('M47 101h86','none',gold,4)],
+  mitten67: ['Рукавичка',path('M69 135 55 95q-5-14 10-19l16 15-2-42q0-24 23-25 27 0 28 26l-3 85Z',lilac)+box(66,126,64,23,blue,4)+star(102,83)],
+  shelter67: ['Навес',path('M27 81 90 40l63 41Z',coral)+path('M40 80v65m100-65v65','none',wood,8)+path('M25 145h130','none',moss,6)],
+  bead67: ['Бусины',dot(61,105,19,blue)+dot(95,89,18,lilac)+dot(128,101,17,jade)+dot(55,100,5,pale)+dot(91,83,4,pale)+dot(125,96,4,pale)],
+  feather67: ['Пёрышко',path('M45 145q6-75 81-111 34 46-19 87-32 19-62 24Z',pale,blue)+path('M42 153q29-54 75-95m-52 60 43-14m-25-7 11-27','none',blue,4)],
+
+  oscar67: ['Ёжик Оскар',oscar],
+  clock67: ['Часы',dot(90,90,54,sage)+dot(90,90,44,cream)+path('M90 59v33l24 15','none',dark,7)+dot(90,90,5,dark)],
+  nut67: ['Орех',path('M49 105q-3-34 40-65 41 22 44 64-7 32-43 41-34-4-41-40Z',amber)+path('M91 46q-30 47-5 90m-21-26 19 11 26-14','none',wood,4)],
+  grass67: ['Трава',path('M41 128q8-30-14-50 25 6 36 42-7-51 26-75-13 39 3 81 8-47 34-65-6 28-23 67 21-27 46-31-16 20-20 41H40Z',sage)],
+
   ticket67: ['Театральный билет',path('M29 56h122v26q-17 8 0 16v26H29V98q17-8 0-16Z',honey)+path('M62 65v49','none',burgundy,4)+star(106,90)],
   turtle67: ['Черепаха',oval(85,104,54,30,moss)+oval(139,106,18,16,jade)+dot(145,102,3,dark)
     +oval(50,127,11,8,copper)+oval(107,128,12,8,copper)+path('M53 109q14-31 45-16m-30 11 22 17','none',cream,4)],
@@ -151,3 +189,14 @@ export const theatreRewardArt={
  seal:dot(90,90,66,copper)+dot(90,90,54,gold)+dot(90,90,44,burgundy)
   +path('M67 71q23 7 46 0v15q-4 29-23 32-19-3-23-32Z',cream)+path('M77 92q13 13 26 0','none',burgundy,5),
 };
+
+const chapterPrizes=(accent,icons)=>({
+ medal:box(67,14,47,83,accent,7)+dot(90,113,47,gold)+dot(90,113,35,accent)+icons(113),
+ seal:dot(90,90,66,copper)+dot(90,90,54,gold)+dot(90,90,44,accent)+icons(90),
+});
+export const dialogueRewardArt=chapterPrizes(sage, y=>path(`M63 ${y-15}h54v29H87l-13 10v-10H63Z`,cream));
+export const descriptionRewardArt=chapterPrizes(amber,y=>dot(86,y-3,16,cream)+dot(86,y-3,11,amber)+path(`M99 ${y+9}l14 14`,'none',cream,8));
+
+export const adventureRewardArt=chapterPrizes(coral,y=>path(`M65 ${y-15}h50v31H65Zm8 8 12 7 11-9 11 4`, 'none',cream,6));
+export const archiveRewardArt=chapterPrizes(moss,y=>path(`M65 ${y-15}q15-7 25 1 10-8 25-1v29q-15-5-25 2-10-7-25-2Z`,cream));
+export const authorRewardArt=chapterPrizes(blue,y=>path(`M68 ${y+15}q4-28 37-36 13 15-12 33Z`,cream));

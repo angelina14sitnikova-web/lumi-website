@@ -29,8 +29,36 @@ export function mountGoldenActivity(host,round,next,{voice}={}){
  }else{
   let groups=round.groups.map(group=>({...group}));
   const chosen=new Map();const sketch=el('div','golden-outline');
-  const spoken=button('Я закончил рассказ',()=>{status.textContent='История готова. Можно продолжать.';proceed.hidden=false;},true);
+  const spoken=button('Я закончил рассказ',async()=>{
+   if(round.studio){
+    spoken.disabled=true;
+    try{
+     const {bookStore}=await import('../speech67/studio.js');
+     const projects=await bookStore.all();
+     if(!projects.some(book=>book.pages.some(page=>page.entities.length||page.text.trim()))){
+      status.textContent='Сначала создай и сохрани книгу с иллюстрацией в студии.';
+      return;
+     }
+    }catch{status.textContent='Браузер не открыл библиотеку. Попробуй снова.';return;}
+    finally{spoken.disabled=false;}
+   }
+   if(round.planValidation){
+    const target=chosen.get('target')?.label;
+    const constraints=round.planValidation[target];
+    if(!constraints||groups.some(group=>group.id!=='target'&&chosen.has(group.id)&&!constraints[group.id]?.includes(chosen.get(group.id).label))){
+     status.textContent='Проверь, подходят ли подсказки к выбранному предмету.';
+     return;
+    }
+   }
+   status.textContent='Устная часть завершена. Можно продолжать.';
+   proceed.hidden=false;
+  },true);
   tools.prepend(spoken,button('Послушать пример',()=>play(voice,[round.speechModel],status)));
+  if(round.studio){
+   const studio=el('a','academy-button',round.studio.label);
+   studio.href=round.studio.url;studio.target='_blank';studio.rel='noopener';
+   tools.append(studio);
+  }
   function draw(){
    surface.replaceChildren();
    if(round.context)surface.append(art(round.context));
@@ -38,11 +66,12 @@ export function mountGoldenActivity(host,round,next,{voice}={}){
     const field=el('fieldset');field.append(el('legend','',group.label));
     const bank=optionsRow();
     for(const entry of group.options){
-     const control=button('',()=>{chosen.set(group.id,entry);draw();surface.querySelector(`[data-option="${group.id}-${group.options.indexOf(entry)}"]`)?.focus();});
+     const control=button('',()=>{chosen.set(group.id,entry);proceed.hidden=true;draw();surface.querySelector(`[data-option="${group.id}-${group.options.indexOf(entry)}"]`)?.focus();});
      control.dataset.option=`${group.id}-${group.options.indexOf(entry)}`;control.setAttribute('aria-pressed',String(chosen.get(group.id)===entry));
      control.append(art(entry.art),el('span','',entry.label));bank.append(control);
     }
     field.append(bank);
+    if(round.minSelections&&voice)field.append(button('Послушать варианты',()=>play(voice,group.options.map(option=>option.label),status)));
     if(round.reorder){
      const move=delta=>{const target=index+delta;if(target<0||target>=groups.length)return;[groups[index],groups[target]]=[groups[target],groups[index]];draw();};
      const prev=button('Раньше',()=>move(-1)),after=button('Позже',()=>move(1));prev.disabled=index===0;after.disabled=index===groups.length-1;
@@ -52,6 +81,7 @@ export function mountGoldenActivity(host,round,next,{voice}={}){
     surface.append(field);
    }
    sketch.replaceChildren(...groups.flatMap(group=>chosen.has(group.id)?[art(chosen.get(group.id).art,chosen.get(group.id).label)]:[]));
+   spoken.disabled=groups.filter(group=>chosen.has(group.id)).length<Math.min(groups.length,round.minSelections??0);
    surface.append(sketch);
   }
   let short=false;

@@ -1,9 +1,10 @@
+import {mountGoldenActivity} from '../speech56/activity.js';
 import {mountMovement} from './movement.js';
 import {startSpeech} from '../speech/course.js';
 import {hero} from '../speech/ui.js';
 import {createLessonAudio} from '../literacy/audio.js';
 
-async function openVoice(lesson) {
+export async function openVoice(lesson) {
   const base = new URL('./media/', import.meta.url);
   const number = lesson.id.slice('speech-67-lesson-'.length);
   let clips;
@@ -22,18 +23,20 @@ async function openVoice(lesson) {
     if (value > 0) audibleVolume = value;
     audio.setVolume(value);
   };
+  async function playClips(phrases, onClip) {
+    const sequence = phrases.flat().map(entry => {
+      const {text, gain} = typeof entry === 'string' ? {text:entry} : entry;
+      const clip = clips[text];
+      if (!clip) throw new Error('Запись фразы отсутствует.');
+      return {sound:clip[0], offset:clip[1], duration:clip[2], gain};
+    });
+    return audio.play(sequence, {onClip});
+  }
   return {
     ...audio, setVolume,
     mute: quiet => setVolume(quiet ? 0 : audibleVolume),
-    async play(...phrases) {
-      const sequence = phrases.flat().map(entry => {
-        const {text, gain} = typeof entry === 'string' ? {text:entry} : entry;
-        const clip = clips[text];
-        if (!clip) throw new Error('Запись фразы отсутствует.');
-        return {sound:clip[0], offset:clip[1], duration:clip[2], gain};
-      });
-      return audio.play(sequence);
-    },
+    play: (...phrases) => playClips(phrases),
+    readCards: (phrases, onClip) => playClips(phrases,onClip),
   };
 }
 
@@ -49,6 +52,7 @@ export async function startSpeech67(options) {
     ...options,
     voice,
     mountMotion:mountMovement,
+    mountSpecial:mountGoldenActivity,
     courseHero: world => {
       const header = hero(world, {
         name: options.module.location,

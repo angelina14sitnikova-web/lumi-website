@@ -185,12 +185,22 @@ import {kingdom as speech67Kingdom} from './speech67/words.js';
 import {factory as speech67Factory} from './speech67/formation.js';
 import {grammar as speech67Grammar} from './speech67/grammar.js';
 import {voiceTheatre as speech67Theatre} from './speech67/voice-theatre.js';
+import {conversations as speech67Dialogue} from './speech67/dialogue.js';
+import {observations as speech67Observatory} from './speech67/observatory.js';
+import {stories as speech67Narrative} from './speech67/archipelago.js';
+import {retelling as speech67Retelling} from './speech67/archive.js';
+import {storytellers as speech67Authors} from './speech67/storytellers.js';
 
 export const lessonContent = {
   ...speech67Kingdom,
   ...speech67Factory,
   ...speech67Grammar,
   ...speech67Theatre,
+  ...speech67Dialogue,
+  ...speech67Observatory,
+  ...speech67Narrative,
+  ...speech67Retelling,
+  ...speech67Authors,
   ...writing56Hands,
   ...writing56Roads,
   ...writing56Curves,

@@ -1,9 +1,9 @@
 import { mountDiploma } from './diploma67.js';
 import { findCourse, moduleStars, completionDate67, memoryCompletionDate, writingCompletionDate, literacyCompletionDate } from '../course-model.js';
 
-export const celebrationUrl = course => course.id === 'math-3-4' ? 'celebration.html' : 'celebration.html?course=' + course.id;
+export const celebrationUrl = course => course.id==='speech-6-7'?'speech67-workshop.html?view=finale': course.id === 'math-3-4' ? 'celebration.html' : 'celebration.html?course=' + course.id;
 export function courseCompleted(course) {
-  const expected = { 'math-3-4':12, 'math-4-5':10, 'math-5-6':10, 'math-6-7':10, 'memory-3-4':6, 'memory-4-5':6, 'memory-5-6':7, 'writing-3-4':6, 'writing-4-5':6, 'writing-5-6':7, 'literacy-3-4':5, 'literacy-4-5':6, 'literacy-5-6':7, 'logic-3-4':7, 'logic-4-5':7, 'logic-5-6':7, 'speech-3-4':10, 'speech-4-5':10, 'speech-5-6':10 };
+  const expected = { 'math-3-4':12, 'math-4-5':10, 'math-5-6':10, 'math-6-7':10, 'memory-3-4':6, 'memory-4-5':6, 'memory-5-6':7, 'writing-3-4':6, 'writing-4-5':6, 'writing-5-6':7, 'literacy-3-4':5, 'literacy-4-5':6, 'literacy-5-6':7, 'logic-3-4':7, 'logic-4-5':7, 'logic-5-6':7, 'speech-3-4':10, 'speech-4-5':10, 'speech-5-6':10, 'speech-6-7':9 };
   return course?.modules.length === expected[course?.id] && Boolean(expected[course?.id]) &&
     course.modules.every(module => moduleStars(course,module) === module.lessons.length);
 }

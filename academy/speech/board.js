@@ -146,11 +146,20 @@ export function mountRound(host,round,next,{voice}={}){
   }catch{if(needsListening){adultListening();return;}listeningReady=true;notes.open=true;status.textContent='Прочитайте образцы вместе со взрослым.';draw();}
  }):null;
  if(audition)controls.append(audition);
- if(showWordCards&&voice&&!round.hideHint&&round.cards.some(item=>item.label)){
-  controls.append(button('Озвучить варианты',()=>{
-   const labels=round.cards.map(item=>item.label).filter(Boolean);
-   if(labels.length)void voice.play(labels).catch(()=>{notes.open=true;status.textContent='Предложите ребёнку послушать варианты, прочитанные взрослым.';});
-  }));
+ const labelled=round.cards.filter(item=>item.label);
+ let readOptions;
+ if(showWordCards&&voice&&(!round.hideHint||needsListening)&&labelled.length){
+  readOptions=button('Озвучить варианты',()=>{
+   const ids=labelled.filter(item=>Array.from(display.querySelectorAll('[data-card]')).some(card=>card.dataset.card===item.id));
+   const captions=ids.map(item=>item.label);
+   if(!captions.length)return;
+   function mark(index){
+    for(const card of display.querySelectorAll('[data-card]'))card.classList.toggle('speech-speaking',card.dataset.card===ids[index]?.id);
+   }
+   const audio=voice.readCards?voice.readCards(captions,mark):voice.play(captions);
+   void audio.catch(()=>{notes.open=true;status.textContent='Предложите ребёнку послушать варианты, прочитанные взрослым.';}).finally(()=>mark(-1));
+  });
+  controls.append(readOptions);
  }
  function card(item,click,matching=false){
   const b=button('',click);b.className='speech-card';b.dataset.card=item.id;
@@ -218,6 +227,7 @@ export function mountRound(host,round,next,{voice}={}){
  function draw(){
   display.replaceChildren();
   if(spokenCue)spokenCue.disabled=!listeningReady;
+  if(readOptions)readOptions.disabled=!listeningReady;
   if(!listeningReady)return;
   if(round.review&&!isSpoken(round))display.append(button('Показать исходную картинку',()=>{
    const before=graphic(round.review,'Исходная картинка','rise');

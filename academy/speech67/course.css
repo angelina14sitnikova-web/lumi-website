@@ -84,3 +84,47 @@
 .speech67-map .speech67-building { z-index:1; inset:0; width:100%; height:100%; pointer-events:none; }
 .speech67-map .speech67-marker { width:16%; height:16%; bottom:auto; transform:translate(-50%,-50%); transition:top 360ms ease,left 360ms ease; }
 @media (prefers-reduced-motion:reduce) {.speech67-map .speech67-marker {transition:none;}}
+.great-book-course .golden-options {
+  display:flex;
+  gap:.5rem;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:.6rem 0;
+}
+.great-book-course .golden-options button {
+ display:grid;
+ align-content:start;
+ justify-items:center;
+ width:min(100%,13rem);
+ min-height:52px;
+ text-align:center;
+}
+.great-book-course .golden-options button[aria-pressed=true] {outline:3px solid #6d9477;}
+.great-book-course .golden-icon {display:inline-flex;width:clamp(54px,14vw,93px);height:auto;vertical-align:middle;}
+.great-book-course .golden-icon svg {max-width:100%;height:auto;}
+.great-book-course .golden-activity fieldset {border:1px solid #cabda5;border-radius:.75rem;margin:.75rem 0;}
+.great-book-course .golden-conversation {max-width:36rem;text-align:left;margin-inline:auto;}
+.great-book-course .golden-dialogue-line {text-align:center;margin-inline:auto;}
+.great-book-course .golden-outline {display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;}
+.speech67-map-tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem;}
+.speech67-land {position:relative;padding:.9rem;background:#fff8e9;border:1px solid #d5bd85;border-radius:1rem;}
+.speech67-land>img:first-child {width:100%;aspect-ratio:3;object-fit:cover;border-radius:.7rem;}
+.speech67-land img.speech67-map-guardian {display:block;width:85px;height:85px;object-fit:contain;float:right;}
+.speech67-land img.speech67-crest {width:65px;height:65px;object-fit:contain;}
+.speech67-land-lit {background:#fff0c7;box-shadow:0 2px 13px #d1a96b63;}
+.speech67-guardians {display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;}
+.speech67-guardians img {width:min(17%,120px);object-fit:contain;aspect-ratio:1;}
+.speech67-print-sheet {margin:1rem auto;padding:1.2rem;background:white;color:#293752;border:1px solid #d6cbac;max-width:180mm;}
+.speech67-print-sheet.speech67-economy {filter:grayscale(1);color:black;}
+.speech67-print-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm;}
+.speech67-print-grid article {display:grid;justify-items:center;align-content:center;min-height:44mm;break-inside:avoid;border:1px dashed #7b725e;border-radius:3mm;padding:2mm;text-align:center;}
+.speech67-print-grid svg {width:40mm;height:30mm;}
+.speech67-print-grid article.speech67-draw-here {min-height:60mm;}
+#speech67-print-only {display:none;}
+@page lumiA4 {size:A4;margin:13mm;}
+@media print {
+ .speech67-print-open>* {display:none!important;}
+ .speech67-print-open>#speech67-print-only {display:block!important;page:lumiA4;margin:0;padding:0;border:0;color:black;}
+ body.golden-print-page>.golden-print {page:lumiA4;}
+}
+.great-book-course .speech-card.speech-speaking {outline:3px solid #6aa9ab;outline-offset:3px;}

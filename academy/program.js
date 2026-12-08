@@ -212,7 +212,7 @@ function updateCatalog() {
     catalog.prepend(lab,workshop,element('p','','Великий механизм мудрости остановился. Помоги Луми найти семь шестерёнок и вернуть порядок в Королевство загадок.'));
   }
   if (courseCompleted(course)) {
-    const celebration = element('a', 'academy-button', course.id==='writing-5-6'?'Академия Золотого пера':['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-5-6' ? 'Великий маяк воспоминаний' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : course.id === 'logic-5-6' ? 'Великий механизм мудрости' : 'Праздник открытий ✨');
+    const celebration = element('a', 'academy-button', course.id==='writing-5-6'?'Академия Золотого пера':['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-5-6' ? 'Великий маяк воспоминаний' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-6-7' ? 'Открыть Великую книгу' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : course.id === 'logic-5-6' ? 'Великий механизм мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
   }
@@ -241,6 +241,11 @@ if (course) {
     );
     const note = element('aside', 'academy-frame course-foundation');
     note.append(element('p', '', 'Авторский игровой курс для речевой практики. На занятиях можно слушать, играть с карточками и отвечать вслух. Читать и писать самостоятельно не требуется.'));
+    const links=element('nav','lesson-actions');
+    for(const [label,view] of [['Карта королевства','map'],['Свободная речевая лаборатория','lab'],['Литературная студия и библиотека','book'],['Материалы для печати','print']]){
+      const target=element('a','academy-button',label);target.href='speech67-workshop.html?view='+view;links.append(target);
+    }
+    note.append(links);
     document.querySelector('.course-hero').after(note);
   }
   if (course.id === 'memory-4-5') {

@@ -197,3 +197,74 @@ test('theatre samples are present and referenced, and digital feedback has no or
     }
   }
 });
+
+test('all 54 final routes have distinct exercise IDs, real art and resolvable media',async()=>{
+ const ids=new Set();
+ let lessonCount=0,sceneCount=0,exerciseCount=0;
+ for(const [m,module] of course.modules.entries()){
+  assert.equal(module.lessons.length,6);
+  assert.equal(module.id,'speech-67-module-'+(m+1));
+  assert.ok(await stat(file(module.cover.split('/').at(-1))));
+  assert.ok(await stat(file(module.guardianPortrait.split('/').at(-1))));
+  for(const [i,lesson] of module.lessons.entries()){
+   assert.equal(lesson.id,'speech-67-lesson-'+(m+1)+'-'+(i+1));
+   assert.ok(practiceIsReady(lesson));
+   assert.equal(lesson.scenes.length,3);
+   assert.equal(lesson.practice.length,5);
+   lessonCount++;sceneCount+=lesson.scenes.length;exerciseCount+=lesson.practice.length;
+   const clips=JSON.parse(await readFile(file(lesson.audioSrc??'voice-'+(m+1)+'-'+(i+1)+'.json'),'utf8'));
+   for(const scene of lesson.scenes)for(const frame of scene.frames)verifyArt(frame.art);
+   for(const exercise of lesson.practice){
+    assert.ok(!ids.has(exercise.id),exercise.id);ids.add(exercise.id);
+    for(const round of exercise.rounds){
+     assert.ok(accepted(round,example(round)),round.id);
+     assert.equal(accepted(round,'unsupported'),false);
+     for(const art of round.visualAssets)verifyArt(art);
+     for(const sample of round.samples??[])assert.ok(clips[sample],sample);
+     const path=(id,seen=new Set())=>{
+      assert.ok(!seen.has(id),'dialogue cycle: '+round.id);
+      const node=round.nodes[id];
+      assert.ok(clips[node.text],node.text);
+      verifyArt(node.art);
+      if(!node.choices?.length)return 1;
+      const nextSeen=new Set([...seen,id]);
+      return node.choices.reduce((n,choice)=>{
+       assert.ok(clips[choice.text],choice.text);
+       verifyArt(choice.art);
+       return n+path(choice.next,nextSeen);
+      },0);
+     };
+     if(round.nodes)assert.ok(path('start')>=2);
+     for(const group of round.groups??[])for(const option of group.options){
+      assert.ok(clips[option.label],option.label);
+      verifyArt(option.art);
+     }
+    }
+   }
+  }
+ }
+ assert.deepEqual([lessonCount,sceneCount,exerciseCount],[54,162,270]);
+});
+
+test('12 laboratory generators are reproducible and validate answers at all three levels',async()=>{
+ const {modes,generateLab}=await import('../speech67/lab.js');
+ assert.equal(modes.length,12);
+ for(const index of modes.keys())for(const difficulty of [1,2,3])for(const seed of [0,1,871,4294967295]){
+  const trial=generateLab(course,index,difficulty,seed);
+  assert.deepEqual(trial,generateLab(course,index,difficulty,seed));
+  assert.equal(trial.round.generation.seed,seed);
+  assert.ok(accepted(trial.round,example(trial.round)));
+ }
+});
+
+test('the studio and print workshop expose nine formats and thirteen printable templates',async()=>{
+ const {formats}=await import('../speech67/studio.js');
+ const {prints}=await import('../speech67/print.js');
+ assert.equal(formats.length,9);assert.equal(prints.length,13);
+ const clips=JSON.parse(await readFile(file('voice-studio.json'),'utf8'));
+ for(const [,title,prompt] of formats){assert.ok(title);assert.ok(clips[prompt]);}
+ for(const [title,instructions,tiles] of prints){
+  assert.ok(title&&instructions&&tiles.length);
+  tiles.forEach(([,art])=>{if(art)verifyArt(art);});
+ }
+});
