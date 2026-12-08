@@ -79,3 +79,8 @@
 }
 @keyframes prefix-right {from {transform:translateX(0);} to {transform:translateX(35px);}}
 @keyframes prefix-left {from {transform:translateX(0);} to {transform:translateX(-38px);}}
+
+.speech67-map.speech67-route { width:min(100%,400px); min-height:0; aspect-ratio:1; margin-inline:auto; isolation:isolate; }
+.speech67-map .speech67-building { z-index:1; inset:0; width:100%; height:100%; pointer-events:none; }
+.speech67-map .speech67-marker { width:16%; height:16%; bottom:auto; transform:translate(-50%,-50%); transition:top 360ms ease,left 360ms ease; }
+@media (prefers-reduced-motion:reduce) {.speech67-map .speech67-marker {transition:none;}}

@@ -135,3 +135,45 @@ test('word formation has 18 illustrated scenes and 30 distinct exercises with va
   assert.ok(accepted(profession,'садовник'));
   assert.ok(accepted(profession,'садовница'));
 });
+
+test('grammar lessons preserve routes and accept whole sentence variants and spatial destinations',()=>{
+  const module=course.modules[2];
+  const ids=new Set();
+  for(const [index,lesson] of module.lessons.entries()){
+    assert.equal(lesson.id,'speech-67-lesson-3-'+(index+1));
+    assert.ok(practiceIsReady(lesson));
+    assert.equal(lesson.scenes.length,3);
+    assert.equal(lesson.practice.length,5);
+    for(const scene of lesson.scenes)for(const frame of scene.frames)verifyArt(frame.art);
+    for(const exercise of lesson.practice){
+      ids.add(exercise.id);
+      for(const round of exercise.rounds){
+        assert.ok(accepted(round,example(round)),round.id);
+        for(const art of round.visualAssets)verifyArt(art);
+        if(round.motion){
+          assert.notEqual(round.motion.start,example(round));
+          assert.ok(!accepted(round,round.motion.start));
+          assert.ok(round.motion.positions[example(round)].x>=0);
+          verifyArt(round.motion.actor);
+          verifyArt(round.motion.backdrop);
+        }
+      }
+    }
+  }
+  assert.equal(ids.size,30);
+  const wordOrder=module.lessons[0].practice[3].rounds[0];
+  assert.ok(accepted(wordOrder,['красная','лента','лежит','на столе']));
+  assert.ok(accepted(wordOrder,['на столе','лежит','красная','лента']));
+  assert.ok(!accepted(wordOrder,['красные','лента','лежит','на столе']));
+  const paradigm=module.lessons[1].practice[2].rounds[0];
+  assert.ok(accepted(paradigm,'носков'));
+  assert.ok(accepted(paradigm,'носок'));
+  assert.ok(!accepted(paradigm,'носки'));
+  const [under,on]=module.lessons[2].practice[0].rounds.slice(1);
+  assert.ok(accepted(under,'under'));
+  assert.ok(!accepted(under,'above'));
+  assert.ok(accepted(on,'above'));
+  const causal=module.lessons[4].practice[3].rounds[0];
+  assert.ok(accepted(causal,['её полили','поэтому земля стала влажной']));
+  assert.ok(!accepted(causal,['её полили','потому что её полили']));
+});

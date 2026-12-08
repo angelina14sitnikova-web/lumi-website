@@ -16,7 +16,7 @@ export default [
     ['speech-67-lesson-2-5', 'Образуем названия признаков'],
     ['speech-67-lesson-2-6', 'Игра «Семья слов»'],
   ],
-  [{ id: 'speech-67-module-3', title: 'Грамматика' },
+  [{ id: 'speech-67-module-3', title: 'Грамматика', location: 'Дворец дружных предложений', guardian: 'Кошечка Грамма', cover: './media/palace.webp', guardianPortrait: './media/gramma.webp', reward: 'Хранитель дружных предложений', speechLanternName: 'Печать грамматики', speechMedal: 'speech67/media/medal-3.webp', speechLantern: 'speech67/media/seal-3.webp' },
     ['speech-67-lesson-3-1', 'Согласуем слова в предложении'],
     ['speech-67-lesson-3-2', 'Трудные формы множественного числа'],
     ['speech-67-lesson-3-3', 'Предлоги и пространственные отношения'],

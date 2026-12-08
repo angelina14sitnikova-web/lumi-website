@@ -50,9 +50,32 @@ const workshop=box(33,50,116,94,wood,5)+path('M21 57 90 18l69 39Z',blue)
  +box(43,65,21,32,cream,4)+box(101,83,38,61,dark,5)
  +path('M98 82 75 91v63l23-10z',copper)+path('M81 118h10','none',gold,4)
  +path('M25 146h133','none',moss,6);
+const lilac='#9884bd', slate='#586989';
+const gramm=oval(90,119,42,38,lilac)+path('M121 133q39 4 35-31','none',lilac,14)
+  +oval(68,147,14,9,slate)+oval(108,147,14,9,slate)
+  +path('M47 64 44 31 73 47q17-6 34 0l28-16-3 36q11 31-23 42H70q-31-10-23-45Z',lilac)
+  +path('M51 40 66 50l-15 12Zm75 0-15 10 15 10Z',coral)
+  +oval(70,74,13,16,cream)+oval(108,74,13,16,cream)
+  +dot(73,75,7,blue)+dot(105,75,7,blue)+dot(74,76,3,dark)+dot(105,76,3,dark)
+  +path('M84 86h12l-6 6Z',coral)+path('M75 98q9 5 15-6 7 11 15 6','none',dark,2)
+  +path('M49 103q44 12 82 0l-3 9q-37 12-73-1ZM106 110h18l6 27-16-7Z',gold);
+const mapBackdrop=path('M0 128q76-15 180 0v52H0Z','#e7e7c9')
+ +path('M33 59v78','none',wood,10)+oval(32,60,27,19,moss)+oval(19,80,15,12,jade)+oval(42,78,18,16,moss)
+ +path('M68 83h49m-38 0v44m28-44v44','none',wood,9)
+ +path('M131 118h31l-4 19h-24Z',copper)+path('M131 118h31l-5-7h-22Z',gold);
 export const art67 = {
   owl67: ['Совёнок Лекс', owl],
   morph67: ['Бобр Морф',beaver],
+  gramma67: ['Кошечка Грамма',gramm],
+  spatialBackdrop67: ['Дерево, стол и открытая коробка',mapBackdrop],
+  ribbon67: ['Красная лента',path('M34 65q27-29 57 16 32-52 57-30 20 24-27 44l22 36-32-3-15 22-13-46-34 40-20-19 41-29q-51-6-36-31z',coral)
+   +path('M88 87q-32-37-49-18 17 20 37 19m19-2q35-39 49-28-15 27-36 29','none',cream,4)],
+  blueflower67: ['Синий цветок',path('M90 151q-4-40 0-79','none',jade,9)+oval(108,119,22,10,moss)
+   +[0,60,120,180,240,300].map(angle=>`<g transform="rotate(${angle} 90 66)">${oval(90,41,17,26,blue)}</g>`).join('')+dot(90,67,13,gold)],
+  orange67: ['Апельсин',dot(90,93,42,'#e69a4c')+oval(100,50,21,8,moss)+oval(73,76,11,7,gold)],
+  stocking67: ['Чулок',path('M56 24h48l-2 86 31 24q13 24-10 26H54Z',lilac)+path('M57 37h43','none',cream,6)],
+  puddle67: ['Лужа',oval(90,112,65,21,'#96c4d2')+oval(90,113,45,11,pale)+oval(90,114,30,6,blue)],
+
   workshopDoor67: ['Открытая дверь мастерской',workshop],
   engine67: ['Поезд',train],
   board67: ['Школьная доска',chalkboard],
@@ -103,4 +126,11 @@ export const factoryRewardArt = {
     +dot(90,113,46,gold)+dot(90,113,35,copper)+path('M69 114l15 15 28-31','none',cream,8),
   seal: dot(90,90,66,copper)+dot(90,90,55,gold)+dot(90,90,44,moss)
     +path('M65 104h50M90 67v38m-16-23 16-16 16 16','none',cream,9),
+};
+
+export const grammarRewardArt = {
+ medal: box(67,14,47,83,lilac,7)+path('M72 57 48 109l25-9 17 11 19-52m5 0 20 50-26-8-17 10-17-52',lilac)
+  +dot(90,113,46,gold)+dot(90,113,35,slate)+path('M67 122v-18h46v18m-23-17v17','none',cream,7),
+ seal: dot(90,90,66,lilac)+dot(90,90,54,gold)+dot(90,90,44,slate)
+  +path('M62 105h56M66 103V76q24-18 48 0v27M90 69v35','none',cream,7),
 };
