@@ -8,7 +8,7 @@ export default [
     ['literacy-67-lesson-1-5', 'Определяем количество слов'],
     ['literacy-67-lesson-1-6', 'Составляем рассказ из предложений'],
   ],
-  [{ id: 'literacy-67-module-2', title: 'Звуковой состав слова' },
+  [{ id: 'literacy-67-module-2', title: 'Звуковой состав слова', location: 'Туманность хрустальных звуков', reward: 'Исследователь звуков', crystal: 'Созвездие звука', literacyMedal: 'literacy67/media/medal-2.webp', literacyCrystal: 'literacy67/media/constellation-2.webp', literacyGuardian: 'Дракончик Фон', literacyGuardianPicture: 'fon.webp' },
     ['literacy-67-lesson-2-1', 'Звуки речи'],
     ['literacy-67-lesson-2-2', 'Гласные и согласные звуки'],
     ['literacy-67-lesson-2-3', 'Твёрдые и мягкие согласные'],

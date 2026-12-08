@@ -1,3 +1,5 @@
+import {defineModule} from './module.js';
+
 const card = (id, label, art = null, audio = null) => ({id, label, art, audio});
 const scene = (title, ...frames) => ({title, frames: frames.map(([text, art, blocks]) => ({text, art, blocks}))});
 const round = (type, mechanic, instructionText, hint, cards, acceptedAnswers, extra = {}) => ({
@@ -145,26 +147,4 @@ const lessons = [
   },
 ];
 
-export const firstWorld = Object.fromEntries(lessons.map(({goal, scenes, practice}, lessonIndex) => {
-  const id = 'literacy-67-lesson-1-' + (lessonIndex + 1);
-  const audioSrc = 'literacy67/media/voice-1-' + (lessonIndex + 1) + '.mp3';
-  return [id, {
-    format: 'literacy67', world: 1, goal, scenes, audioSrc,
-    practice: practice.map((rounds, index) => {
-      const exerciseId = id + '-exercise-' + (index + 1);
-      const enriched = rounds.map((item, roundIndex) => {
-        const {art, cards, sentence, sample, type, mechanic, acceptedAnswers, adultPrompt} = item;
-        return {...item, id: exerciseId + '-round-' + (roundIndex + 1), educationalGoal: goal,
-          audioSrc, transcript: [item.narrationText, sample, ...cards.map(option => option.audio)].filter(Boolean),
-          visualAssets: [...new Set([art, ...cards.map(option => option.art)].filter(Boolean))],
-          vocabularyItems: sentence?.words ?? [], targetSound: null, targetLetter: null, targetPosition: null,
-          phoneticModel: null, syllableModel: null, stressIndex: null,
-          acceptedVariants: acceptedAnswers.slice(1), validationRule: mechanic, difficulty: Math.min(3, index + 1),
-          responseMode: mechanic === 'oral' ? 'oral' : 'digital', requiresAdult: false, readingSupportMode: 'listen',
-          adultPrompt: adultPrompt ?? 'При необходимости прочитайте инструкцию. Дайте ребёнку время подумать.',
-        };
-      });
-      return {...enriched[0], id: exerciseId, kind: 'literacy67', rounds: enriched};
-    }),
-  }];
-}));
+export const firstWorld = defineModule(1, lessons);

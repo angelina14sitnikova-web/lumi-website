@@ -1,8 +1,16 @@
 import {el, button} from '../writing/ui.js';
 import {isComplete, lessonUrl, moduleStars, programUrl, saveCompletion} from '../course-model.js';
 import {acceptsRound} from './model.js';
-import {art, header, wordBlocks} from './art.js';
+import {art, header, soundTokens, wordBlocks} from './art.js';
 import {feedback, openVoice} from './voice.js';
+import {sounds} from '../data/literacy67/words.js';
+
+function visibleSample(line) {
+  if (line.startsWith('@sound:')) return 'Звук [' + sounds[line.slice(7)].label + ']';
+  if (line === '@environment:footsteps') return 'Запись шагов';
+  if (line === '@environment:rain') return 'Запись дождя';
+  return line;
+}
 
 function control(label, onClick) {
   return button(label, onClick);
@@ -38,7 +46,7 @@ export async function startLiteracy67({root, course, module, lesson}) {
   const voice = await openVoice(lesson);
   window.addEventListener('pagehide', () => void voice?.dispose(), {once: true});
   const answers = [];
-  const banner = header(module);
+  const banner = header(module, lesson.world);
   const panel = el('section', 'lesson-step literacy67-panel');
   const status = el('p', 'literacy67-status');
   status.setAttribute('role', 'status');
@@ -126,19 +134,29 @@ export async function startLiteracy67({root, course, module, lesson}) {
     const stage = el('div', 'literacy67-stage');
     const caption = el('p', 'literacy67-caption');
     let index = 0;
-    function frame(i) {
+    function frame(i, revealed = null) {
       index = i;
       const item = scene.frames[i];
       caption.textContent = item.text;
       stage.replaceChildren();
       showArt(stage, item.art);
       if (item.blocks) stage.append(wordBlocks(item.blocks, {showText: true}));
+      if (item.tokens?.length && revealed !== 0) stage.append(soundTokens(revealed == null ? item.tokens : item.tokens.slice(0, revealed)));
     }
     frame(0);
 
     const replay = control('Слушать объяснение', async () => {
       frame(0);
-      await play(scene.frames.map(item => item.text), frame);
+      const playback = scene.frames.flatMap((item, i) => {
+        const samples = item.audioExamples ?? [];
+        const tracksTokens = item.tokens?.length === samples.length && samples.length > 0;
+        return [{line:item.text,i,revealed:tracksTokens ? 0 : null},
+          ...samples.map((line, sampleIndex) => ({line,i,revealed:tracksTokens ? sampleIndex + 1 : null}))];
+      });
+      await play(playback.map(item => item.line), position => {
+        const segment = playback[position];
+        frame(segment.i, segment.revealed);
+      });
     });
     const advanceFrame = control('Следующий кадр', () => {
       clearPlayback();
@@ -162,7 +180,11 @@ export async function startLiteracy67({root, course, module, lesson}) {
     showArt(panel, round.art);
     const controls = el('div', 'literacy67-controls');
     controls.append(control('Повторить инструкцию', () => void play([round.narrationText])));
-    if (round.sample) controls.append(control('Слушать запись', () => void play([round.sample])));
+    if (round.samples?.length) {
+      const pairs = [round.sample, ...round.samples].filter(Boolean);
+      controls.append(control('Слушать образцы', () => void play(pairs)));
+      pairs.forEach((line, index) => controls.append(control('Запись ' + (index + 1), () => void play([line]))));
+    } else if (round.sample) controls.append(control('Слушать запись', () => void play([round.sample])));
     const hint = el('p', 'literacy67-hint', round.hint);
     hint.hidden = true;
     controls.append(control('Подсказка', () => {
@@ -177,9 +199,9 @@ export async function startLiteracy67({root, course, module, lesson}) {
     const cardById = new Map(cards.map(item => [item.id, item]));
     const replayText = round.cards.filter(item => item.audio);
     const adult = adultHelp('Для взрослого', round.adultPrompt,
-      [round.sample, ...replayText.map((item) => {
+      [round.sample ? visibleSample(round.sample) : null, ...(round.samples ?? []).map(visibleSample), ...replayText.map((item) => {
         const label = round.hideCardIndex || !item.label ? 'Карточка ' + (cards.indexOf(item) + 1) : item.label;
-        return label + ' — ' + item.audio;
+        return label + ' — ' + visibleSample(item.audio);
       })].filter(Boolean));
 
     let chosen = [...(round.initial ?? [])];
@@ -314,13 +336,13 @@ export async function startLiteracy67({root, course, module, lesson}) {
   function showResult() {
     const completed = isComplete(course, module, lesson);
     const saved = saveCompletion(course, module, lesson, answers);
-    show('Послание доставлено');
+    show(lesson.world === 1 ? 'Послание доставлено' : 'Кристалл восстановлен');
     panel.append(el('p', '', saved ? (completed ? 'Урок пройден снова.' : 'Получена звезда за урок.') :
       'Урок завершён. Браузер не смог сохранить прогресс.'));
     if (moduleStars(course, module) === 6) {
       panel.append(el('p', '', module.reward + ' · ' + module.crystal));
     }
-    panel.append(control('Прослушать поздравление', () => void play([feedback.complete])));
+    panel.append(control('Прослушать поздравление', () => void play([lesson.world === 1 ? feedback.complete : feedback.okay])));
     const next = module.lessons[module.lessons.indexOf(lesson) + 1];
     if (next?.format === 'literacy67') panel.append(showButtonLink('Следующий урок', lessonUrl(course, module, next)));
     panel.append(showButtonLink('Вернуться к урокам', programUrl(course, module)));

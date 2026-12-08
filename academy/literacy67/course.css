@@ -32,3 +32,10 @@
 .literacy67-adult summary { min-height: 44px; display: list-item; padding: 8px; cursor: pointer; }
 @keyframes literacy67-arrive { from { opacity: .25; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .literacy67 * { animation: none !important; scroll-behavior: auto !important; } }
+.literacy67-sound-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; padding: 8px; }
+.literacy67-chip { display: block; min-width: 24px; width: 24px; height: 24px; border: 2px solid #475e86; background: #dce5f8; animation: literacy67-arrive .2s ease-out both; }
+.literacy67-chip[data-chip=vowel] { border-radius: 50%; border-color: #9c2c45; background: #e85d6f; }
+.literacy67-chip[data-chip=hard] { border-color: #284f90; background: #5590db; }
+.literacy67-chip[data-chip=soft] { transform: rotate(45deg) scale(.8); border-color: #236942; background: #65b889; animation: none; }
+.literacy67-chip:is([data-chip=mark],[data-chip=marked]) { border-radius: 50%; border-style: dashed; background: #f9f4ff; }
+.literacy67-chip[data-chip=marked] { border-style: solid; border-width: 4px; background: #ffd68f; }

@@ -1,11 +1,27 @@
 import {el} from '../writing/ui.js';
 import {picture} from '../speech/art.js';
+import {art as earlierArt} from '../literacy45/materials.js';
 
 const asset = path => new URL('./media/' + path, import.meta.url);
 const lumi = new URL('../../images/lumi-transparent.png', import.meta.url);
+const chipLabels = {vowel:'Гласный · круг',hard:'Твёрдый согласный · квадрат',soft:'Мягкий согласный · ромб',
+  consonant:'Согласный · квадрат', mark:'Место звука', marked:'Место заданного звука'};
+export function soundTokens(ids) {
+  const box = el('div', 'literacy67-sound-row');
+  for (const id of ids) {
+    const chip = el('span', 'literacy67-chip');
+    chip.dataset.chip = id;
+    chip.setAttribute('role','img');
+    chip.setAttribute('aria-label',chipLabels[id]);
+    box.append(chip);
+  }
+  return box;
+}
+
 const illustration = {
   rocket: 'rocket', landing: 'landing', letter: 'letter', phone: 'phone', voice: 'voice',
-  vesta: 'vesta', flight: 'rocket',
+  vesta: 'vesta', flight: 'rocket', poppy:'poppy', crab:'crab', onion:'onion', air:'air',
+  barrel:'barrel', bud:'bud', fire:'fire', juice:'juice', hatch:'hatch',
 };
 const labels = {
   'conversation': 'Луми и Веста разговаривают',
@@ -20,7 +36,9 @@ const labels = {
   'rocket': 'Ракета',
   'landing': 'Ракета над посадочной площадкой',
   'voice': 'Звуковая запись',
-  'vesta': 'Совёнок Веста',
+  'vesta': 'Совёнок Веста', poppy:'Мак', crab:'Рак с клешнями', onion:'Репчатый лук',
+  air:'Воздушная струя', barrel:'Бочка', bud:'Почка на веточке', fire:'Жар от огня',
+  juice:'Стакан сока', hatch:'Люк',
 };
 
 function image(src, alt) {
@@ -52,10 +70,13 @@ const scenes = {
 function objectArt(id) {
   if (id === 'lumi') return image(lumi, 'Луми');
   if (illustration[id]) return image(asset(illustration[id] + '.webp'), labels[id] ?? '');
-  return picture(id);
+  return id === 'footsteps' ? earlierArt(id) : picture(id);
 }
 export function art(id) {
   if (!id) return null;
+  if (id.startsWith('chip:')) return soundTokens([id.slice(5)]);
+  if (id.startsWith('sound-row:')) return soundTokens(id.slice(10).split('-'));
+  if (id==='mark') return soundTokens(['mark']);
   if (id.startsWith('scheme-')) return wordBlocks(Array(Number(id.at(-1))).fill(''));
   const box = el('div', 'literacy67-illustration');
   if (id === 'story') {
@@ -78,11 +99,11 @@ export function art(id) {
   return box;
 }
 
-export function header(module) {
+export function header(module, world) {
   const section = el('header', 'literacy67-hero');
-  section.append(image(asset('world-1.webp'), ''), el('p', '', module.location));
+  section.append(image(asset('world-' + world + '.webp'), ''), el('p', '', module.location));
   const inhabitants = el('div', 'literacy67-characters');
-  inhabitants.append(image(lumi, 'Луми'), image(asset('vesta.webp'), 'Совёнок Веста'));
+  inhabitants.append(image(lumi, 'Луми'), image(asset(module.literacyGuardianPicture ?? 'vesta.webp'), module.literacyGuardian ?? 'Совёнок Веста'));
   section.append(inhabitants);
   return section;
 }

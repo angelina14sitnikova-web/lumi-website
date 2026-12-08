@@ -88,3 +88,38 @@ test('six distinct lessons give six stars even after a repeat', () => {
     delete globalThis.localStorage;
   }
 });
+
+test('the nebula uses explicit sound positions, valid contrasts and complete exercise routes', async () => {
+  const {words, positions, scheme, voicingPairs, hardnessPairs} = await import('../data/literacy67/words.js');
+  const nebula = course.modules[1];
+  assert.equal(nebula.lessons.length, 6);
+  assert.deepEqual(positions(words['сосна'], 's'), [0,2]);
+  assert.deepEqual(positions(words['сад'], 'd'), []);
+  assert.deepEqual(positions(words['дуб'], 'p'), [2]);
+  assert.notDeepEqual(scheme(words['лук']), scheme(words['люк']));
+  assert.equal(voicingPairs.length, 6);
+  assert.ok(!hardnessPairs.flat().some(id => ['zh','sh','ts','ch','shch','j'].includes(id)));
+  const ids = new Set();
+  for (const [index,lesson] of nebula.lessons.entries()) {
+    assert.equal(lesson.id, 'literacy-67-lesson-2-' + (index + 1));
+    assert.ok(practiceIsReady(lesson));
+    assert.equal(lesson.scenes.length, 3);
+    assert.equal(lesson.practice.length, 5);
+    const audio = file(lesson.audioSrc);
+    const manifest = JSON.parse(await readFile(file(lesson.audioSrc.replace(/\.mp3$/, '.json')), 'utf8'));
+    for (const line of [...lesson.scenes.flatMap(x=>x.frames.flatMap(frame=>[frame.text,...frame.audioExamples])),
+      ...Object.values(feedback)]) assert.ok(manifest[line], line);
+    for (const exercise of lesson.practice) {
+      ids.add(exercise.id);
+      for (const round of exercise.rounds) {
+        for (const line of [...round.transcript, round.hint]) assert.ok(manifest[line],line);
+        for (const answer of round.acceptedAnswers) assert.ok(acceptsRound(round,answer),round.id);
+        assert.equal(acceptsRound(round, 'missing-card'), false, round.id);
+      }
+    }
+    for (const segment of Object.values(manifest)) {
+      if (!Array.isArray(segment)) assert.ok((await stat(new URL(segment.file, audio))).size > 500,segment.file);
+    }
+  }
+  assert.equal(ids.size, 30);
+});

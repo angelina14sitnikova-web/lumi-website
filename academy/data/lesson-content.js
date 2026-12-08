@@ -193,7 +193,10 @@ import {storytellers as speech67Authors} from './speech67/storytellers.js';
 
 import {firstWorld as literacy67Messages} from './literacy67/messages.js';
 
+import {secondWorld as literacy67Nebula} from './literacy67/nebula.js';
+
 export const lessonContent = {
+  ...literacy67Nebula,
   ...literacy67Messages,
   ...speech67Kingdom,
   ...speech67Factory,
