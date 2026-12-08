@@ -106,6 +106,7 @@ const ageGroups = [
       {
         ...literacy,
         modules: literacy67,
+        nameForCourse: 'Луми и тайна Алфавитной вселенной',
         room: { image: 'assets/literacy-classroom-6-7.webp', alt: 'Сказочная библиотека с раскрытыми книгами', width: 600, height: 600 },
         readingNote: 'Чтение слов и предложений в Академии — дополнительное направление. Умение читать не требуется при поступлении в первый класс.',
         readingSource: 'https://xn--273--84d1f.xn--p1ai/voprosy_i_otvety/obyazatelno-li-rebenok-dolzhen-budet-umet-chitat-pri-postuplenii-v-pervyy-klass',

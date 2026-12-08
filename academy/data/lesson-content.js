@@ -191,7 +191,10 @@ import {stories as speech67Narrative} from './speech67/archipelago.js';
 import {retelling as speech67Retelling} from './speech67/archive.js';
 import {storytellers as speech67Authors} from './speech67/storytellers.js';
 
+import {firstWorld as literacy67Messages} from './literacy67/messages.js';
+
 export const lessonContent = {
+  ...literacy67Messages,
   ...speech67Kingdom,
   ...speech67Factory,
   ...speech67Grammar,

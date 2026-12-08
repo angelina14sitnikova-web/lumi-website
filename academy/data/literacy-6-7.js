@@ -1,6 +1,6 @@
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
-  [{ id: 'literacy-67-module-1', title: 'Речь, предложение и слово' },
+  [{ id: 'literacy-67-module-1', title: 'Речь, предложение и слово', location: 'Планета живых посланий', reward: 'Хранитель живых посланий', crystal: 'Созвездие речи', literacyMedal: 'literacy67/media/medal-1.webp', literacyCrystal: 'literacy67/media/constellation-1.webp' },
     ['literacy-67-lesson-1-1', 'Устная речь и письменная речь'],
     ['literacy-67-lesson-1-2', 'Что такое предложение?'],
     ['literacy-67-lesson-1-3', 'Слова в предложении'],

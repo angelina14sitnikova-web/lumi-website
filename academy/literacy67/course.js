@@ -1,0 +1,335 @@
+import {el, button} from '../writing/ui.js';
+import {isComplete, lessonUrl, moduleStars, programUrl, saveCompletion} from '../course-model.js';
+import {acceptsRound} from './model.js';
+import {art, header, wordBlocks} from './art.js';
+import {feedback, openVoice} from './voice.js';
+
+function control(label, onClick) {
+  return button(label, onClick);
+}
+
+function showArt(panel, id) {
+  const view = art(id);
+  if (view) panel.append(view);
+}
+
+function showButtonLink(label, href) {
+  const link = el('a', 'academy-button', label);
+  link.href = href;
+  return link;
+}
+
+function shuffled(cards) {
+  const result = [...cards];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+export async function startLiteracy67({root, course, module, lesson}) {
+  root.classList.add('literacy67', 'ym-hide-content');
+  const css = el('link');
+  css.rel = 'stylesheet';
+  css.href = new URL('./course.css', import.meta.url);
+  document.head.append(css);
+
+  const voice = await openVoice(lesson);
+  window.addEventListener('pagehide', () => void voice?.dispose(), {once: true});
+  const answers = [];
+  const banner = header(module);
+  const panel = el('section', 'lesson-step literacy67-panel');
+  const status = el('p', 'literacy67-status');
+  status.setAttribute('role', 'status');
+  const audioStatus = el('p', 'literacy67-audio-status');
+  audioStatus.setAttribute('role', 'status');
+  const volume = el('input');
+  volume.id = 'literacy67-volume';
+  volume.type = 'range';
+  volume.min = '0';
+  volume.max = '1';
+  volume.step = '.05';
+  volume.value = '.65';
+  volume.addEventListener('input', () => voice?.setVolume(Number(volume.value)));
+  const label = el('label', '', 'Громкость');
+  label.htmlFor = volume.id;
+
+  let playHead = 0;
+  let playing = false;
+  let paused = false;
+  const pause = control('Пауза', async () => {
+    if (!playing) return;
+    if (paused) await voice.resume();
+    else await voice.pause();
+    paused = !paused;
+    pause.textContent = paused ? 'Продолжить' : 'Пауза';
+  });
+  const stop = control('Остановить звук', clearPlayback);
+  const transport = el('div', 'literacy67-controls');
+  transport.append(label, volume, pause, stop);
+
+  function clearPlayback() {
+    playHead++;
+    playing = false;
+    paused = false;
+    pause.textContent = 'Пауза';
+    voice?.stop();
+  }
+
+  async function play(lines, onClip) {
+    clearPlayback();
+    const expected = playHead;
+    try {
+      if (!voice) throw new Error('Нет записи.');
+      playing = true;
+      audioStatus.textContent = '';
+      for (const [index, line] of lines.entries()) {
+        if (expected !== playHead) return {status: 'stopped'};
+        const played = await voice.play([line], {onClip: onClip ? () => onClip(index) : undefined});
+        if (played.status !== 'finished') return played;
+      }
+      return {status: 'finished'};
+    } catch (error) {
+      if (expected === playHead) {
+        audioStatus.textContent = error.code === 'muted'
+          ? 'Звук выключен. Добавьте громкость или выполните задание со взрослым.'
+          : 'Запись недоступна. Можно повторить или выполнить задание со взрослым.';
+      }
+      return {status: 'unavailable'};
+    } finally {
+      if (expected === playHead) {
+        paused = false;
+        playing = false;
+        pause.textContent = 'Пауза';
+      }
+    }
+  }
+
+  function show(title) {
+    clearPlayback();
+    panel.replaceChildren(el('h2', '', title));
+    status.textContent = '';
+    audioStatus.textContent = '';
+  }
+
+  function adultHelp(summary, notes, samples = []) {
+    const details = el('details', 'literacy67-adult');
+    details.append(el('summary', '', summary), el('p', '', notes));
+    for (const sample of samples) details.append(el('p', '', sample));
+    return details;
+  }
+
+  function showScene(sceneIndex) {
+    const scene = lesson.scenes[sceneIndex];
+    show(scene.title);
+    const stage = el('div', 'literacy67-stage');
+    const caption = el('p', 'literacy67-caption');
+    let index = 0;
+    function frame(i) {
+      index = i;
+      const item = scene.frames[i];
+      caption.textContent = item.text;
+      stage.replaceChildren();
+      showArt(stage, item.art);
+      if (item.blocks) stage.append(wordBlocks(item.blocks, {showText: true}));
+    }
+    frame(0);
+
+    const replay = control('Слушать объяснение', async () => {
+      frame(0);
+      await play(scene.frames.map(item => item.text), frame);
+    });
+    const advanceFrame = control('Следующий кадр', () => {
+      clearPlayback();
+      frame((index + 1) % scene.frames.length);
+    });
+    const next = button(sceneIndex === 2 ? 'К заданиям' : 'Следующая сцена',
+      () => sceneIndex === 2 ? showPractice(0, 0) : showScene(sceneIndex + 1), true);
+    const sceneControls = el('div', 'literacy67-controls');
+    sceneControls.append(replay, advanceFrame, next);
+    const counter = el('p', 'literacy67-step-label', 'Объяснение · сцена ' + (sceneIndex + 1) + ' из 3');
+    panel.append(counter, stage, caption, sceneControls);
+  }
+
+  function showPractice(taskIndex, roundIndex) {
+    const task = lesson.practice[taskIndex];
+    const round = task.rounds[roundIndex];
+    const heading = round.instructionText;
+    show(heading);
+    panel.prepend(el('p', 'literacy67-step-label', 'Задание ' + (taskIndex + 1) + ' из 5' +
+      (task.rounds.length > 1 ? ' · часть ' + (roundIndex + 1) + ' из ' + task.rounds.length : '')));
+    showArt(panel, round.art);
+    const controls = el('div', 'literacy67-controls');
+    controls.append(control('Повторить инструкцию', () => void play([round.narrationText])));
+    if (round.sample) controls.append(control('Слушать запись', () => void play([round.sample])));
+    const hint = el('p', 'literacy67-hint', round.hint);
+    hint.hidden = true;
+    controls.append(control('Подсказка', () => {
+      hint.hidden = false;
+      void play([round.hint]);
+    }));
+    panel.append(controls, hint);
+
+    const choices = el('div', 'literacy67-choices');
+    const build = el('div', 'literacy67-build');
+    const cards = shuffled(round.cards);
+    const cardById = new Map(cards.map(item => [item.id, item]));
+    const replayText = round.cards.filter(item => item.audio);
+    const adult = adultHelp('Для взрослого', round.adultPrompt,
+      [round.sample, ...replayText.map((item) => {
+        const label = round.hideCardIndex || !item.label ? 'Карточка ' + (cards.indexOf(item) + 1) : item.label;
+        return label + ' — ' + item.audio;
+      })].filter(Boolean));
+
+    let chosen = [...(round.initial ?? [])];
+    let confirmed = false;
+    function pick(id) {
+      if (confirmed) return;
+      if (round.mechanic === 'pick') chosen = [id];
+      else if (round.mechanic === 'multi' && chosen.includes(id)) chosen = chosen.filter(value => value !== id);
+      else if (round.repeatCards ? chosen.length < 8 : !chosen.includes(id)) chosen.push(id);
+      redraw();
+    }
+
+    function rearrange(index, delta, focus = false) {
+      if (confirmed) return;
+      const after = index + delta;
+      if (after < 0 || after >= chosen.length) return;
+      [chosen[index], chosen[after]] = [chosen[after], chosen[index]];
+      redraw();
+      if (focus) build.querySelectorAll('.literacy67-piece')[after]?.querySelector('button')?.focus();
+    }
+
+    function redraw() {
+      if (round.mechanic === 'order') {
+        build.replaceChildren();
+        build.classList.toggle('literacy67-train', !!round.train);
+        build.setAttribute('aria-label', 'Собранная последовательность');
+        for (let index = 0; index < chosen.length; index++) {
+          const id = chosen[index];
+          const item = cardById.get(id);
+          const piece = el('div', 'literacy67-piece');
+          const caption = id === 'strip' ? wordBlocks(['']) : el('span', '', item.audio && !item.art ? 'Запись' : item.label || 'Кадр');
+          if (id !== 'strip') showArt(piece, item.art);
+          piece.append(caption);
+          if (item.audio) piece.append(control('Слушать', () => void play([item.audio])));
+          const left = control('←', () => rearrange(index, -1, true));
+          left.setAttribute('aria-label', 'Переместить раньше');
+          left.disabled = index === 0;
+          const right = control('→', () => rearrange(index, 1, true));
+          right.setAttribute('aria-label', 'Переместить позже');
+          right.disabled = index === chosen.length - 1;
+          const remove = control('Убрать', () => {
+            if (confirmed) return;
+            chosen.splice(index, 1);
+            redraw();
+            choices.querySelector('button')?.focus();
+          });
+          piece.append(left, right, remove);
+          build.append(piece);
+        }
+      }
+      for (const choice of choices.querySelectorAll('[data-card]')) {
+        const active = !round.repeatCards && chosen.includes(choice.dataset.card);
+        choice.setAttribute('aria-pressed', String(active));
+        choice.disabled = confirmed || (round.mechanic === 'order' && active);
+      }
+    }
+
+    for (const [index, item] of cards.entries()) {
+      const tile = el('div', 'literacy67-tile');
+      const name = round.hideCardIndex || !item.label ? 'Карточка ' + (index + 1) : item.label;
+      const choice = control(name, () => {
+        pick(item.id);
+        if (item.audio && !round.listenCards) void play([item.audio]);
+      });
+      choice.dataset.card = item.id;
+      const picture = round.art && round.listenCards && item.audio ? 'voice' : item.art;
+      const visual = item.id === 'strip' ? wordBlocks(['']) : art(picture);
+      if (visual) choice.prepend(visual);
+      if (round.mechanic === 'order') {
+        choice.draggable = true;
+        choice.addEventListener('dragstart', event => event.dataTransfer.setData('text/plain', item.id));
+      }
+      tile.append(choice);
+      if (item.audio) {
+        const hear = control('Слушать', () => void play([item.audio]));
+        hear.setAttribute('aria-label', 'Слушать: ' + name);
+        tile.append(hear);
+      }
+      choices.append(tile);
+    }
+    if (round.mechanic === 'order') {
+      build.addEventListener('dragover', event => event.preventDefault());
+      build.addEventListener('drop', event => {
+        event.preventDefault();
+        const id = event.dataTransfer.getData('text/plain');
+        if (cardById.has(id)) pick(id);
+      });
+      panel.append(choices, build);
+    } else if (round.mechanic !== 'oral') panel.append(choices);
+
+    if (round.mechanic === 'oral' && round.type === 'sentenceScheme') {
+      let example = wordBlocks(['', '']);
+      const exampleControls = el('div', 'literacy67-controls');
+      for (const size of [2, 3]) {
+        exampleControls.append(control('Полосок: ' + size, () => example.replaceWith(example = wordBlocks(Array(size).fill('')))));
+      }
+      panel.append(exampleControls, example);
+    }
+
+    function proceed(answer) {
+      if (confirmed) return;
+      if (!acceptsRound(round, answer)) {
+        status.textContent = feedback.retry;
+        void play([feedback.retry]);
+        return;
+      }
+      confirmed = true;
+      status.textContent = round.mechanic === 'oral' ? 'Готово. Можно продолжать.' : feedback.okay;
+      check.disabled = true;
+      redraw();
+      if (round.mechanic !== 'oral') void play([feedback.okay]);
+      const continueButton = button('Дальше', () => {
+        answers[taskIndex] ??= [];
+        answers[taskIndex][roundIndex] = answer;
+        if (roundIndex + 1 < task.rounds.length) showPractice(taskIndex, roundIndex + 1);
+        else if (taskIndex < 4) showPractice(taskIndex + 1, 0);
+        else showResult();
+      }, true);
+      action.append(continueButton);
+      continueButton.focus();
+    }
+
+    const check = button(round.mechanic === 'oral' ? 'Я закончил' : 'Проверить', () => {
+      proceed(round.mechanic === 'oral' ? 'finished' : round.mechanic === 'pick' ? chosen[0] : [...chosen]);
+    }, true);
+    const action = el('div', 'literacy67-controls');
+    action.append(check);
+    panel.append(action, adult);
+    redraw();
+  }
+
+  function showResult() {
+    const completed = isComplete(course, module, lesson);
+    const saved = saveCompletion(course, module, lesson, answers);
+    show('Послание доставлено');
+    panel.append(el('p', '', saved ? (completed ? 'Урок пройден снова.' : 'Получена звезда за урок.') :
+      'Урок завершён. Браузер не смог сохранить прогресс.'));
+    if (moduleStars(course, module) === 6) {
+      panel.append(el('p', '', module.reward + ' · ' + module.crystal));
+    }
+    panel.append(control('Прослушать поздравление', () => void play([feedback.complete])));
+    const next = module.lessons[module.lessons.indexOf(lesson) + 1];
+    if (next?.format === 'literacy67') panel.append(showButtonLink('Следующий урок', lessonUrl(course, module, next)));
+    panel.append(showButtonLink('Вернуться к урокам', programUrl(course, module)));
+    panel.append(control('Пройти ещё раз', () => {
+      answers.length = 0;
+      showScene(0);
+    }));
+  }
+
+  root.replaceChildren(banner, transport, audioStatus, panel, status);
+  showScene(0);
+}
