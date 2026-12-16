@@ -197,7 +197,20 @@ import {secondWorld as literacy67Nebula} from './literacy67/nebula.js';
 
 import {thirdWorld as literacy67Rhythm} from './literacy67/rhythm.js';
 
+import {symbolsWorldLessons} from './literacy67/symbols.js';
+import {consonantWorld} from './literacy67/empire.js';
+import {railwayWorld} from './literacy67/railway.js';
+import {wordWorld} from './literacy67/city.js';
+import {bookWorld} from './literacy67/library.js';
+import {finaleWorld} from './literacy67/citadel.js';
+
 export const lessonContent = {
+  ...symbolsWorldLessons,
+  ...consonantWorld,
+  ...railwayWorld,
+  ...wordWorld,
+  ...bookWorld,
+  ...finaleWorld,
   ...literacy67Rhythm,
   ...literacy67Nebula,
   ...literacy67Messages,

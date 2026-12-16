@@ -88,6 +88,8 @@ function objectArt(id) {
   if (id === 'lumi') return image(lumi, 'Луми');
   if (illustration[id]) return image(asset(illustration[id] + '.webp'), labels[id] ?? '');
   if (id === 'moon' || id === 'raspberry') return image(new URL('../literacy56/media/' + id + '.webp', import.meta.url), id === 'moon' ? 'Луна' : 'Малина');
+  if (id === 'sleeping-cat') return image(new URL('../literacy56/media/sleeping-cat.webp', import.meta.url), 'Спящий кот');
+  if (id === 'playing-cat') return picture({props:[['cat',8,20,.75],['ball',70,74,.42]]});
   if (id === 'turtle') return picture('turtle67');
   if (id === 'pain') return picture({props:[['lumi',2,27,.73],['sad',76,26,.42]]});
   return id === 'footsteps' ? earlierArt(id) : picture(id);
@@ -98,12 +100,18 @@ const letterStrokes = {
   'o-right': 'M50 16 A34 34 0 0 1 50 84', 'u-left': 'M16 16 L50 51',
   'u-right': 'M84 16 L20 84', 'side-left': 'M18 16 V84', 'side-right': 'M82 16 V84',
   'i-diagonal': 'M18 84 L82 16',
+  'n-bar': 'M18 51 H82', 'r-stem': 'M22 18 V85', 'r-loop': 'M22 18 H58 A17 17 0 0 1 58 52 H22',
+  'g-stem': 'M20 18 V85', 'g-bar': 'M20 18 H82', 'k-upper': 'M22 51 L82 17', 'k-lower': 'M22 51 L82 84',
 };
 const letterAssemblies = {
   'А': ['a-left', 'a-right', 'a-cross'],
   'О': ['o-left', 'o-right'],
   'У': ['u-left', 'u-right'],
   'И': ['side-left', 'side-right', 'i-diagonal'],
+  'Н': ['side-left','side-right','n-bar'],
+  'Р': ['r-stem','r-loop'],
+  'Г': ['g-stem','g-bar'],
+  'К': ['r-stem','k-upper','k-lower'],
 };
 
 function drawLetterStrokes(strokes, label) {
@@ -169,9 +177,11 @@ export function art(id) {
 
 export function header(module, world) {
   const section = el('header', 'literacy67-hero');
-  section.append(image(asset('world-' + world + '.webp'), ''), el('p', '', module.location));
+  section.classList.toggle('literacy67-wide-world', world >= 4);
+  section.append(image(asset('world-' + world + '.webp'), world >= 4 ? module.literacyGuardian : ''), el('p', '', module.location));
   const inhabitants = el('div', 'literacy67-characters');
-  inhabitants.append(image(lumi, 'Луми'), image(asset(module.literacyGuardianPicture ?? 'vesta.webp'), module.literacyGuardian ?? 'Совёнок Веста'));
+  inhabitants.append(image(lumi, 'Луми'));
+  if (world < 4) inhabitants.append(image(asset(module.literacyGuardianPicture ?? 'vesta.webp'), module.literacyGuardian ?? 'Совёнок Веста'));
   section.append(inhabitants);
   return section;
 }

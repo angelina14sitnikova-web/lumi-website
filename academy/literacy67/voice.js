@@ -6,33 +6,43 @@ export const feedback = {
   complete: 'Урок завершён. Ты помог звёздной почте!',
 };
 
-export async function openVoice(lesson) {
-  const url = new URL('../' + lesson.audioSrc, import.meta.url);
-  const indexUrl = new URL(url.href.replace(/\.mp3$/, '.json'));
+const media = new URL('./media/', import.meta.url);
+
+async function readIndex(url) {
   try {
-    const response = await fetch(indexUrl);
-    if (!response.ok) return null;
-    const index = await response.json();
-    const files = {lesson: url};
-    const clips = Object.fromEntries(Object.entries(index).map(([text, entry]) => {
-      if (Array.isArray(entry)) return [text,{sound:'lesson',offset:entry[0],duration:entry[1]}];
-      const source = new URL(entry.file, url).href;
-      files[source] = source;
-      return [text,{sound:source,offset:entry.offset,duration:entry.duration}];
-    }));
-    const transport = createLessonAudio(files);
-    return {
-      ...transport,
-      play(lines, options) {
-        const segments = lines.map(text => {
-          const segment = clips[text];
-          if (!segment) throw new Error('Нет записи фразы.');
-          return segment;
-        });
-        return transport.play(segments, options);
-      },
-    };
+    const response = await fetch(url);
+    return response.ok ? response.json().catch(() => ({})) : {};
   } catch {
-    return null;
+    return {};
   }
+}
+
+export async function openVoice(lesson) {
+  const track = lesson.audioSrc ? new URL('../' + lesson.audioSrc, import.meta.url) : null;
+  const [index, shared] = await Promise.all([
+    track ? readIndex(new URL(track.href.replace(/\.mp3$/, '.json'))) : {},
+    readIndex(new URL('recordings.json', media)),
+  ]);
+  const files = {};
+  const clips = new Map();
+  for (const [text, entry] of Object.entries({...shared, ...index})) {
+    const source = Array.isArray(entry) ? track?.href : new URL(entry.file, media).href;
+    if (!source) continue;
+    files[source] = source;
+    const [offset, duration] = Array.isArray(entry) ? entry : [entry.offset, entry.duration];
+    clips.set(text, {sound:source, offset, duration});
+  }
+  const transport = createLessonAudio(files);
+  return {
+    ...transport,
+    has(line) { return clips.has(line); },
+    play(lines, options) {
+      const segments = lines.map(text => {
+        const segment = clips.get(text);
+        if (!segment) throw new Error('Нет записи фразы.');
+        return segment;
+      });
+      return transport.play(segments, options);
+    },
+  };
 }

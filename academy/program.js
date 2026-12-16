@@ -211,7 +211,18 @@ function updateCatalog() {
     const workshop=element('a','academy-button','Мастерская юного изобретателя');workshop.href='logic56-lab.html?view=workshop';
     catalog.prepend(lab,workshop,element('p','','Великий механизм мудрости остановился. Помоги Луми найти семь шестерёнок и вернуть порядок в Королевство загадок.'));
   }
-  if (courseCompleted(course)) {
+  if (course.id === 'literacy-6-7') {
+    const map = element('a', 'academy-button', 'Великая звёздная азбука');
+    map.href = celebrationUrl(course);
+    const credits = element('a', 'academy-button', 'Источники аудиозаписей');
+    credits.href = 'https://github.com/angelina14sitnikova-web/lumi-website/blob/work/literacy-6-7/academy/literacy67/AUDIO-SOURCES.md';
+    catalog.prepend(
+      element('p', '', 'Девять созвездий погасли. Пройди с Луми девять звёздных миров и верни свет Великой звёздной азбуке.'),
+      element('p', '', 'В заданиях, где нет записи, образец читает взрослый. В уроках чтения взрослый помогает по необходимости.'),
+      map, credits,
+    );
+  }
+  if (course.id !== 'literacy-6-7' && courseCompleted(course)) {
     const celebration = element('a', 'academy-button', course.id==='writing-5-6'?'Академия Золотого пера':['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-5-6' ? 'Великий маяк воспоминаний' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-6-7' ? 'Открыть Великую книгу' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : course.id === 'logic-5-6' ? 'Великий механизм мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);

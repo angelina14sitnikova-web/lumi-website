@@ -1,3 +1,12 @@
+import {symbolsWorld} from './literacy67/symbols.js';
+
+function world(number, title, {location, reward, crystal, literacyGuardian, includesReading}) {
+  const media = 'literacy67/media/';
+  return {id:'literacy-67-module-' + number, title, location, reward, crystal, literacyGuardian, includesReading,
+    cover:media + 'world-' + number + '.webp', literacyMedal:media + 'medal-' + number + '.webp',
+    literacyCrystal:media + 'constellation-' + number + '.webp'};
+}
+
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
   [{ id: 'literacy-67-module-1', title: 'Речь, предложение и слово', location: 'Планета живых посланий', reward: 'Хранитель живых посланий', crystal: 'Созвездие речи', literacyMedal: 'literacy67/media/medal-1.webp', literacyCrystal: 'literacy67/media/constellation-1.webp' },
@@ -24,7 +33,7 @@ export default [
     ['literacy-67-lesson-3-5', 'Сравниваем слова по ударению'],
     ['literacy-67-lesson-3-6', 'Слоговые игры Луми'],
   ],
-  [{ id: 'literacy-67-module-4', title: 'Знакомство с буквами' },
+  [world(4, 'Знакомство с буквами', symbolsWorld),
     ['literacy-67-lesson-4-1', 'Звук и буква: в чём отличие?'],
     ['literacy-67-lesson-4-2', 'Гласные буквы А, О, У'],
     ['literacy-67-lesson-4-3', 'Гласные буквы И, Ы, Э'],
@@ -32,7 +41,7 @@ export default [
     ['literacy-67-lesson-4-5', 'Согласные буквы: знакомство'],
     ['literacy-67-lesson-4-6', 'Буквы и звуки в знакомых словах'],
   ],
-  [{ id: 'literacy-67-module-5', title: 'Согласные буквы' },
+  [world(5, 'Согласные буквы', {location:'Империя буквенных созвездий', reward:'Хранитель русского алфавита', crystal:'Созвездие букв', literacyGuardian:'Лисёнок Букс'}),
     ['literacy-67-lesson-5-1', 'Буквы М, Н, Л, Р'],
     ['literacy-67-lesson-5-2', 'Буквы С, З, Ц'],
     ['literacy-67-lesson-5-3', 'Буквы Т, Д, П, Б'],
@@ -40,7 +49,7 @@ export default [
     ['literacy-67-lesson-5-5', 'Буквы Ф, В, Ш, Ж'],
     ['literacy-67-lesson-5-6', 'Буквы Ч, Щ, Й и знаки Ь, Ъ'],
   ],
-  [{ id: 'literacy-67-module-6', title: 'Читаем слоги', includesReading: true },
+  [world(6, 'Читаем слоги', {location:'Межзвёздная железная дорога', reward:'Мастер слогового чтения', crystal:'Созвездие слияния', literacyGuardian:'Медвежонок Слог', includesReading:true}),
     ['literacy-67-lesson-6-1', 'Слияние согласного и гласного'],
     ['literacy-67-lesson-6-2', 'Открытые слоги'],
     ['literacy-67-lesson-6-3', 'Закрытые слоги'],
@@ -48,7 +57,7 @@ export default [
     ['literacy-67-lesson-6-5', 'Собираем слоги из букв'],
     ['literacy-67-lesson-6-6', 'Слоговая мастерская'],
   ],
-  [{ id: 'literacy-67-module-7', title: 'Первые слова', includesReading: true },
+  [world(7, 'Первые слова', {location:'Город оживающих слов', reward:'Волшебник первых слов', crystal:'Созвездие слова', literacyGuardian:'Енотик Ворд', includesReading:true}),
     ['literacy-67-lesson-7-1', 'Читаем простые слова из двух-трёх букв'],
     ['literacy-67-lesson-7-2', 'Читаем слова из открытых слогов'],
     ['literacy-67-lesson-7-3', 'Составляем слово из букв'],
@@ -56,7 +65,7 @@ export default [
     ['literacy-67-lesson-7-5', 'Читаем знакомые короткие слова'],
     ['literacy-67-lesson-7-6', 'Игра «Собери слово»'],
   ],
-  [{ id: 'literacy-67-module-8', title: 'Предложения и короткие тексты', includesReading: true },
+  [world(8, 'Предложения и короткие тексты', {location:'Библиотека бесконечных миров', reward:'Хранитель первых книг', crystal:'Созвездие чтения', literacyGuardian:'Филин Орион', includesReading:true}),
     ['literacy-67-lesson-8-1', 'Составляем короткое предложение'],
     ['literacy-67-lesson-8-2', 'Знакомимся с точкой'],
     ['literacy-67-lesson-8-3', 'Вопросительный знак'],
@@ -64,7 +73,7 @@ export default [
     ['literacy-67-lesson-8-5', 'Читаем короткое предложение с помощью взрослого'],
     ['literacy-67-lesson-8-6', 'Понимаем смысл прочитанного'],
   ],
-  [{ id: 'literacy-67-module-9', title: 'Звуки, буквы и слова: повторение' },
+  [world(9, 'Звуки, буквы и слова: повторение', {location:'Цитадель Великой звёздной азбуки', reward:'Великий исследователь грамоты', crystal:'Созвездие знаний', literacyGuardian:'Дракончик Астрал'}),
     ['literacy-67-lesson-9-1', 'Узнаём буквы'],
     ['literacy-67-lesson-9-2', 'Находим первый и последний звук'],
     ['literacy-67-lesson-9-3', 'Делим слова на слоги'],

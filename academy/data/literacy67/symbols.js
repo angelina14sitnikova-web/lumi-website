@@ -177,6 +177,4 @@ const lessons = [
   },
 ];
 
-// Attach these lessons to the public catalog after the required recordings and
-// world illustrations have been added and verified.
-export const symbolsDraft = defineModule(4, lessons);
+export const symbolsWorldLessons = defineModule(4, lessons, {audioMode:'adult'});

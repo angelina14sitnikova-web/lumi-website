@@ -5,6 +5,8 @@ import {findCourse, moduleStars, practiceIsReady, saveCompletion} from '../cours
 import {sentences} from '../data/literacy67/messages.js';
 import {acceptsRound, example} from '../literacy67/model.js';
 import {feedback} from '../literacy67/voice.js';
+import {courseCompleted} from '../activities/celebration.js';
+import {alphabet} from '../data/literacy67/activities.js';
 
 const course = findCourse('literacy-6-7');
 const [world] = course.modules;
@@ -155,12 +157,12 @@ test('syllable routes, repeated syllables and authored stress contrasts', async 
   assert.ok(!acceptsRound(comparison,'altered'));
 });
 
-test('the symbols draft matches catalog IDs and has three scenes and five valid exercises per lesson', async () => {
-  const {symbolsDraft} = await import('../data/literacy67/symbols.js');
+test('the symbols world retains its catalog IDs and validates graphic construction and sound counts', async () => {
+  const {symbolsWorldLessons} = await import('../data/literacy67/symbols.js');
   const {ready} = await import('../literacy67/model.js');
   const module = course.modules[3];
-  assert.deepEqual(Object.keys(symbolsDraft), module.lessons.map(lesson => lesson.id));
-  for (const lesson of Object.values(symbolsDraft)) {
+  assert.deepEqual(Object.keys(symbolsWorldLessons), module.lessons.map(lesson => lesson.id));
+  for (const lesson of Object.values(symbolsWorldLessons)) {
     assert.equal(lesson.scenes.length, 3);
     assert.equal(lesson.practice.length, 5);
     for (const exercise of lesson.practice) {
@@ -171,11 +173,55 @@ test('the symbols draft matches catalog IDs and has three scenes and five valid 
       }
     }
   }
-  const construction = symbolsDraft['literacy-67-lesson-4-2'].practice[2].rounds[0];
+  const construction = symbolsWorldLessons['literacy-67-lesson-4-2'].practice[2].rounds[0];
   assert.ok(acceptsRound(construction, ['a-cross', 'a-right', 'a-left']));
   assert.ok(!acceptsRound(construction, ['a-cross', 'top', 'a-left']));
-  const comparison = symbolsDraft['literacy-67-lesson-4-6'].practice[3].rounds.at(-1);
+  const comparison = symbolsWorldLessons['literacy-67-lesson-4-6'].practice[3].rounds.at(-1);
   assert.ok(acceptsRound(comparison, '4/3'));
   assert.ok(!acceptsRound(comparison, '4/4'));
-  assert.ok(module.lessons.every(lesson => !practiceIsReady(lesson)));
+  assert.ok(module.lessons.every(practiceIsReady));
+});
+
+test('all 54 lessons keep stable IDs, valid combinations and all nine rewards', async () => {
+  const values = new Map();
+  globalThis.localStorage = {getItem: key => values.get(key), setItem: (key, value) => values.set(key, value)};
+  try {
+    assert.equal(courseCompleted(course), false);
+    let scenes = 0;
+    let exercises = 0;
+    for (const [moduleIndex, module] of course.modules.entries()) {
+      assert.equal(module.id, 'literacy-67-module-' + (moduleIndex + 1));
+      assert.equal(module.lessons.length, 6);
+      for (const path of [module.literacyMedal,module.literacyCrystal,'literacy67/media/world-' + (moduleIndex + 1) + '.webp']) {
+        assert.ok((await stat(file(path))).size > 1000, path);
+      }
+      for (const [index, lesson] of module.lessons.entries()) {
+        assert.equal(lesson.id, 'literacy-67-lesson-' + (moduleIndex + 1) + '-' + (index + 1));
+        assert.ok(practiceIsReady(lesson), lesson.id);
+        assert.equal(lesson.scenes.length, 3);
+        assert.equal(lesson.practice.length, 5);
+        scenes += lesson.scenes.length;
+        exercises += lesson.practice.length;
+        assert.ok(lesson.scenes.every(scene => scene.frames.every(frame => frame.text && frame.art)));
+        assert.ok(!saveCompletion(course, module, lesson, []));
+        assert.ok(saveCompletion(course, module, lesson, lesson.practice.map(example)));
+      }
+      assert.equal(moduleStars(course,module),6);
+    }
+    assert.equal(scenes, 162);
+    assert.equal(exercises, 270);
+    assert.ok(courseCompleted(course));
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('recorded reference clips distinguish all letter names from phonemes', async () => {
+  const base = file('literacy67/media/recordings.json');
+  const index = JSON.parse(await readFile(base,'utf8'));
+  const keys = Object.keys(index).filter(line => line.startsWith('@letter:'));
+  assert.deepEqual(keys, alphabet.map(glyph => '@letter:' + glyph));
+  assert.notDeepEqual(index['@letter:А'],index['@sound:a']);
+  assert.ok(keys.every(line => index[line].offset >= 0 && index[line].duration > .3));
+  for (const clip of Object.values(index)) assert.ok((await stat(new URL(clip.file,base))).size > 1000);
 });

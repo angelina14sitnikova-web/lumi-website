@@ -1,0 +1,313 @@
+{
+  "@letter:А": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 1.76696,
+    "duration": 0.55451
+  },
+  "@letter:Б": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 2.57429,
+    "duration": 0.66297
+  },
+  "@letter:В": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 3.512,
+    "duration": 0.70989
+  },
+  "@letter:Г": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 4.51002,
+    "duration": 0.75483
+  },
+  "@letter:Д": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 5.4185,
+    "duration": 0.7134
+  },
+  "@letter:Е": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 6.37424,
+    "duration": 0.76934
+  },
+  "@letter:Ё": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 7.39331,
+    "duration": 0.78363
+  },
+  "@letter:Ж": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 8.37206,
+    "duration": 0.75962
+  },
+  "@letter:З": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 9.33809,
+    "duration": 0.77091
+  },
+  "@letter:И": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 10.28601,
+    "duration": 0.53406
+  },
+  "@letter:Й": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 10.96624,
+    "duration": 1.08025
+  },
+  "@letter:К": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 12.24476,
+    "duration": 0.54422
+  },
+  "@letter:Л": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 13.07086,
+    "duration": 0.61068
+  },
+  "@letter:М": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 13.97576,
+    "duration": 0.60664
+  },
+  "@letter:Н": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 14.8766,
+    "duration": 0.62893
+  },
+  "@letter:О": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 15.78243,
+    "duration": 0.58426
+  },
+  "@letter:П": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 16.58513,
+    "duration": 0.56789
+  },
+  "@letter:Р": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 17.4454,
+    "duration": 0.55805
+  },
+  "@letter:С": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 18.29875,
+    "duration": 0.69907
+  },
+  "@letter:Т": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 19.1934,
+    "duration": 0.60327
+  },
+  "@letter:У": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 20.0478,
+    "duration": 0.60361
+  },
+  "@letter:Ф": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 20.87399,
+    "duration": 0.67653
+  },
+  "@letter:Х": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 21.74322,
+    "duration": 0.66755
+  },
+  "@letter:Ц": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 22.5878,
+    "duration": 0.75349
+  },
+  "@letter:Ч": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 23.54299,
+    "duration": 0.70635
+  },
+  "@letter:Ш": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 24.40227,
+    "duration": 0.82896
+  },
+  "@letter:Щ": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 25.2971,
+    "duration": 0.85923
+  },
+  "@letter:Ъ": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 26.28438,
+    "duration": 1.19848
+  },
+  "@letter:Ы": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 27.58,
+    "duration": 0.54753
+  },
+  "@letter:Ь": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 28.2993,
+    "duration": 1.23424
+  },
+  "@letter:Э": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 29.70408,
+    "duration": 0.62692
+  },
+  "@letter:Ю": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 30.52878,
+    "duration": 0.72165
+  },
+  "@letter:Я": {
+    "file": "recorded-alphabet.mp3",
+    "offset": 31.41084,
+    "duration": 0.64
+  },
+  "@sound:m": {
+    "file": "../../literacy/media/echo/consonant-m.mp3",
+    "duration": 0.24
+  },
+  "@sound:a": {
+    "file": "../../literacy/media/echo/vowel-a.mp3",
+    "duration": 0.456
+  },
+  "@sound:k": {
+    "file": "../../literacy56/media/phonemes.mp3",
+    "offset": 0.0,
+    "duration": 0.114
+  },
+  "@sound:s": {
+    "file": "../../literacy45/media/lab-1.mp3",
+    "offset": 13.334125,
+    "duration": 0.11
+  },
+  "@sound:u": {
+    "file": "../../literacy/media/echo/vowel-u.mp3",
+    "duration": 0.264
+  },
+  "@sound:r": {
+    "file": "spoken-r.mp3"
+  },
+  "@sound:o": {
+    "file": "../../literacy/media/echo/vowel-o.mp3",
+    "duration": 0.408
+  },
+  "@sound:d": {
+    "file": "../../literacy56/media/phonemes.mp3",
+    "offset": 0.362,
+    "duration": 0.181
+  },
+  "@sound:l": {
+    "file": "../../literacy45/media/lab-1.mp3",
+    "offset": 33.11625,
+    "duration": 0.06
+  },
+  "@sound:l-soft": {
+    "file": "../../literacy45/media/lab-1.mp3",
+    "offset": 33.700208,
+    "duration": 0.062
+  },
+  "@sound:m-soft": {
+    "file": "../../literacy45/media/lab-2.mp3",
+    "offset": 0.637,
+    "duration": 0.064
+  },
+  "@sound:n": {
+    "file": "../../literacy45/media/lab-1.mp3",
+    "offset": 24.35525,
+    "duration": 0.08
+  },
+  "@sound:n-soft": {
+    "file": "../../literacy45/media/lab-1.mp3",
+    "offset": 37.26425,
+    "duration": 0.08
+  },
+  "@sound:b": {
+    "file": "spoken-b.mp3"
+  },
+  "@sound:p": {
+    "file": "spoken-p.mp3"
+  },
+  "@sound:t": {
+    "file": "../../literacy56/media/phonemes.mp3",
+    "offset": 0.249,
+    "duration": 0.113
+  },
+  "@sound:z": {
+    "file": "spoken-z.mp3"
+  },
+  "@sound:zh": {
+    "file": "spoken-zh.mp3"
+  },
+  "@sound:sh": {
+    "file": "../../literacy56/media/phonemes.mp3",
+    "offset": 0.543,
+    "duration": 0.185
+  },
+  "@sound:f": {
+    "file": "spoken-f.mp3"
+  },
+  "@sound:v": {
+    "file": "spoken-v.mp3"
+  },
+  "@sound:g": {
+    "file": "spoken-g.mp3"
+  },
+  "ваза": {
+    "file": "recorded-word-1.mp3",
+    "duration": 1.296
+  },
+  "гора": {
+    "file": "recorded-word-2.mp3",
+    "duration": 0.792
+  },
+  "жар": {
+    "file": "recorded-word-3.mp3",
+    "duration": 0.504
+  },
+  "зал": {
+    "file": "recorded-word-4.mp3",
+    "duration": 0.912
+  },
+  "лук": {
+    "file": "recorded-word-5.mp3",
+    "duration": 1.152
+  },
+  "люк": {
+    "file": "recorded-word-6.mp3",
+    "duration": 0.792
+  },
+  "мяч": {
+    "file": "recorded-word-7.mp3",
+    "duration": 1.2
+  },
+  "почка": {
+    "file": "recorded-word-8.mp3",
+    "duration": 1.104
+  },
+  "рак": {
+    "file": "recorded-word-9.mp3",
+    "duration": 1.104
+  },
+  "флаг": {
+    "file": "recorded-word-10.mp3",
+    "duration": 1.008
+  },
+  "@syllable:ма": {
+    "file": "../../literacy/media/echo/syllable-ma.mp3",
+    "duration": 0.408
+  },
+  "@syllable:му": {
+    "file": "../../literacy/media/echo/syllable-mu.mp3",
+    "duration": 0.408
+  },
+  "@syllable:па": {
+    "file": "../../literacy/media/echo/syllable-pa.mp3",
+    "duration": 0.312
+  },
+  "@sound:i": {
+    "file": "../../literacy/media/echo/vowel-i.mp3",
+    "duration": 0.384
+  }
+}

@@ -45,3 +45,34 @@
 
 .literacy67-letter-sample { display: block; padding: 8px; text-align: center; font: 700 clamp(20px, 4vw, 42px)/1.25 Arial, sans-serif; overflow-wrap: anywhere; }
 .literacy67-letter-strokes path { fill: none; stroke: #536cb9; stroke-width: 7; stroke-linecap: round; }
+
+.literacy67-wide-world { min-height: clamp(190px, 30vw, 320px); }
+.literacy67-wide-world > img { object-position: center 52%; }
+.literacy67-wide-world .literacy67-characters img { filter: drop-shadow(0 2px 6px #161e3a80); }
+.literacy67-letter-sample { background: #fffaf1; border-radius: 12px; }
+.literacy67-tile .literacy67-letter-sample { padding: .25rem .4rem; }
+.literacy67-audio-status:empty { display: none; }
+.literacy67-adult-mode { background: #f6f0e2; padding: .6rem .8rem; border-radius: 10px; }
+.literacy67-finale { display: grid; gap: .9rem; }
+.literacy67-finale h1, .literacy67-finale h2, .literacy67-finale p { margin-block: .2rem; }
+.literacy67-final-map { padding: clamp(12px, 4vw, 28px); border-radius: 20px; background: #233357; color: #fff3d4; }
+.literacy67-alphabet-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(37px, 1fr)); gap: .5rem; padding: 0; list-style: none; }
+.literacy67-alphabet-map li { display: grid; place-items: center; padding: .3rem; aspect-ratio: 1; background: #d7e9fd; color: #25375e; border-radius: 50%; font-weight: 750; }
+.literacy67-alphabet-map [data-group=vowel] { background: #f8d3e2; }
+.literacy67-alphabet-map [data-group=sign] { background: #ffe4a8; }
+.literacy67-final-stars { display: grid; grid-template-columns: repeat(auto-fit, minmax(15px, 1fr)); color: #926019; font-size: 1.2rem; }
+.literacy67-trophy-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: .75rem; list-style: none; padding: 0; }
+.literacy67-trophy { padding: .55rem; background: #fffaf0; border-radius: 14px; border: 1px solid #e6deeb; }
+.literacy67-trophy-world { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #efe7f5; border-radius: 10px; }
+.literacy67-trophy:nth-child(-n+3) .literacy67-trophy-world { object-fit: contain; }
+.literacy67-trophy-badges { display: flex; justify-content: center; }
+.literacy67-trophy-badges img { width: min(45%, 70px); height: auto; object-fit: contain; }
+.literacy67-finale canvas { width: 100%; height: auto; }
+.literacy67-stage > .literacy67-letter-sample { animation: literacy67-arrive .32s ease-out both; }
+.literacy67-panel { padding: clamp(12px, 3vw, 22px); border-radius: 20px; }
+.literacy67-finale-page > .write-print-preview { display: none; }
+@media print {
+  body.literacy67-finale-page:has(> .write-print-preview) > :not(.write-print-preview) { display: none !important; }
+  body.literacy67-finale-page > .write-print-preview { display: block; margin: 0 auto; }
+  .literacy67-finale-page .write-print-preview img { display: block; width: 100%; max-height: 95vh; object-fit: contain; }
+}
