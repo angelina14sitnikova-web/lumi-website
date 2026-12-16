@@ -21,14 +21,23 @@ export function rotateCells(cells,turns) {
 export const mirrorCells = cells => normalizeCells(cells.map(([x,y])=>[-x,y]));
 export const steps = program => program.flatMap(({move,count})=>Array(count).fill(move));
 const validProgram = (program,allowRepeat) => Array.isArray(program) && program.length>0 &&
-  program.length<=24 && program.every(({move,count})=>Object.hasOwn(arrows,move) &&
-    Number.isInteger(count) && count>=1 && count<=(allowRepeat?4:1));
+  program.length<=24 && program.every(command=>command && Object.hasOwn(arrows,command.move) &&
+    Number.isInteger(command.count) && command.count>=1 && command.count<=(allowRepeat?4:1));
 
 function checkOpenSort(round,answer) {
   if (!answer || !round.traits.includes(answer.trait)) return false;
   const values = [...new Set(round.items.map(item=>item[answer.trait]))];
-  return values.length>1 && answer.groups.length===round.items.length &&
+  return values.length>1 && Array.isArray(answer.groups) && answer.groups.length===round.items.length &&
     round.items.every((item,i)=>answer.groups[i]===values.indexOf(item[answer.trait]));
+}
+
+function matchesEdit(round,moves) {
+  const {edit,initial}=round;
+  if(edit==='replace')return initial.length===moves.length && initial.filter((command,i)=>command!==moves[i]).length===1;
+  if(edit==='remove')return initial.length===moves.length+1 &&
+    initial.some((_,i)=>equal(initial.filter((_,j)=>i!==j),moves));
+  if(edit==='reorder')return equal([...initial].sort(),[...moves].sort());
+  return true;
 }
 
 export function checkRound(round,answer) {
@@ -61,7 +70,7 @@ export function checkRound(round,answer) {
     case 'route': {
       if (!validProgram(answer,round.repeat)) return false;
       const moves = steps(answer);
-      return (!round.moves || moves.length===round.moves) &&
+      return (!round.moves || moves.length===round.moves) && matchesEdit(round,moves) &&
         (!round.repeatRequired || answer.some(command=>command.count>1)) &&
         atGoal(round.map,runProgram(round.map,moves));
     }

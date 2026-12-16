@@ -50,7 +50,7 @@ export const observatory=define(7,[
   order('Восстанови пять картинок из истории с лейкой.',stories.watering,'Посмотри на показанный порядок.',{sample:stories.watering}),
   route('Составь маршрут к кристаллу на поле 4×4.',map(4,4,[1,1],[4,3],{walls:[[2,1]]})),
   route('Исправь одну стрелку, чтобы попасть к цели.',map(4,4,[1,1],[3,1]),
-    {moves:2,initial:['right','up']}),
+    {moves:2,initial:['right','up'],edit:'replace'}),
   route('Возьми оба кристалла и вернись на старт.',map(4,4,[1,1],[1,1],{collect:[[2,2],[3,4]],walls:[[2,1]]}),{repeat:true})),
   lesson([
     show('У задачи есть три варианта.',[f('red','square'),f('blue','circle'),f('green','square')]),

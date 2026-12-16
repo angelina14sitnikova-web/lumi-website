@@ -17,8 +17,11 @@ const numberGap=(prompt,values,slots,art,initial=[])=>{
     initial.map(n=>items.findIndex(x=>x.count===n)),'Сравни две соседние группы. Каждый раз число меняется одинаково.');
 };
 const next=(prompt,items,block,times)=>pattern(prompt,items,[...repeat(block,times),block[0]],[block.length*times]);
-const builds=(prompt,items,block,times)=>gaps(prompt,items,block,times,
-  Array.from({length:block.length*times},(_,i)=>i),{},'Сначала собери показанный блок, затем повторяй его целиком.');
+const builds=(prompt,items,block,times)=>({
+  ...gaps(prompt,items,block,times,Array.from({length:block.length*times},(_,i)=>i),{},
+    'Сначала собери показанный блок, затем повторяй его целиком.'),
+  sample:block.map(i=>items[i]),
+});
 const sizePair=[f('violet','circle','big'),f('violet','square','small'),f('violet','circle','small'),f('violet','square','big')];
 
 export const valley=define(2,[

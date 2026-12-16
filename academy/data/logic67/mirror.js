@@ -16,7 +16,7 @@ const lawn=[word('Пруд','pond'),word('Дерево','plant'),word('Клум�
 const house=[['square',1,1,0],['roof',1,0,0]];
 const rocket=[['rectangle',1,1,90],['roof',1,0,0],['triangle',0,2,270],['triangle',2,2,180]];
 const tree=[['wideRoof',1,0,0],['wideRoof',1,1,0],['wideRoof',1,2,0],['rectangle',1.5,3,90]];
-const cat=[['circle',1.5,.5,0],['smallRoof',1.5,0,0],['smallRoof',2,0,0],['oval',1,1.5,0],['tail',3,1.25,0]];
+const cat=[['circle',1.5,.5,0],['smallRoof',1.5,0,0],['smallRoof',2,0,0],['oval',1,1.5,0],['tail',3,1.5,0]];
 const ship=[['rectangle',1,2,0],['triangle',0,2,270],['triangle',3,2,180],['square',1,1,0],['roof',1,0,0]];
 const gate=[['triangle',1,0,0],['triangle',2,0,90],['square',1,1,0],['square',2,1,0]];
 const castle=[['square',0,1,0],['square',1,2,0],['square',2,2,0],['square',3,1,0],
@@ -28,7 +28,7 @@ const arrangements={
 };
 const without=(row,holes)=>row.map((value,i)=>holes.includes(i)?null:value);
 const symItems=[...gridColors,f('yellow','star')];
-export const mirrorRow=[0,1,null,null,1,0,null,2,3,3,2,null,1,null,0,0,null,1];
+export const mirrorRow=[0,1,null,null,1,0,null,2,3,3,2,null,1,null,null,null,null,1];
 export const mirrorPractice=mosaic('Восстанови правую половину узора.',symItems,mirrorRow,6,
   mirrorRow.map((value,i)=>i%6<3?value:null));
 mirrorPractice.axis=true;
@@ -78,7 +78,7 @@ export const mirror=define(5,[
     scene('Шахматный узор повторяется и по строкам, и по столбцам.','grid',{items:gridColors,grid:arrangements.checker,cols:4}),
   ],
   pattern('Продолжи геометрический ряд.',forms,[0,1,2,0,1,2,0],[6]),
-  gaps('Какая стрелка будет следующей?', ['up','right','down','left'].map(pointer),[0,1,2,3],2,[7]),
+  pattern('Какая стрелка будет следующей?', ['up','right','down','left'].map(pointer),[0,1,2,3,0,1,2,3,0],[8]),
   mosaic('Заполни пропуски шахматной раскраски.',gridColors,arrangements.checker,4,without(arrangements.checker,[3,6,9,12])),
   mosaic('Воспроизведи цветной орнамент по образцу.',gridColors,arrangements.quilt,4),
   assemble('Дострой квадрат из четырёх одинаковых деталей.',3,3,

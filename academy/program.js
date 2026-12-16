@@ -4,6 +4,9 @@ import { canOpen, courseCounts, findCourse, isComplete, lessonUrl, moduleStars, 
 const catalog = document.querySelector('#modules');
 const params = new URLSearchParams(location.search);
 const course = findCourse(params.get('course') ?? undefined);
+const startLogicMap = course?.id === 'logic-6-7'
+  ? (await import('./logic67/course.js')).startMap : null;
+const updateLogicMap = startLogicMap ? ()=>startLogicMap(course,catalog) : null;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -142,7 +145,7 @@ function updateCatalog() {
         const status = complete ? 'Пройден'
           : !canOpen(lesson) ? 'Скоро'
             : ready && lesson.reviewPending ? 'Пробный урок'
-            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'memory56', 'writing34', 'writing45', 'writing56', 'literacy34', 'literacy45', 'literacy56', 'literacy67', 'logic34', 'logic45', 'logic56', 'speech34', 'speech45', 'speech56', 'speech67'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
+            : ready ? (['comparison', 'colors', 'sensory', 'memory34', 'memory45', 'memory56', 'writing34', 'writing45', 'writing56', 'literacy34', 'literacy45', 'literacy56', 'literacy67', 'logic34', 'logic45', 'logic56', 'logic67', 'speech34', 'speech45', 'speech56', 'speech67'].includes(lesson.format) ? 'Начать' : 'Доступен') : 'Объяснение доступно';
         row.append(element('span', 'course-status', status));
         const arrow = element('span', 'course-open-arrow', '→');
         arrow.setAttribute('aria-hidden', 'true');
@@ -155,6 +158,7 @@ function updateCatalog() {
     list.append(card);
   });
   catalog.replaceChildren(list);
+  if (course.id==='logic-6-7' && updateLogicMap) updateLogicMap();
   if(course.id==='memory-5-6'){
     const map=element('a','academy-button','Карта архипелага');map.href=celebrationUrl(course);
     const lab=element('a','academy-button','Свободная лаборатория');lab.href='memory56-lab.html';
@@ -222,7 +226,7 @@ function updateCatalog() {
       map, credits,
     );
   }
-  if (course.id !== 'literacy-6-7' && courseCompleted(course)) {
+  if (!['literacy-6-7','logic-6-7'].includes(course.id) && courseCompleted(course)) {
     const celebration = element('a', 'academy-button', course.id==='writing-5-6'?'Академия Золотого пера':['writing-3-4','writing-4-5'].includes(course.id) ? 'Открыть выставку' : course.id === 'memory-5-6' ? 'Великий маяк воспоминаний' : course.id === 'memory-4-5' ? 'Кристалл воспоминаний' : course.id === 'memory-3-4' ? 'Открыть волшебный альбом' : course.id === 'literacy-3-4' ? 'Открыть праздник звуков' : course.id === 'literacy-5-6' ? 'Хрустальное сердце речи' : course.id === 'literacy-4-5' ? 'Дворец хрустального органа' : course.id === 'speech-3-4' ? 'Праздник слов' : course.id === 'speech-6-7' ? 'Открыть Великую книгу' : course.id === 'speech-5-6' ? 'Открыть Золотую книгу' : course.id === 'speech-4-5' ? 'Королевство живых историй' : course.id === 'logic-4-5' ? 'Древо мудрости' : course.id === 'logic-5-6' ? 'Великий механизм мудрости' : 'Праздник открытий ✨');
     celebration.href = celebrationUrl(course);
     catalog.prepend(celebration);
@@ -238,7 +242,7 @@ function openModuleFromHash() {
 }
 
 if (course) {
-  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'memory-5-6', 'writing-3-4', 'writing-4-5', 'writing-5-6', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'literacy-6-7', 'logic-3-4', 'logic-4-5', 'logic-5-6', 'speech-3-4', 'speech-4-5', 'speech-5-6', 'speech-6-7'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
+  document.querySelector('#course-title').replaceChildren((course.id === 'math-6-7' ? 'Академия великих математических открытий' : course.id === 'math-5-6' ? 'Лаборатория математических открытий' : course.id === 'math-4-5' ? 'Мир чисел и фигур' : ['memory-3-4', 'memory-4-5', 'memory-5-6', 'writing-3-4', 'writing-4-5', 'writing-5-6', 'literacy-3-4', 'literacy-4-5', 'literacy-5-6', 'literacy-6-7', 'logic-3-4', 'logic-4-5', 'logic-5-6', 'logic-6-7', 'speech-3-4', 'speech-4-5', 'speech-5-6', 'speech-6-7'].includes(course.id) ? course.nameForCourse : course.title) + ' ',
     element('span', 'course-age-label', '· ' + course.age));
   const counts = courseCounts(course);
   const count = document.querySelector('#course-count');

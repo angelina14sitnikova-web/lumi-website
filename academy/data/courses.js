@@ -114,6 +114,7 @@ const ageGroups = [
       {
         ...logic,
         modules: logic67,
+        nameForCourse: 'Луми и семь островов мудрости',
         room: { image: 'assets/logic-classroom-6-7.webp', alt: 'Мастерская с головоломками и геометрическими узорами', width: 600, height: 600 },
       },
       {

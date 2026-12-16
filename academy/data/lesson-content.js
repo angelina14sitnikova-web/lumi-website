@@ -204,7 +204,22 @@ import {wordWorld} from './literacy67/city.js';
 import {bookWorld} from './literacy67/library.js';
 import {finaleWorld} from './literacy67/citadel.js';
 
+import {garden as logic67Garden} from './logic67/garden.js';
+import {valley as logic67Valley} from './logic67/valley.js';
+import {workshop as logic67Workshop} from './logic67/workshop.js';
+import {castle as logic67Castle} from './logic67/castle.js';
+import {mirror as logic67Mirror} from './logic67/mirror.js';
+import {lab as logic67Lab} from './logic67/lab.js';
+import {observatory as logic67Observatory} from './logic67/observatory.js';
+
 export const lessonContent = {
+  ...logic67Garden,
+  ...logic67Valley,
+  ...logic67Workshop,
+  ...logic67Castle,
+  ...logic67Mirror,
+  ...logic67Lab,
+  ...logic67Observatory,
   ...symbolsWorldLessons,
   ...consonantWorld,
   ...railwayWorld,

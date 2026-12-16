@@ -31,7 +31,7 @@ export const garden = define(1,[
   ],
   pick('Найди большой красный круг.',[littleRed,blueCircle,redSquare,redCircle],3,'Проверь цвет, форму и размер.'),
   select('Найди два жёлтых треугольника разного размера.',[yellowBig,redSquare,yellowSmall,blueCircle],[0,2],'Нужна одна и та же форма, но разные размеры.'),
-  evidence('Что совпадает у этих фигур?',[['Цвет','palette'],['Форма','triangle'],['Размер','ruler']],[0],'Обе фигуры синие.',),
+  {...evidence('Что совпадает у этих фигур?',[['Цвет','palette'],['Форма','triangle'],['Размер','ruler']],[0],'Обе фигуры синие.'),sample:[blueSquare,littleBlue]},
   basket('Собери все маленькие зелёные фигуры.',
     [littleGreen,greenSquare,littleBlue,f('green','square','small'),redSquare,f('green','triangle','small')],
     [0,3,5],'Зелёная фигура должна быть маленькой. Форма может быть любой.'),
@@ -90,13 +90,9 @@ export const garden = define(1,[
     pick('Зачем нужны эти предметы?',[word('Надевают на ноги','shoe'),word('Рисуют','paintbrush'),word('Едят','plate')],0,'Подумай, где носят обувь.')],
   [basket('Собери овощи.',vegetables,[0,1,2],'Найди морковь, свёклу и огурец.'),
     pick('Где выращивают эти овощи?',[word('Огород','plant'),word('Гараж','car'),word('Пруд','water')],0,'Овощи растут на грядках.')],
-  [basket('Выбери две фигуры одинаковой формы.',[redCircle,blueCircle,greenSquare],[0,1],'Найди два круга разных цветов.'),
+  [basket('Выбери две фигуры одинаковой формы.',[redCircle,littleBlue,greenSquare],[0,1],'Найди два круга разных цветов и размеров.'),
     evidence('Какой признак совпал?',[['Форма','triangle'],['Цвет','palette'],['Размер','ruler']],[0],'Круг — это форма.')],
   [pick('Выбери красный круг.',[redCircle,redSquare,blueCircle],0,'Нужны одновременно красный цвет и круглая форма.'),
     evidence('Покажи оба условия.',[['Цвет','palette'],['Форма','triangle'],['Размер','ruler']],[0,1],'Мы проверили цвет и форму.')],
   openSort(mixed)),
 ]);
-
-// The comparison includes a visual reference as well as the feature buttons.
-garden['logic-67-lesson-1-1'].practice[2].rounds[0].sample=[blueSquare,littleBlue];
-garden['logic-67-lesson-1-6'].practice[2].rounds[0].items[1]=littleBlue;
