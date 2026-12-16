@@ -1,4 +1,9 @@
-const shapes={square:[[0,0],[1,0],[1,1],[0,1]],rectangle:[[0,0],[2,0],[2,1],[0,1]],
+const ellipse=(width,height)=>Array.from({length:20},(_,i)=>{
+  const angle=i*Math.PI/10;
+  return [(1+Math.cos(angle))*width/2,(1+Math.sin(angle))*height/2];
+});
+const shapes={circle:ellipse(1,1),oval:ellipse(2,1),tail:ellipse(.5,1.25),
+  smallRoof:[[0,.5],[.25,0],[.5,.5]],square:[[0,0],[1,0],[1,1],[0,1]],rectangle:[[0,0],[2,0],[2,1],[0,1]],
   triangle:[[0,0],[1,0],[0,1]],roof:[[0,1],[.5,0],[1,1]],wideRoof:[[0,1],[1,0],[2,1]]};
 const epsilon=.000001;
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
