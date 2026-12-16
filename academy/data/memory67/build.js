@@ -13,7 +13,7 @@ const pairs = {
  stone:'Камень',mushroom:'Гриб',gem:'Кристалл',flag:'Флажок',fountain:'Фонтан',observatory:'Обсерватория',
  picture:'Картина',cake:'Торт',gift:'Подарок',paper:'Лист бумаги',notebook:'Тетрадь',bicycle:'Велосипед',
  bus:'Автобус',basket:'Корзина',map:'Карта',backpack:'Рюкзак',button:'Пуговица',snowman:'Снеговик',
- forest:'Лес',nut:'Орех',stand:'Подставка',rain:'Дождь',drum:'Барабан',triangle:'Треугольник',
+ forest:'Лес',carrot:'Морковь',nut:'Орех',stand:'Подставка',rain:'Дождь',drum:'Барабан',triangle:'Треугольник',
  long:'Длинный звук',short:'Короткий звук',lumi:'Луми',girl:'Девочка',arrow:'Стрелка',
 };
 export const thing = id => token(id,pairs[id]);
