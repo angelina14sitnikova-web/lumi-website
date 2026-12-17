@@ -221,10 +221,12 @@ import {memoryObservatory} from './memory67/observatory.js';
 
 import { motors as writing671 } from './writing67/motors.js';
 import { lines as writing672 } from './writing67/lines.js';
+import { grids as writing673 } from './writing67/grids.js';
 
 export const lessonContent = {
   ...writing671,
   ...writing672,
+  ...writing673,
   ...attentionGarden,
   ...changingCity,
   ...disappearingGallery,
