@@ -126,6 +126,7 @@ const ageGroups = [
       {
         ...writing,
         modules: writing67,
+        nameForCourse: 'Луми и тайна волшебной рукописи',
         room: { image: 'assets/writing-classroom-6-7.webp', alt: 'Творческая мастерская с бумагой, карандашами и тетрадью', width: 600, height: 600 },
       },
     ],

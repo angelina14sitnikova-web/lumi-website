@@ -219,7 +219,10 @@ import {soundValley} from './memory67/sounds.js';
 import {storyLibrary} from './memory67/library.js';
 import {memoryObservatory} from './memory67/observatory.js';
 
+import { motors as writing671 } from './writing67/motors.js';
+
 export const lessonContent = {
+  ...writing671,
   ...attentionGarden,
   ...changingCity,
   ...disappearingGallery,

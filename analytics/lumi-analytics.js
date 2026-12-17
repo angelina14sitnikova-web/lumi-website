@@ -65,6 +65,8 @@
   age(id){safe(()=>{const a=id.replace(/^age-/,''),key='age:'+a,now=Date.now();if(!['3-4','4-5','5-6','6-7'].includes(a)||consent!=='allowed'||stopped)return;if(recent.has(key)&&now-recent.get(key)<1200)return;recent.set(key,now);emit('age_'+a.replace('-','_'),{});});}
  });
  function load(){
+  // The manuscript course uses a local drawing surface and does not initialize analytics.
+  if(new URLSearchParams(location.search).get('course')==='writing-6-7')return;
   if(consent!=='allowed'||requested||stopped)return;
   requested=true;protect();
   observer=new MutationObserver(()=>protect());

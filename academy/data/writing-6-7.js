@@ -1,3 +1,5 @@
+import {cover,manuscript} from '../writing67/worlds.js';
+
 // Порядок записей определяет видимую нумерацию. Идентификаторы постоянны.
 export default [
   [{ id: 'writing-67-module-1', title: 'Мелкая моторика и координация' },
@@ -56,4 +58,7 @@ export default [
     ['writing-67-lesson-7-5', 'Создаём рисунок по клеткам'],
     ['writing-67-lesson-7-6', 'Итоговая графическая мастерская Луми'],
   ],
-];
+].map(([module,...lessons],i)=>{
+  const world=manuscript[i];
+  return [{...module,location:world.location,reward:world.reward,cover:cover(world)},...lessons];
+});

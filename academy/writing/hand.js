@@ -24,6 +24,9 @@ function targets(move,index=-1){
   const pose=open.map(finger=>finger.map(p=>[...p]));
   if(move==='fist') return curled;
   if(move==='tap') { pose[1]=[[124,131],[128,108],[121,116]]; }
+  const tapFinger={thumb:0,middle:2,ring:3,little:4}[move];
+  if(tapFinger!==undefined)pose[tapFinger]=curled[tapFinger];
+  if(move==='two')for(const i of [0,3,4])pose[i]=curled[i];
   if(move==='meet') return pose;
   if(move==='point') {
     for(const i of [0,2,3,4]) pose[i]=curled[i];
