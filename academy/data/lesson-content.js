@@ -224,6 +224,7 @@ import { lines as writing672 } from './writing67/lines.js';
 import { grids as writing673 } from './writing67/grids.js';
 import { ornaments as writing674 } from './writing67/ornaments.js';
 import { gallery as writing675 } from './writing67/gallery.js';
+import { signs as writing676 } from './writing67/signs.js';
 
 export const lessonContent = {
   ...writing671,
@@ -231,6 +232,7 @@ export const lessonContent = {
   ...writing673,
   ...writing674,
   ...writing675,
+  ...writing676,
   ...attentionGarden,
   ...changingCity,
   ...disappearingGallery,
