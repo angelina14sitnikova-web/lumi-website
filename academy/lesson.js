@@ -239,6 +239,9 @@ if (lesson?.format === 'logic67' && practiceIsReady(lesson)) {
 } else if (['writing34','writing45'].includes(lesson?.format) && practiceIsReady(lesson)) {
   const { startWritingLesson } = await import('./writing/lesson.js');
   startWritingLesson({ root: content, course, module, lesson });
+} else if (lesson?.format === 'memory67' && practiceIsReady(lesson)) {
+  const {startMemory67}=await import('./memory67/course.js');
+  startMemory67({root:content,course,module,lesson});
 } else if (lesson?.format === 'memory56' && practiceIsReady(lesson)) {
   const {startMemory56}=await import('./memory56/course.js');
   await startMemory56({root:content,course,module,lesson});
@@ -257,7 +260,7 @@ if (lesson?.format === 'logic67' && practiceIsReady(lesson)) {
 } else if (lesson?.format === 'comparison' && practiceIsReady(lesson)) {
   const { mountComparison } = await import('./activities/comparison.js');
   mountComparison(content, course, module, lesson);
-} else if (canOpen(lesson) && !['comparison', 'sensory', 'memory34', 'memory45', 'memory56', 'writing34', 'writing45', 'writing56', 'literacy34', 'literacy45', 'literacy56', 'literacy67', 'logic34', 'logic45', 'logic56', 'logic67', 'speech34', 'speech45', 'speech56', 'speech67'].includes(lesson.format)) {
+} else if (canOpen(lesson) && !['comparison', 'sensory', 'memory34', 'memory45', 'memory56', 'memory67', 'writing34', 'writing45', 'writing56', 'literacy34', 'literacy45', 'literacy56', 'literacy67', 'logic34', 'logic45', 'logic56', 'logic67', 'speech34', 'speech45', 'speech56', 'speech67'].includes(lesson.format)) {
   showExplanation(false);
 } else {
   const pending = element('div', 'lesson-coming');

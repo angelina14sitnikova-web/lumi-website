@@ -65,9 +65,9 @@ export const changingCity=define(2,[
   i%2?[shapeBins[0],shapeBins[1],f('red','star')]:[colorBins[0],colorBins[1],f('green','triangle')],
   i%2?shapeBins[1].id:colorBins[1].id,{signal:i%2?shapeBins[1]:colorBins[1]})),
  Array.from({length:8},(_,i)=>{
-  const cargo=variant('box','cargo-'+i,{color:i%2?'blue':'red',shape:i%2?'circle':'square'},'Груз '+(i+1));
+  const cargo=variant('box','cargo-'+i,{color:i%4<2?'blue':'red',shape:i%4<2?'square':'circle'},'Груз '+(i+1));
   return sort(i%2?'Новое правило. Отправь груз по форме.':'Новое правило. Отправь груз по цвету.',
-   [cargo],i%2?shapeBins:colorBins,()=>0);
+   [cargo],i%2?shapeBins:colorBins,()=>i%2?(cargo.shape==='circle'?0:1):(cargo.color==='red'?0:1));
  })),
  lesson([
   scene('Луми смотрит на робота, фонарь и колокольчик.','sound',things('robot lantern bell'),{audio:['bell']}),

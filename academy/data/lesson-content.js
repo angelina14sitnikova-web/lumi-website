@@ -212,7 +212,20 @@ import {mirror as logic67Mirror} from './logic67/mirror.js';
 import {lab as logic67Lab} from './logic67/lab.js';
 import {observatory as logic67Observatory} from './logic67/observatory.js';
 
+import {attentionGarden} from './memory67/garden.js';
+import {changingCity} from './memory67/city.js';
+import {disappearingGallery} from './memory67/gallery.js';
+import {soundValley} from './memory67/sounds.js';
+import {storyLibrary} from './memory67/library.js';
+import {memoryObservatory} from './memory67/observatory.js';
+
 export const lessonContent = {
+  ...attentionGarden,
+  ...changingCity,
+  ...disappearingGallery,
+  ...soundValley,
+  ...storyLibrary,
+  ...memoryObservatory,
   ...logic67Garden,
   ...logic67Valley,
   ...logic67Workshop,

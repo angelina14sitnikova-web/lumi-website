@@ -120,6 +120,7 @@ const ageGroups = [
       {
         ...memory,
         modules: memory67,
+        nameForCourse: 'Луми и тайна Хранителей памяти',
         room: { image: 'assets/memory-classroom-6-7.webp', alt: 'Обсерватория с телескопом и парными карточками', width: 600, height: 600 },
       },
       {

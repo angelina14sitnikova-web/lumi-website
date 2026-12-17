@@ -75,8 +75,8 @@ export const soundValley=define(4,[
   scene('Луми соединил зайчика и красный мяч.','imagine',[hare,variant('ball','red-ball',{color:'red'},'Красный мяч')]),
  ],
  phrasePick('Котёнок спит на синей подушке.',[
-  sceneOption('cat-red','Котёнок на красной подушке','cat',[pillows[1]]),
-  sceneOption('cat-blue','Котёнок спит на синей подушке','cat',[pillows[0]]),
+  sceneOption('cat-red','Котёнок на красной подушке','sleeping-cat',[pillows[1]]),
+  sceneOption('cat-blue','Котёнок спит на синей подушке','sleeping-cat',[pillows[0]]),
   sceneOption('rabbit-blue','Зайчик на синей подушке','rabbit',[pillows[0]])],'cat-blue'),
  phraseBoard('Луми положил яблоко в корзину.',things('lumi apple basket pear fox box'),['lumi','apple','basket'],
   ['Кто?','Что положил?','Куда?']),

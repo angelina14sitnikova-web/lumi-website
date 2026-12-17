@@ -1,3 +1,4 @@
+import {ready as memory67Ready, check as memory67Answer} from './memory67/model.js';
 import {ready as logic67Ready, check as logic67Answer} from './logic67/model.js';
 import {ready as literacy67Ready, check as literacy67Answer} from './literacy67/model.js';
 import {ready56,check56} from './writing56/check.js';
@@ -69,6 +70,7 @@ const practiceTypes = new Map([
   ['writing56', {isReady:ready56,check:check56}],
   ['writing45', { isReady: writingReady, check: writingAnswer }],
   ['writing34', { isReady: writingReady, check: writingAnswer }],
+  ['memory67', { isReady: memory67Ready, check: memory67Answer }],
   ['memory56', { isReady: memory56Ready, check: memory56Answer }],
   ['memory45', { isReady: memory45Ready, check: memory45Answer }],
   ['memory34', { isReady: memoryReady, check: memoryAnswer }],
