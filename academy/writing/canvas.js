@@ -24,7 +24,7 @@ export function paintStroke(ctx,stroke) {
   const brush=brushes[stroke.tool]??brushes.brush;
   const width=stroke.width*brush.size;
   ctx.save();
-  ctx.globalAlpha=brush.opacity;
+  ctx.globalAlpha=brush.opacity*(stroke.opacity??1);
   if(stroke.tool==='eraser') ctx.globalCompositeOperation='destination-out';
   let pigment=stroke.color;
   if(pigment==='rainbow'){
