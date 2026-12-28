@@ -55,7 +55,7 @@ async function catalog(space){
  if(space==='mosaic'){
   const [m,ui]=await Promise.all([import('./art/mosaics.js'),import('./mosaic.js')]);extras={...m,...ui};
  }
- if(space==='color')extras=await import('./art/collections.js');
+ if(space==='color')extras=await import('./coloring-png.js');
  if(space==='steps')extras=await import('./art/lessons.js');
  if(space==='print')extras=await import('./print.js');
  const cards=space==='draw'?drawChoices:labels[space];
@@ -68,7 +68,10 @@ async function catalog(space){
    box.style.setProperty('--tile',tone[i%tone.length]);
    const picture=el('div','ws-thumb');
    if(space==='mosaic')picture.append(extras.pixels(extras.mosaics[i]));
-   else if(space==='color')picture.append(vector(extras.coloring[i],{outline:true,whole:true}));
+   else if(space==='color'){
+    const preview=readyImage(extras.coloringPng(i),'','ws-coloring-preview');
+    preview.loading='lazy';preview.width=1280;preview.height=860;picture.append(preview);
+   }
    else if(space==='steps'){
     const art=svgLesson(extras.lessons[i].flatMap(s=>s.paths));picture.append(art);
    }else picture.append(vector((space==='print'?printIcons[i]:space==='draw'?['sun','butterfly','star','heart'][i]:collageIcons[i])??'book'));
@@ -189,10 +192,20 @@ async function editor(space,item){
     onchange,oncheck:ok=>{if(ok)feedback.replaceChildren(say('Как красиво у тебя получилось!','ws-success-mosaic'));}});
  }else{
   const {painter,newSurface}=await import('./surface.js');
-  const data=space==='color'||space==='collage'?await import('./art/collections.js'):null;
+  const data=space==='collage'?await import('./art/collections.js'):null;
+  const pngState=draft?.state??old?.state;
+  let outline=null;
+  if(space==='color'&&(!pngState||pngState.outlineVersion==='png-1')){
+   const {loadColoringPng}=await import('./coloring-png.js');
+   try{outline=await loadColoringPng(item);}catch{
+    status.textContent='Не удалось загрузить PNG. Для новой работы доступен контур из первой версии.';
+    if(pngState?.outlineVersion==='png-1')throw new Error('The saved coloring outline is unavailable');
+   }
+  }
   const defaults=space==='collage'?data.startingObjects[item]??[]:[];
   let initial=draft?.state??old?.state??newSurface(defaults);
   initial.initial=defaults;
+  if(outline)initial.outlineVersion='png-1';
   if(space==='collage'&&item===19&&initial.pages.length===1)initial.pages.push(...Array.from({length:3},()=>newSurface().pages[0]));
   if(space==='steps'){
    const [{lessons},{animator}]=await Promise.all([import('./art/lessons.js'),import('./lesson.js')]);
@@ -200,7 +213,8 @@ async function editor(space,item){
     updated(i){current.read().step=i;onchange(current.read());},guideChanged(){current?.paint();}});
    root.append(animation.view);
   }
-  current=painter({session64:initial,kind:space,scene:space==='color'?data.coloring[item]:[],
+  const legacy=space==='color'&&!outline?(await import('./art/collections.js')).coloring[item]:[];
+  current=painter({session64:initial,kind:space,scene:legacy,outline,
    items:space==='collage'?data.collage[item]:[],book:space==='collage'&&item===19,updated:onchange,guide:()=>animation?.guide()??[],preset:space==='draw'?item:0});
  }
  name.oninput=()=>onchange(current.read());
@@ -239,6 +253,11 @@ async function editor(space,item){
   button('Сохранить черновик',()=>save(false)),button('Скачать PNG',async()=>download(await current.blob(),(name.value||displayed)+'.png')),
   button('Печать рисунка',async()=>printImage(await current.blob(),name.value||displayed)),
   link('Новая работа',href(space,item,{draft:uid()})),link('Мои работы',href('works'))),status,feedback);
+ if(space==='color'){
+  const {coloringPng}=await import('./coloring-png.js'),png=coloringPng(item);
+  const original=link('Скачать чистую раскраску PNG',png);original.download='lumi-coloring-'+(item+1)+'.png';
+  root.append(row(original,link('Открыть чёрно-белый оригинал',png)));
+ }
  if(space==='collage'&&item===19)root.append(button('Скачать все страницы книги в PNG',async()=>download(await current.bookBlob(),(name.value||displayed)+'.png')));
 }
 async function start(){

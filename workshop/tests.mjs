@@ -10,6 +10,7 @@ import {flood,newSurface,backgrounds} from './surface.js';
 import {blank,matches} from './mosaic.js';
 import {achievements} from './storage.js';
 import {descriptions,pageCount,pdfPath} from './print.js';
+import {coloringPng} from './coloring-png.js';
 
 test('contains the full Workshop catalog with valid age bands and asset references',()=>{
  assert.deepEqual(Object.values(labels).map(entries=>entries.length),[32,24,24,24,32]);
@@ -68,4 +69,12 @@ test('all production PDF paths are available and the page counts sum to 78',()=>
   assert.equal((data.toString('latin1').match(/\/Type\s*\/Page\b/g)??[]).length,pageCount(i));
  }
  assert.equal(labels.print.reduce((sum,_,i)=>sum+pageCount(i),0),78);
+});
+
+test('all clean coloring originals are individual 1280 × 860 PNGs',()=>{
+ for(const index of labels.color.keys()){
+  const png=readFileSync(new URL('../'+coloringPng(index),import.meta.url));
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1280,860]);
+ }
 });

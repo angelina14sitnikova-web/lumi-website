@@ -109,7 +109,7 @@ export function flood(data,w,h,x,y,rgba,tolerance=25){
 const rgb=hex=>[Number('0x'+hex.slice(1,3)),Number('0x'+hex.slice(3,5)),Number('0x'+hex.slice(5,7)),255];
 export function newSurface(objects=[]){return {pages:[{strokes:[],objects:structuredClone(objects),fills:[],bg:0,dots:0}],page:0,step:0};}
 
-export function painter({session64,kind,scene=[],items=[],book=false,preset=0,updated,guide=()=>[]}) {
+export function painter({session64,kind,scene=[],outline=null,items=[],book=false,preset=0,updated,guide=()=>[]}) {
  let state=session64;
  const view=el('div','ws-editor'),workspace=el('div','ws-canvas-wrap'),surface=canvas(),under=canvas(),ink=canvas(),preview=canvas();
  workspace.append(surface,preview);
@@ -131,7 +131,8 @@ export function painter({session64,kind,scene=[],items=[],book=false,preset=0,up
  const remember=()=>{past.push(snapshot());if(past.length>30)past.shift();future=[];};
  const refresh=()=>{
   paintBackground(paper,page(),kind==='color');
-  for(const item of scene)object(paper,item,true);
+  if(outline)paper.drawImage(outline,0,0,W,H);
+  else for(const item of scene)object(paper,item,true);
   for(const item of page().objects)object(paper,item);
   rebuildInk();
   paint();
