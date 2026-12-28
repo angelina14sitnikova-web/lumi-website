@@ -13,9 +13,17 @@ async function request(store,mode,fn){
   tx.oncomplete=()=>resolve(op.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
  });
 }
-export const listWorks=()=>request('works','readonly',s=>s.getAll());
-export const getWork=id=>request('works','readonly',s=>s.get(id));
-export const putWork=work=>request('works','readwrite',s=>s.put(work));
+function previewForBrowser(work){
+ if(!work||work.preview instanceof Blob)return work;
+ return {...work,preview:new Blob([work.preview],{type:work.previewType??'image/png'})};
+}
+export const listWorks=async()=> (await request('works','readonly',s=>s.getAll())).map(previewForBrowser);
+export const getWork=async id=>previewForBrowser(await request('works','readonly',s=>s.get(id)));
+export async function putWork(work){
+ // Keep the preview as bytes; WebKit can reject Blob values in IndexedDB.
+ const preview=await work.preview.arrayBuffer();
+ return request('works','readwrite',s=>s.put({...work,preview,previewType:work.preview.type}));
+}
 export const removeWork=id=>request('works','readwrite',s=>s.delete(id));
 export const getDraft=key=>request('drafts','readonly',s=>s.get(key));
 export const putDraft=(key,state)=>request('drafts','readwrite',s=>s.put(state,key));
