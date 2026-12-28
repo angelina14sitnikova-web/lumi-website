@@ -123,7 +123,12 @@ export function painter({session64,kind,scene=[],items=[],book=false,preset=0,up
  let ongoing,selected=-1,tool='pencil',color='#7657b1',size=13,alpha=1,mirror=state.mirror??(preset===1?'v':''),shape='circle',stamp='star',asset=items[0],dotIndex=state.dotIndex??(preset===2?0:-1),overlay=false;
  let past=[],future=[];
  const page=()=>state.pages[state.page];
- const remember=()=>{past.push(structuredClone(state));if(past.length>30)past.shift();future=[];};
+ // Strokes are immutable after pointerup. Share their point arrays across
+ // history entries, and copy objects because dragging modifies their position.
+ const snapshot=()=>({...state,pages:state.pages.map(page=>({...page,
+  strokes:[...page.strokes],objects:page.objects.map(item=>({...item})),
+ }))});
+ const remember=()=>{past.push(snapshot());if(past.length>30)past.shift();future=[];};
  const refresh=()=>{
   paintBackground(paper,page(),kind==='color');
   for(const item of scene)object(paper,item,true);
@@ -251,9 +256,9 @@ export function painter({session64,kind,scene=[],items=[],book=false,preset=0,up
   const select=el('select');labels.forEach(([key,label])=>{const option=el('option','',label);option.value=key;select.append(option);});select.onchange=()=>fn(select.value);return select;
  };
  const support=row(button('Отменить',()=>{
-  if(past.length){future.push(structuredClone(state));state=past.pop();selected=-1;refresh();changes();}
+  if(past.length){future.push(snapshot());state=past.pop();selected=-1;refresh();changes();}
  }),button('Вернуть',()=>{
-  if(future.length){past.push(structuredClone(state));state=future.pop();selected=-1;refresh();changes();}
+  if(future.length){past.push(snapshot());state=future.pop();selected=-1;refresh();changes();}
  }),button('Очистить',()=>{
   if(!confirm('Очистить текущий лист? Это действие можно отменить.'))return;
   remember();Object.assign(page(),{strokes:[],objects:kind==='collage'?structuredClone(session64.initial??[]):[],dots:0});
